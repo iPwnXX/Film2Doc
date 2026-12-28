@@ -275,8 +275,29 @@ textarea{width:100%;height:160px;background:#0e1211;color:var(--paper);border:1p
 .private .hero{background:linear-gradient(90deg,#080e0efc,#0a1211c9 42%,#0d111004),var(--still) center/cover}
 .private .hero-copy{max-width:660px}
 .private .scope{display:none}
-.shelf{display:flex;flex-wrap:wrap}
-.shelf .poster{aspect-ratio:auto;flex:1 1 225px;min-height:148px;justify-content:flex-end;padding:16px;border:1px solid #ffffff1a}
+.shelf:first-child{grid-template-columns:repeat(2,minmax(0,1fr))}
+.shelf:nth-child(2){grid-template-columns:repeat(3,minmax(0,1fr))}
+.shelf .poster{aspect-ratio:auto;min-height:clamp(174px,14vw,184px);padding:16px;border:1px solid #ffffff1a}
+.shelf:first-child .poster{min-height:clamp(178px,16vw,214px)}
+.poster[href="#jibaro"] img{object-position:50% 85%;filter:brightness(1)}
+.poster[href="#ee"] img{object-position:50% 70%;filter:brightness(.96)}
+.shelf:first-child .poster:after{background:linear-gradient(0deg,#050909f5,#05090980 29%,transparent 65%),linear-gradient(90deg,#05090977,transparent 62%)}
+.triptych{position:absolute;inset:0 0 12%;z-index:-2;background:#e7d9b6;mask-image:linear-gradient(black 75%,transparent)}
+.triptych>div{position:absolute;top:0;bottom:0;width:43%;overflow:hidden}
+.triptych>div:first-child{left:0;clip-path:polygon(0 0,88% 0,66% 100%,0 100%)}
+.triptych>div:nth-child(2){left:28.5%;clip-path:polygon(calc(22% + 1px) 0,calc(100% - 1px) 0,calc(78% - 1px) 100%,1px 100%)}
+.triptych>div:last-child{right:0;clip-path:polygon(34% 0,100% 0,100% 100%,12% 100%)}
+.poster .triptych img{z-index:0;object-position:39% 45%;filter:brightness(.98)}
+.triptych>div:nth-child(2) img{object-position:21% 45%}
+.triptych>div:last-child img{left:5%;object-position:25% 45%}
+.poster[href="#up"]:after{background:linear-gradient(0deg,#050909 3%,#050909cf 31%,transparent 63%)}
+@media(max-width:1080px){.shelf:nth-child(n+3){grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){
+ .shelf:nth-child(2){grid-template-columns:repeat(2,minmax(0,1fr))}
+ .shelf:nth-child(2) .poster:last-child{grid-column:1/-1}
+}
+@media(max-width:960px){.shelf:first-child .poster img{height:90%;mask-image:linear-gradient(black 79%,transparent)}}
+@media(max-width:560px){.shelves .shelf{grid-template-columns:minmax(0,1fr)}}
 .poster span{font-family:var(--mono);color:var(--accent)}
 .poster svg{width:100%;height:38px;margin-bottom:10px}
 .poster:hover{border-color:var(--accent)}
@@ -317,8 +338,8 @@ textarea{width:100%;height:160px;background:#0e1211;color:var(--paper);border:1p
 #items a{text-decoration:underline}
 #lang{font-size:13px;color:var(--accent)}
 @media(max-width:980px){.scene{grid-template-columns:1fr}.hero-copy{max-width:100%}.scope{display:none}.hero .wrap{padding:50px 0}.private .hero{background:linear-gradient(#0d12113b,#0d1211 50vw),var(--still) top/100% auto no-repeat}.private .hero .wrap{padding-top:43vw}}
-@media(max-width:760px){.shelf .poster{flex-basis:42%;min-height:133px;padding:10px}.poster b{font-size:16px}.poster small.hook{display:block}.entry{display:flex;flex-wrap:wrap}.entry p{width:100%}header .wrap{gap:8px}nav a:nth-child(n+3){display:none}.hero h1{font-size:34px}.hero-metrics{gap:16px}.stamp{gap:4px 12px}.images{display:grid;grid-template-columns:1fr}.hero .wrap{padding-bottom:35px}.private .hero .wrap{padding-bottom:60px}.credit{font-size:10px}.story-top{gap:6px}.window{padding:12px}.filter-bar{gap:8px}}
-@media(max-width:365px){nav{display:none}.shelf .poster{flex-basis:100%}}
+@media(max-width:760px){.shelf .poster{padding:10px}.poster b{font-size:16px}.poster small.hook{display:block}.entry{display:flex;flex-wrap:wrap}.entry p{width:100%}header .wrap{gap:8px}nav a:nth-child(n+3){display:none}.hero h1{font-size:34px}.hero-metrics{gap:16px}.stamp{gap:4px 12px}.images{display:grid;grid-template-columns:1fr}.hero .wrap{padding-bottom:35px}.private .hero .wrap{padding-bottom:60px}.credit{font-size:10px}.story-top{gap:6px}.window{padding:12px}.filter-bar{gap:8px}}
+@media(max-width:365px){nav{display:none}}
 html[lang="zh-CN"] .private .hero{background:linear-gradient(92deg,#0a0e0e 5%,rgba(12,17,16,.91) 38%,rgba(14,18,17,.42) 72%,rgba(14,18,17,.12) 100%),linear-gradient(0deg,#0e1211 0%,transparent 22%),var(--still) center bottom/cover no-repeat}
 html[lang="zh-CN"] .private .hero-copy{max-width:670px}
 @media(min-width:761px){html[lang="zh-CN"] .private .hero .wrap{padding:68px 0 84px;min-height:clamp(500px,44vw,640px)}}
@@ -423,7 +444,7 @@ html[lang="zh-CN"] .hero-metrics span{white-space:normal}
   "b": "stills/b6dda315aefdf9bb985e.jpg",
   "solo": "stills/16a1d15776bb79d83a46.jpg",
   "nba": "stills/7d8c08cf8f6a8b84dcba.jpg",
-  "up": "stills/6b957b54e8257342b72c.jpg"
+  "up": ["stills/up-14.jpg", "stills/up-21.jpg", "stills/up-28.jpg"]
  },
  "images": {
   "jibaro-01": [
@@ -601,6 +622,11 @@ function scene(s,index){
  <div class="readout"><div class="images">${photos}</div>
  <details class="record"><summary>${t('展开引用的时间范围与档案编号','Time ranges and entry IDs')}</summary>${notes}</details></div></section>`;
 }
+function posterImage(src){
+  if(!Array.isArray(src))return '<img loading="lazy" alt="" src="'+src+'">';
+  const label=t('从左到右分别为 14、21、28 岁','From left to right, ages 14, 21 and 28');
+  return '<div class="triptych" role="img" aria-label="'+label+'">'+src.map(url=>'<div><img loading="lazy" alt="" src="'+url+'"></div>').join('')+'</div>';
+}
 function article(w,index){
  const info=en?w.english:w;
  const intro=`<div><div class="eyeline"><b>${pad(index+1)} / ${works.length}</b>　${esc(info.genre)}</div><h3>${text(w.name)} <span class="subname">${esc(text(w.scope))}</span></h3><p class="lead">${esc(info.lead)}</p></div><div class="intro-right"><p class="sub stats">${esc(info.stats)}</p>`;
@@ -629,7 +655,7 @@ $('main').innerHTML=`
       <a href="#part2">02　高信息密度长片<small>信条 · 奥本海默 · 网络谜踪</small></a>
       <a href="#part3">03　调度、视线与道具<small>熊家餐馆 S1E07 · 伦敦生活 S1 · 憨豆 S1 · 黑镜 S1E03</small></a>
       <a href="#part4">04　跨集叙事与纪录片<small>马男 S1 · 徒手攀岩 · 最后一舞 E01–03 · 人生七年</small></a>`:parts.map(([start,end],i)=>`<a href="#part${i+1}">${pad(i+1)}　${['Sound and rapid cuts','Detail in feature films','Blocking, gaze and props','Series and documentaries'][i]}<small>${works.slice(start,end).map(w=>text(w.name)).join(' · ')}</small></a>`).join('')}</div>
-<div class="shelves">${parts.map(([a,b])=>`<div class="shelf">${works.slice(a,b).map((w,i)=>`<a class="poster" href="#${w.id}"><img loading="lazy" alt="" src="${stills.posters[w.id]}"><span>${en?pad(a+i+1)+" · "+num(w.total)+" entries":esc(w.poster)}</span><b>${text(w.name)}</b><small class="hook">${text(w.hook)}</small></a>`).join('')}</div>`).join('')}</div>
+<div class="shelves">${parts.map(([a,b])=>`<div class="shelf">${works.slice(a,b).map((w,i)=>`<a class="poster" href="#${w.id}">${posterImage(stills.posters[w.id])}<span>${en?pad(a+i+1)+" · "+num(w.total)+" entries":esc(w.poster)}</span><b>${text(w.name)}</b><small class="hook">${text(w.hook)}</small></a>`).join('')}</div>`).join('')}</div>
 <div class="filter-bar"><span class="flabel">${t('按测试维度筛选：','Filter by topic')}</span>${Object.entries(topics).map(([key,label])=>`<button class="fbtn" data-filter="${key}">${label} <b>${scenes.filter(s=>key==='all'||s.tags.includes(key)).length}</b></button>`).join('')}<a class="filter-status" id="count" aria-live="polite"></a></div>
 ${en?`<div class="instructions"><span>Click a still to enlarge it and use ← / → to browse.</span>
       <span>Select a gold timecode to see its source entries.</span>
