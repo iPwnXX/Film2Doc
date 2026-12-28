@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <title>Film2Doc · 多类型影视作品的建档实测</title>
 <style>
 *{box-sizing:border-box}
@@ -339,7 +339,7 @@ html[lang="zh-CN"] .hero-metrics span{white-space:normal}
 <main></main>
 <footer class="wrap"></footer>
 <dialog id="choices"><button class="close">×</button><h2></h2><p id="status"></p><div id="items"></div><button id="download" class="gold"></button><button id="copy"></button><textarea readonly hidden></textarea></dialog>
-<dialog id="viewer"><button class="close">×</button><img alt=""><p></p><div><button id="prev">←</button><a target="_blank" rel="noopener"></a><button id="next">→</button></div></dialog>
+<dialog id="viewer"><button class="close">×</button><img alt=""><p></p><div><button id="prev">←</button><a></a><button id="next">→</button></div></dialog>
 <script type="application/json" id="data">
 [
 {"id":"jibaro","name":["吉巴罗","Jibaro"],"scope":["《爱，死亡和机器人》S3E09 · 17 分钟","Love, Death & Robots · S3E09 · 17 min"],"hook":["全片 1 条台词，音画对照推断失聪设定","One line of dialogue and 24 shifts in sound"],"docs":["jibaro"],"total":902,"scenes":[{"id":"jibaro-01","title":["通过声音骤闷与切镜对应，推断骑士失聪","How the cuts and muffled sound reveal the knight’s deafness"],"text":["《吉巴罗》全片几乎没有对白，但声音设计很明确：拍湖岸和马队时，鸟鸣、盔甲碰撞和金铃声都很响；01:00.38 镜头切到脸上带掌印刺青的骑士，外界环境声立刻消失，只剩低频闷响，同伴也只对他打手势不说话。01:28 再次拍到他时，声音又同步变闷。只提取字幕在这里没有任何输出；系统把全片 24 次骤闷与这名人物出镜对应起来，推断出这是他的主观听觉。","There’s barely a word of dialogue in Jibaro. On the lakeshore, birdsong, clanking armor and the jingle of gold bells ring out clearly. At 01:00.38 the film cuts to the knight with a handprint tattoo on his face. The world goes quiet except for a low, muffled rumble. His companions gesture to him without speaking. At 01:28 he’s back on screen and the sound goes dull again. Subtitles alone yield nothing here. Matching all 24 shifts in sound to the knight’s appearances suggests that we’re hearing the world as he does."],"tags":["av","logic"],"frames":[{"doc":"jibaro","time":61083,"prefix":["",""],"label":["马上的骑士","A cut to the knight in profile cuts off the ambient sound"],"refs":[["w0001-sh-0020",60375,62625,0],["w0001-vi-0031",60375,62625,0],["w0001-so-0047",60375,70583,0]],"caption":"01:01.083 · 切到骑士侧脸，外界声音骤停"},
@@ -408,11 +408,158 @@ html[lang="zh-CN"] .hero-metrics span{white-space:normal}
 {"doc":"up","time":4379607,"prefix":["28 岁下","28 · II"],"label":["黑白的绳子","After the 3.2-second gap, the childhood rope swing in black and white"],"refs":[["w0083-so-0067",4351127,4387687,0],["w0083-sh-0041",4377927,4382327,0],["w0083-vi-0042",4377927,4382327,0]],"caption":"1:12:59.607 · 间隔 3.2 秒后切回 7 岁黑白荡绳旧片"}],"badges":["跨 21 年对照","音画时间差"],"badgesEn":["21 years apart","Sound and picture"]}],"review":["已知局限：单声道混音下，旧录像上叠加现时画外音时口型和声音无法互证，有 5 句复听后仍保留未定；28 岁下卷片尾 33 秒配乐的几轮强弱变化记录偏粗。","When present-day voices play over old footage in a mono mix, lip movements can’t confirm who’s speaking. Five lines remained unresolved after another listen. The notes also gave only a rough account of the music swelling and receding over the last 33 seconds of part two at age 28."],"poster":"13 · 系列纪录片 · 14/21/28 岁","genre":"系列纪录片 · 长期追踪","lead":"测试重点：同一集里反复穿插 7 岁、14 岁、21 岁旧录像和 28 岁当下访谈，测试素材年代溯源、跨期人物接续和旧影叠现时画外音。","stats":"实测记录：4 份最终稿共 9,775 条记录（7 岁原片作回查对照）。28 岁双卷 153 段无遗漏，抽查 6 处画面情节全对，8 处声音结构对 7 处。","summary":"4 份最终稿　·　9,775 条　分集与回看","english":{"genre":"Documentary series · Longitudinal study","lead":"Interviews at 28 are intercut with footage from ages 7, 14 and 21. Can Film2Doc date the clips, follow each person from childhood to adulthood and distinguish a present-day voice from an older image?","stats":"Four final documents contain 9,775 entries. The age-seven film served as a reference. All 153 segments of the two parts at age 28 were covered. All 6 visual checks and 7 of 8 checks on the layers of sound matched."}}
 ]
 </script>
-<script type="application/json" id="local">null</script>
+<script type="application/json" id="stills">{
+ "hero": "stills/65d080f2e1311dabcd68.jpg",
+ "posters": {
+  "jibaro": "stills/445b6ac025b25e5a0b3c.jpg",
+  "ee": "stills/c9913f76c6cc83ac9ea9.jpg",
+  "tenet": "stills/59b1d3c4fe65d98e90e2.jpg",
+  "op": "stills/c028d2bf7979b53c4fb8.jpg",
+  "search": "stills/0d3d09ac4575e7cf9362.jpg",
+  "bear": "stills/91222eed31b30000268c.jpg",
+  "f": "stills/6cd26f6ba6c0ae780a12.jpg",
+  "bee": "stills/24a3a69665314467303c.jpg",
+  "black": "stills/63a29dda14c1e664a166.jpg",
+  "b": "stills/b6dda315aefdf9bb985e.jpg",
+  "solo": "stills/16a1d15776bb79d83a46.jpg",
+  "nba": "stills/7d8c08cf8f6a8b84dcba.jpg",
+  "up": "stills/6b957b54e8257342b72c.jpg"
+ },
+ "images": {
+  "jibaro-01": [
+   "stills/11e25b182415f3ca411b.jpg",
+   "stills/45c483dd34d5524f5fd7.jpg"
+  ],
+  "jibaro-02": [
+   "stills/49154e8c784b576e8a8f.jpg",
+   "stills/966cf0885d555deb66a5.jpg"
+  ],
+  "ee-01": [
+   "stills/709de9dae67a2417d895.jpg",
+   "stills/c9913f76c6cc83ac9ea9.jpg",
+   "stills/c52346593d1a58d61546.jpg"
+  ],
+  "ee-02": [
+   "stills/e71b93719bd5df5bb2bf.jpg"
+  ],
+  "ee-03": [
+   "stills/65d080f2e1311dabcd68.jpg"
+  ],
+  "tenet-01": [
+   "stills/59b1d3c4fe65d98e90e2.jpg",
+   "stills/d49dc3a1bc3b8a74255d.jpg",
+   "stills/cf76d19cd24a59567b61.jpg"
+  ],
+  "tenet-02": [
+   "stills/0f8a60d25a2e0586fc79.jpg",
+   "stills/7e401a35436f5ee834ec.jpg",
+   "stills/938051ceaa03066202ee.jpg"
+  ],
+  "op-01": [
+   "stills/de83b481fb471853e733.jpg"
+  ],
+  "op-02": [
+   "stills/b5a0b524ab0064f3e586.jpg"
+  ],
+  "op-03": [
+   "stills/169f2c2652b34d4bc780.jpg",
+   "stills/d99df1a1a849a0929dee.jpg"
+  ],
+  "search-01": [
+   "stills/4e1ac01e93ee64da914d.jpg",
+   "stills/652697d5f9d57e260ce3.jpg"
+  ],
+  "search-02": [
+   "stills/c080664971cc19db84b9.jpg",
+   "stills/a631399e60665dc8b163.jpg"
+  ],
+  "search-03": [
+   "stills/e16f3be2bbd8b5e20570.jpg",
+   "stills/d2779bc291da02f1f65e.jpg"
+  ],
+  "bear-01": [
+   "stills/a260b74f26f88fbf3f67.jpg",
+   "stills/beb38732c49a9bf04b2f.jpg"
+  ],
+  "bear-02": [
+   "stills/b5f3eeeafaf13c8094dc.jpg",
+   "stills/4140a26c510d0d52f6b2.jpg",
+   "stills/3276a0f480b1de480791.jpg"
+  ],
+  "f-01": [
+   "stills/6cd26f6ba6c0ae780a12.jpg",
+   "stills/7974b54a8b951048076f.jpg",
+   "stills/e21ca30d106fbbfdf7a2.jpg"
+  ],
+  "f-02": [
+   "stills/bf8dfd2a27bc39e4ebd5.jpg"
+  ],
+  "f-03": [
+   "stills/3ee34f8d21f8b2a4cac3.jpg",
+   "stills/150cda1d860db22a8ce4.jpg"
+  ],
+  "bee-01": [
+   "stills/ea21c576020879adf0fa.jpg",
+   "stills/d14a0ab184b4c0c08920.jpg"
+  ],
+  "bee-02": [
+   "stills/b87390aad1c58b2bb092.jpg",
+   "stills/20cad268b25e3f738e28.jpg"
+  ],
+  "black-01": [
+   "stills/172ee1f4d913e15a0678.jpg",
+   "stills/396fefc33e80bedfa81e.jpg"
+  ],
+  "black-02": [
+   "stills/63a29dda14c1e664a166.jpg",
+   "stills/367dba956f97dbb3c936.jpg"
+  ],
+  "b-01": [
+   "stills/12fc6cfe2b4f288e2dcc.jpg",
+   "stills/429b5b05f52d860066c4.jpg",
+   "stills/b6dda315aefdf9bb985e.jpg"
+  ],
+  "b-02": [
+   "stills/5118958e42f2218ec99b.jpg",
+   "stills/5b05aff856a20c092214.jpg"
+  ],
+  "solo-01": [
+   "stills/5984c8a5111bbe52b893.jpg",
+   "stills/16a1d15776bb79d83a46.jpg"
+  ],
+  "solo-02": [
+   "stills/f472cdfcb0da2dd45eab.jpg",
+   "stills/a154706d57cdaac3c035.jpg"
+  ],
+  "nba-01": [
+   "stills/74fb3abbfbd596d5294b.jpg",
+   "stills/264ea8b2c648d24c2283.jpg"
+  ],
+  "nba-02": [
+   "stills/e2e062ac3a8a2341cdd7.jpg",
+   "stills/119c58300d2a6cba44ce.jpg"
+  ],
+  "nba-03": [
+   "stills/e183ac7af5e55dc95d47.jpg",
+   "stills/743fef2ca1d015db36e1.jpg"
+  ],
+  "up-01": [
+   "stills/2b837a2451bff5bd2cbf.jpg"
+  ],
+  "up-02": [
+   "stills/847e0c992a7b15d59a04.jpg"
+  ],
+  "up-03": [
+   "stills/55d49abf1f44bd4cce24.jpg",
+   "stills/93370b86b272755824f0.jpg",
+   "stills/6b957b54e8257342b72c.jpg"
+  ]
+ }
+}</script>
 <script>
 'use strict';
 const $=q=>document.querySelector(q), all=q=>Array.from(document.querySelectorAll(q));
-const works=JSON.parse($('#data').textContent), local=JSON.parse($('#local').textContent);
+const works=JSON.parse($('#data').textContent), stills=JSON.parse($('#stills').textContent);
 const en=new URLSearchParams(location.search).get('lang')==='en',loc=+en;
 const t=(zh,eng)=>en?eng:zh, text=pair=>pair[loc];
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
@@ -430,58 +577,34 @@ const parts=[
 ];
 const scenes=works.flatMap(w=>w.scenes.map(s=>({...s,work:w}))), byId=new Map(scenes.map(s=>[s.id,s]));
 const groups=Object.keys(kinds), track=id=>id.split('-')[1];
-const link=(f,ms=0)=>esc(local.docs[f].url)+'?at='+ms/1000;
 const hash=location.hash;
 document.documentElement.lang=t('zh-CN','en');
 $('.room-tag').textContent=t('扩展实测案例页','EXTENDED DEMO');
 document.title=t('Film2Doc · 多类型影视作品的建档实测','Film2Doc · Field tests across films and series');
-if(local){document.body.classList.add('private');document.body.style.setProperty('--still','url("'+local.hero+'")')}
-const home=local?t('../README.html','../README.en.html'):t('index.html','index.html?lang=en');
-const homeLabel=local?'README':t('短片演示','Short film');
+document.body.classList.add('private');document.body.style.setProperty('--still','url("'+stills.hero+'")');
+const home=t('index.html','index.html?lang=en');
+const homeLabel=t('短片演示','Short film');
 $('nav').innerHTML=`<a href="#index">${t('片目','Titles')}</a><a href="#sample">${t('动态取帧','Adaptive frame sampling')}</a><a href="#limits">${t('已知局限','Limits')}</a><a href="${home}">${homeLabel}</a>`;
 $('#lang').textContent=t('English','简体中文');
 function languageLink(){$('#lang').href=(en?'?lang=zh':'?lang=en')+location.hash}
 languageLink();
-function rail(f){
- const items=groups.map((key,i)=>{
-  const bars=f.refs.filter(([id])=>track(id)===key).map(([,a,b])=>{
-   const pos=ms=>Math.max(0,Math.min(100,50+(ms-f.time)/20));
-   return `<i style="background:${colors[i]};left:${pos(a)}%;width:${pos(b)-pos(a)}%"></i>`;
-  }).join('');
-  return `<span>${kinds[key]}</span><div class="track">${bars}</div>`;
- }).join('');
- return `<div class="window"><div class="stamp"><time>${when(f)}</time>${esc(text(f.label))}</div><div class="rail">${items}</div><div class="tick"><span>−1 s</span><span>+1 s</span></div></div>`
-}
 function entry(f,[id,a,b,unc]){
- const i=groups.indexOf(track(id)), note=local?.docs[f.doc].rows[id];
- return `<div class="entry"><div class="meta"><span class="badge t-${['shot','vis','sp','so'][i]}">${kinds[track(id)]}</span><code>${id}</code>${unc?'<em class="unc">'+t('存疑','Uncertain')+'</em>':''}</div><time>${clock(a)} – ${clock(b)}</time>${note?'<p>'+esc(note)+'</p>':''}</div>`;
+ const i=groups.indexOf(track(id));
+ return `<div class="entry"><div class="meta"><span class="badge t-${['shot','vis','sp','so'][i]}">${kinds[track(id)]}</span><code>${id}</code>${unc?'<em class="unc">'+t('存疑','Uncertain')+'</em>':''}</div><time>${clock(a)} – ${clock(b)}</time></div>`;
 }
 function scene(s,index){
- const photos=local?s.frames.map((f,i)=>`<figure><button data-photo="${s.id}:${i}"><img loading="lazy" src="${local.images[s.id][i]}" alt="${esc(en?text(f.label):f.caption)}"><i>⤢</i></button><figcaption><span>${esc(en?text(f.label):f.caption)}</span><a href="${link(f.doc,f.time)}" target="_blank" rel="noopener">▶ ${when(f)}</a></figcaption></figure>`).join(''):'';
- const notes=s.frames.map(f=>`<div class="take"><b>${when(f)}　${esc(text(f.label))}</b>${f.refs.map(r=>entry(f,r)).join('')}</div>`).join('');
+ const photos=s.frames.map((f,i)=>`<figure><button data-photo="${s.id}:${i}"><img loading="lazy" src="${stills.images[s.id][i]}" alt="${esc(en?text(f.label):f.caption)}"><i>⤢</i></button><figcaption><span>${esc(en?text(f.label):f.caption)}</span><a href="#ref-${s.id}-${i}">${when(f)}</a></figcaption></figure>`).join('');
+ const notes=s.frames.map((f,i)=>`<div class="take" id="ref-${s.id}-${i}"><b>${when(f)}　${esc(text(f.label))}</b>${f.refs.map(r=>entry(f,r)).join('')}</div>`).join('');
  return `<section class="scene count${s.frames.length}" id="pick-${s.id}">
  <div class="story"><div class="story-top"><small>${pad(index+1)}.${Number(s.id.split('-')[1])}</small><div class="tags">${(en?s.badgesEn:s.badges).map(b=>'<span class="tag">'+esc(b)+'</span>').join('')}</div></div>
  <h4>${esc(text(s.title))}</h4><p>${esc(text(s.text))}</p><button data-pick="${s.id}"></button></div>
- <div class="readout">${photos?'<div class="images">'+photos+'</div>':s.frames.map(rail).join('')}
- <details class="record"><summary>${local?t('展开对应的原始四轨最终稿','Original four-track entries in Chinese and their time ranges'):t('展开引用的时间范围与档案编号','Time ranges and entry IDs')}</summary>${notes}</details></div></section>`;
-}
-function reelLabel(label){
- const translations={'全片':'Full film','14 岁':'Age 14','21 岁':'Age 21','28 岁上':'Age 28, part 1','28 岁下':'Age 28, part 2'};
- return esc(en?(translations[label]||label):label);
+ <div class="readout"><div class="images">${photos}</div>
+ <details class="record"><summary>${t('展开引用的时间范围与档案编号','Time ranges and entry IDs')}</summary>${notes}</details></div></section>`;
 }
 function article(w,index){
- const docs=local?`<details class="reels"><summary>${en?`${w.docs.length} final document${w.docs.length===1?'':'s'} · ${num(w.total)} entries · Local playback`:esc(w.summary)}</summary><div>${w.docs.map(f=>`<a href="${link(f)}" target="_blank" rel="noopener">${reelLabel(local.docs[f].label)}　↗</a>`).join('')}</div></details>`:'';
  const info=en?w.english:w;
  const intro=`<div><div class="eyeline"><b>${pad(index+1)} / ${works.length}</b>　${esc(info.genre)}</div><h3>${text(w.name)} <span class="subname">${esc(text(w.scope))}</span></h3><p class="lead">${esc(info.lead)}</p></div><div class="intro-right"><p class="sub stats">${esc(info.stats)}</p>`;
- return `<article id="${w.id}"><div class="intro">${intro}<p class="limit-note">${esc(text(w.review))}</p>${docs}</div></div>${w.scenes.map(s=>scene(s,index)).join('')}<div class="back"><a href="#index">↑ ${t('返回片目','All titles')}</a></div></article>`;
-}
-function ribbon(w){
- const lines=w.scenes.flatMap(s=>s.frames);
- return '<svg viewBox="0 0 200 40" preserveAspectRatio="none" aria-hidden="true">'+lines.map((f,i)=>f.refs.map(([id,a,b])=>{
-  const trackIndex=groups.indexOf(track(id)),unit=200/lines.length;
-  const x=ms=>Math.max(0,Math.min(1,(ms-f.time+1000)/2000));
-  return `<rect x="${i*unit+(unit-4)*x(a)}" y="${trackIndex*10}" width="${(unit-4)*(x(b)-x(a))}" height="6" rx="1" fill="${colors[trackIndex]}"/>`;
- }).join('')).join('')+'</svg>';
+ return `<article id="${w.id}"><div class="intro">${intro}<p class="limit-note">${esc(text(w.review))}</p></div></div>${w.scenes.map(s=>scene(s,index)).join('')}<div class="back"><a href="#index">↑ ${t('返回片目','All titles')}</a></div></article>`;
 }
 const limits=[
  ['Audio','Mono sound and overlapping voices','The model hears a mono mix, so it can’t tell whether a sound comes from the left or right. In The Bear, overlapping voices left the speaker unclear in 48 of 463 lines. Gas masks and gunfire in the final battle of Tenet contributed to an error rate of about 7%. In The Last Dance, commentary that coincided with a gesture was attributed to Rodman. These cases still call for voice comparison or another listen by a person.'],
@@ -499,21 +622,20 @@ $('main').innerHTML=`
           <div><b>77,342 条</b><span>四轨时间码记录（含公开样片）</span></div>
           <div><b>32 组</b><span>实测细节切片</span></div>`}</div>
 <div class="actions"><a class="gold" href="#index">${t('查看片目　↓','Browse titles ↓')}</a>${en?'<a href="#jibaro">Start with Jibaro →</a>':'<a href="#jibaro">从《吉巴罗》看起　→</a>'}</div></div>
-<div class="scope"><p><span>01 — 04</span><span>SHOT / VISUAL / SPEECH / SOUND</span></p>${[1,3,5,8].map(i=>ribbon(works[i])).join('')}<p><span>−1.000 s</span><span>+1.000 s</span></p></div>
-${local?'<a class="credit" href="#pick-ee-03">'+t('《瞬息全宇宙》 1:39:57.533 · 悬崖石头场景 ↗',text(works[1].name)+' · Rocks on the cliff · 1:39:57.533 ↗')+'</a>':''}</div></section>
+<a class="credit" href="#pick-ee-03">${t('《瞬息全宇宙》 1:39:57.533 · 悬崖石头场景 ↗',text(works[1].name)+' · Rocks on the cliff · 1:39:57.533 ↗')}</a></div></section>
 <section class="wrap" id="index"><div class="headtext"><div><div class="slug">${t('INDEX　/　实测片目','01　/　INDEX')}</div><h2>${t(works.length+" 部作品，按题材分组",works.length+' titles by genre')}</h2></div>
-<div>${en?'<p>The selection ranges from a nearly silent animated short to rapid-fire sci-fi, reversed action, a three-hour historical drama and a thriller told through screens. It also includes a 17-minute take, a comedy that breaks the fourth wall, physical comedy with little dialogue, serialized animation and three very different documentaries.</p>':'<p>涵盖几乎无对白的动画、快切科幻片、时间逆行动作片、三小时历史片、桌面悬疑片、17 分钟长镜头剧集、第四面墙喜剧、少台词肢体喜剧、连续动画剧集以及三部不同风格的纪录片。</p>'}<p class="sub">${local?t("每组案例下方都能展开查看 AI 生成的原始四轨记录，点金色时间码可在新页中对照原片回看。下文包含剧情细节。",'Expand any example to read the original AI-generated entries in Chinese. Select a gold timecode to replay the scene in a new tab. Spoilers follow.'):t('每张时间图以取帧时刻为中心，左右各一秒。彩条表示这一例引用的记录覆盖的时间。空白只表示此处没有引用。','Each chart spans one second on either side of a frame. Bars show cited entries only. A blank track means no entry was cited here.')}</p></div></div>
+<div>${en?'<p>The selection ranges from a nearly silent animated short to rapid-fire sci-fi, reversed action, a three-hour historical drama and a thriller told through screens. It also includes a 17-minute take, a comedy that breaks the fourth wall, physical comedy with little dialogue, serialized animation and three very different documentaries.</p>':'<p>涵盖几乎无对白的动画、快切科幻片、时间逆行动作片、三小时历史片、桌面悬疑片、17 分钟长镜头剧集、第四面墙喜剧、少台词肢体喜剧、连续动画剧集以及三部不同风格的纪录片。</p>'}<p class="sub">${t('每组案例下方都能展开查看引用的时间范围与档案编号。下文包含剧情细节。','Expand each example to see the time ranges and entry IDs. Spoilers follow.')}</p></div></div>
 <div class="contents">${!en?`<a href="#part1">01　无对白与高频快切<small>吉巴罗 · 瞬息全宇宙</small></a>
       <a href="#part2">02　高信息密度长片<small>信条 · 奥本海默 · 网络谜踪</small></a>
       <a href="#part3">03　调度、视线与道具<small>熊家餐馆 S1E07 · 伦敦生活 S1 · 憨豆 S1 · 黑镜 S1E03</small></a>
       <a href="#part4">04　跨集叙事与纪录片<small>马男 S1 · 徒手攀岩 · 最后一舞 E01–03 · 人生七年</small></a>`:parts.map(([start,end],i)=>`<a href="#part${i+1}">${pad(i+1)}　${['Sound and rapid cuts','Detail in feature films','Blocking, gaze and props','Series and documentaries'][i]}<small>${works.slice(start,end).map(w=>text(w.name)).join(' · ')}</small></a>`).join('')}</div>
-<div class="shelves">${parts.map(([a,b])=>`<div class="shelf">${works.slice(a,b).map((w,i)=>`<a class="poster" href="#${w.id}">${local?'<img loading="lazy" alt="" src="'+local.posters[w.id]+'">':ribbon(w)}<span>${en?pad(a+i+1)+" · "+num(w.total)+" entries":esc(w.poster)}</span><b>${text(w.name)}</b><small class="hook">${text(w.hook)}</small></a>`).join('')}</div>`).join('')}</div>
+<div class="shelves">${parts.map(([a,b])=>`<div class="shelf">${works.slice(a,b).map((w,i)=>`<a class="poster" href="#${w.id}"><img loading="lazy" alt="" src="${stills.posters[w.id]}"><span>${en?pad(a+i+1)+" · "+num(w.total)+" entries":esc(w.poster)}</span><b>${text(w.name)}</b><small class="hook">${text(w.hook)}</small></a>`).join('')}</div>`).join('')}</div>
 <div class="filter-bar"><span class="flabel">${t('按测试维度筛选：','Filter by topic')}</span>${Object.entries(topics).map(([key,label])=>`<button class="fbtn" data-filter="${key}">${label} <b>${scenes.filter(s=>key==='all'||s.tags.includes(key)).length}</b></button>`).join('')}<a class="filter-status" id="count" aria-live="polite"></a></div>
-${local?(en?`<div class="instructions"><span>Click a still to enlarge it and use ← / → to browse.</span>
-      <span>For most commercial titles, open this page in a browser with the Elements drive connected to replay the original from a gold timecode.</span>
+${en?`<div class="instructions"><span>Click a still to enlarge it and use ← / → to browse.</span>
+      <span>Select a gold timecode to see its source entries.</span>
       <span>Choose “Save case” to add a scene to your list, then export it as Markdown from the top right.</span></div>`:`<div class="instructions"><span>点剧照可放大并用 ← / → 键翻看</span>
-      <span>点金色时间码可在浏览器中对照原片回看（多数商业影片需连接本机 Elements 硬盘）</span>
-      <span>点「选入片单」可勾选片段，右上角导出 Markdown 清单</span></div>`):''}</section>
+      <span>点金色时间码查看对应的档案编号和时间范围</span>
+      <span>点「选入片单」可勾选片段，右上角导出 Markdown 清单</span></div>`}</section>
 <section class="feature" id="sample"><div class="wrap">
 <div class="feature-top">
 <div class="slug">${t('FILM2DOC　/　动态取帧','FILM2DOC　/　ADAPTIVE FRAME SAMPLING')}</div>
@@ -529,14 +651,14 @@ ${local?(en?`<div class="instructions"><span>Click a still to enlarge it and use
 <p id="result" aria-live="polite"></p>
 </div>
 <p class="method-note">${t('本页 38 份最终稿共含 21,843 条镜头记录，加入《Sprite Fright》后合计 39 份、77,342 条四轨记录（其中镜头 22,061 条）。测算只统计每个已记镜头的起止区间内是否落入取样点（含起点、不含终点），不衡量模型是否看懂，也不计入尚未发现的镜头。','The 38 documents contain 21,843 shot records; including Sprite Fright brings the total to 39 documents and 77,342 four-track entries (22,061 shots). A shot counts as hit if a sample falls within its interval (start inclusive, end exclusive). This measures frame coverage on logged shots only—not model comprehension or unlogged cuts.')}</p>
-${local?'<a class="gold" href="'+esc(local.comparison)+'">'+t("查看固定 1 fps 漏帧对照实验",'Open fixed 1 fps comparison')+' ↗</a>':''}</div></section>
+</div></section>
 ${parts.map(([a,b,label,note],i)=>`<section class="chapter" id="part${i+1}"><div class="wrap"><div class="chapterhead"><div><div class="slug">${en?"GROUP "+pad(i+1)+"　/　"+["SOUND AND RAPID CUTS","FEATURE FILMS","BLOCKING, GAZE AND PROPS","SERIES AND DOCUMENTARIES"][i]:["第 01 组　/　无对白与高频快切", "第 02 组　/　高信息密度真人长片", "第 03 组　/　调度、视线与道具因果", "第 04 组　/　跨集叙事与多年代纪录片"][i]}</div><h2>${label}</h2></div><p>${note}</p></div>${works.slice(a,b).map((w,j)=>article(w,a+j)).join('')}</div></section>`).join('')}
 <section class="limits-sec" id="limits"><div class="wrap"><div class="slug">${t('LIMITATIONS　/　实测边界','LIMITATIONS')}</div><h2>${t("目前已知的系统局限",'Known limitations')}</h2>${en?'<p class="sub">These four issues came up during checks and corrections to the records shown here. They remain priorities for improving the workflow and the models.</p>':'<p class="sub">以下四类问题均来自这批作品的实际核查与勘误记录，代表现阶段流程和模型尚未彻底解决的边界，也是后续迭代的重点。</p>'}<div class="limits-grid">${!en?`<div class="lim-card"><span class="lim-tag">声音与单声道</span><h4>单声道输入与多人叠声</h4><p>送入听音模型的是单声道音频，无法判断声源左右方位。多人同时抢话的短词（《熊家餐馆》463 句中有 48 句分不清人）、防毒面具或枪战噪声下的短喊（《信条》最后一战约 7% 错漏），以及画外音恰好对上画面人物手势（《最后一舞》误归罗德曼），目前仍需声纹比对或人工复听兜底。</p></div><div class="lim-card"><span class="lim-tag">切镜检测</span><h4>暗场与高频闪光下的漏切</h4><p>《伦敦生活》正常亮度样本中程序的切镜漏检率约 0.4%，但在暗场景（《伦敦生活》暗处漏检约 11%）和高频爆炸闪光片段（《信条》切镜清单与底稿共同漏记 28 处）中，光照突变和真实切镜仍容易混淆。</p></div><div class="lim-card"><span class="lim-tag">微弱动作</span><h4>无台词时的短暂眼神容易漏记</h4><p>在《伦敦生活》全季抽查里，带台词的“对着镜头说话”抽查 43 处全对；但没有台词、只是平静朝镜头看一眼的微动作，规则修改过三次，抽查 21 处仍漏了 7 处。</p></div><div class="lim-card"><span class="lim-tag">长程记忆</span><h4>单集记录细，跨集关联仍依赖收尾复盘</h4><p>逐段看片时模型能抓住 0.5 秒楼层灯和删掉的草稿，但隔了几集回到同一地点（《马男波杰克》天文台）或跨期合并童年与成年人物（《人生七年》），单靠边看边写容易漏连，目前需要收尾阶段单独跑复盘核对来补上。</p></div></div>`:limits.map(([tag,title,note])=>`<div class="lim-card"><span class="lim-tag">${tag}</span><h4>${title}</h4><p>${note}</p></div>`).join('')}</div></div></section>
 <section class="wrap finish">${en?'<div class="slug">SELECTION</div>':'<div class="slug">SELECTION　/　选片与说明</div>'}<h2>${t("导出选中的案例片段",'Export selected examples')}</h2><p>${t("如果准备从中挑选部分案例用于文档或演示，可以点击对应片段下方的「选入片单」，再在右上角导出为 Markdown，包含作品名、看点说明、时间码和原始记录编号。",'To use examples in a document or demo, choose “Save case” under each scene. Open your list at the top right to export a Markdown file with titles, notes, timecodes and original entry IDs.')}</p><div class="actions"><button id="review" class="gold"></button><a href="${home}">${homeLabel} ↗</a><a href="#index">${t('返回片目','Titles')} ↑</a></div>
 ${en?`<details class="method-details"><summary>Counting methods and rights</summary>
 <p>The 13 titles on this page account for 38 final documents. Including the open movie Sprite Fright brings the total to 39 documents and 77,342 entries across four tracks. Episodes are grouped by series. Some series are represented by selected episodes only. The runs used different versions of the workflow and the spot checks varied in scope. The figures describe individual tests and cannot be used to rank models directly.</p>
-${local?'<p>This offline page is for local viewing and selection. Stills are embedded. For most commercial titles, playback from a gold timecode requires a browser and the matching copy on the connected Elements drive. The stills belong to their respective rights holders. Please do not distribute them publicly.</p>':''}</details>`:`<details class="method-details"><summary>数据统计与版权说明</summary>
-<p>本页展示 13 部影视作品、38 份最终稿（另加公开样片《Sprite Fright》合计 39 份、77,342 条四轨记录）。剧集按系列归组，部分剧集只收录了其中若干集。各部作品运行于不同时期的规则版本，抽查范围也不完全相同，文中核查数字仅反映对应实测记录，不用于直接给不同模型排名。</p>${local?'<p>本页为本机离线查看与选片用途，所有静帧已内嵌以便本地和预览环境正常显示；点击金色时间码跳转原片回放时，多数商业影片需在浏览器中打开并挂载本机 Elements 硬盘中的同版原片。商业影片剧照权利归各自权利人，请勿直接对外公开分发。</p>':''}</details>`}</section>`;
+<p>Film stills are shown for analysis and belong to their respective rights holders.</p></details>`:`<details class="method-details"><summary>数据统计与版权说明</summary>
+<p>本页展示 13 部影视作品、38 份最终稿（另加公开样片《Sprite Fright》合计 39 份、77,342 条四轨记录）。剧集按系列归组，部分剧集只收录了其中若干集。各部作品运行于不同时期的规则版本，抽查范围也不完全相同，文中核查数字仅反映对应实测记录，不用于直接给不同模型排名。</p><p>剧照仅用于案例分析，权利归各自权利人所有。</p></details>`}</section>`;
 $('footer').textContent=t('影片及其相关内容的权利归各自权利人。案例为建档记录的节选与解读。','Rights to the films remain with their respective owners. These notes present selected records and interpretations.');
 function offset(ms){
  all('[data-ms]').forEach(el=>el.setAttribute('aria-pressed',Number(el.dataset.ms)===ms));
@@ -564,6 +686,7 @@ function go(){
  languageLink();
  const dest=document.getElementById(location.hash.slice(1));
  if(dest?.closest('[hidden]'))filter('all');
+ if(dest?.classList.contains('take'))dest.closest('details').open=true;
  if(dest)dest.scrollIntoView();
 }
 addEventListener('hashchange',go);
@@ -627,6 +750,7 @@ function show(i){
  const btn=frames[cursor],img=btn.querySelector('img'),a=btn.closest('figure').querySelector('a');
  $('#viewer img').src=img.src;$('#viewer img').alt=img.alt;
  $('#viewer p').textContent=(cursor+1)+' / '+frames.length+' · '+img.alt;
+ $('#viewer a').onclick=()=>viewer.close();
  $('#viewer a').href=a.href;$('#viewer a').textContent=a.textContent;
  if(!viewer.open)viewer.showModal();
 }
