@@ -9,17 +9,17 @@
 </p>
 
 <p align="center" class="demo-preview">
-  <a href="guide/index.html"><picture>
+  <a href="https://ipwnxx.github.io/Film2Doc/index.html"><picture>
     <source media="(prefers-reduced-motion: reduce)" srcset="assets/player-zh.jpg">
     <img src="assets/four-tracks-zh.webp" alt="《Sprite Fright》片段下方，镜头、画面、台词和声音记录随播放进度同步滚动。" width="100%">
   </picture></a><br>
-  <b>四轨节选 02:12</b>　·　<a href="guide/index.html">全片 10:30 · 716 条记录</a>
+  <b>四轨节选 02:12</b>　·　<a href="https://ipwnxx.github.io/Film2Doc/archive.html">全片 10:30 · 716 条记录</a>
 </p>
 
 <p class="demo-caption">Blender Studio 开放授权动画短片<strong>《Sprite Fright》</strong>节选。Film2Doc 建档后，离线回放时四轨记录随画面同步滚动。<br>
   10 分半的原片留下了 218 条镜头、276 条画面、110 条台词和 112 条声音记录。</p>
 
-<p class="demo-more">更多长片与剧集，见 <a href="guide/cases.html">多类型影视作品的建档实测&nbsp;→</a></p>
+<p class="demo-more">更多长片与剧集，见 <a href="https://ipwnxx.github.io/Film2Doc/cases.html">多类型影视作品的建档实测&nbsp;→</a></p>
 
 ## 能做什么
 
@@ -51,11 +51,13 @@
 
 | 模型方案 | 备注说明 |
 | --- | --- |
-| **Gemini**（Antigravity） | **Gemini 原生支持多模态输入，能同时看画面、听原声。** 即使不用 Film2Doc，也可以把带原声的视频片段直接交给 Gemini。处理长片时，Film2Doc 负责切段，[Antigravity 自带的工具负责抽帧](guide/codex-harness.html#gemini)。 |
-| **GPT-6.3 Astra** | **Astra 也能同时理解画面和原声。** 目前有两种调用方式。<br>**1. [Responses API](guide/codex-harness.html#api)**　可以像使用 Gemini 一样，直接提交带原声的视频片段，让 Astra 结合画面和声音分析。API 单独计费。<br>**2. Codex Harness**　综合[目前的实测](guide/codex-harness.html#codex)和[社区反馈](guide/codex-harness.html#issues)，Codex Harness 可能限制了 Astra 的原生视频输入能力，但不妨碍 Astra 直接听原声。因此，Film2Doc 在本机抽帧拼图，再把拼图和原声分开交给 Astra 分析。 |
+| **Gemini**（Antigravity） | **Gemini 原生支持多模态输入，能同时看画面、听原声。** 即使不用 Film2Doc，也可以把带原声的视频片段直接交给 Gemini。处理长片时，Film2Doc 负责切段，[Antigravity 自带的工具负责抽帧](https://ipwnxx.github.io/Film2Doc/codex-harness.html#gemini)。 |
+| **GPT-6.3 Astra** | **Astra 也能同时理解画面和原声。** 目前有两种调用方式。<br>**1. [Responses API](https://ipwnxx.github.io/Film2Doc/codex-harness.html#api)**　可以像使用 Gemini 一样，直接提交带原声的视频片段，让 Astra 结合画面和声音分析。API 单独计费。<br>**2. Codex Harness**　综合[目前的实测](https://ipwnxx.github.io/Film2Doc/codex-harness.html#codex)和[社区反馈](https://ipwnxx.github.io/Film2Doc/codex-harness.html#issues)，Codex Harness 可能限制了 Astra 的原生视频输入能力，但不妨碍 Astra 直接听原声。因此，Film2Doc 在本机抽帧拼图，再把拼图和原声分开交给 Astra 分析。 |
 | **Claude Opus 5.6**（Claude Code）<br>搭配 Codex 或 Gemini | **这一代 Claude 能看图，但不支持原生音频输入。** Codex 或 Gemini 负责听原声，**Claude 主导分析并作最终判断**。它按时间码对照画面和听音结果，结合前后情节判断谁在说话、发生了什么，再决定如何写进底稿。 |
 
 ## 快速开始
+
+下载[完整演示包](https://github.com/iPwnXX/Film2Doc/releases/latest/download/Film2Doc-Demo.zip) · [源码包](https://github.com/iPwnXX/Film2Doc/releases/latest/download/Film2Doc.zip)
 
 <kbd>macOS / Linux</kbd> · <kbd>Python 3.12+</kbd> · <kbd>FFmpeg + ffprobe</kbd>
 
@@ -112,7 +114,7 @@ python3 -m film2doc find work/demo/最终稿.md Snail --track speech
 
 ## 文档与许可
 
-[建档过程与案例](guide/workflow.html)（下载后打开） · [看片流程](rules/看片做法.md) · [影视实测与已知局限](TESTED.md) · [首用反馈](FEEDBACK.md) · [第三方许可](THIRD_PARTY_NOTICES.md)
+[建档过程与案例](https://ipwnxx.github.io/Film2Doc/workflow.html) · [看片流程](rules/看片做法.md) · [影视实测与已知局限](TESTED.md) · [首用反馈](FEEDBACK.md) · [第三方许可](THIRD_PARTY_NOTICES.md)
 
 [Sprite Fright (2021)](https://studio.blender.org/projects/sprite-fright/pages/about/) © Blender Foundation | [studio.blender.org](https://studio.blender.org/), licensed under [CC BY 1.0](https://creativecommons.org/licenses/by/1.0/). 完整演示包保留原片，首页节选 00:13.625–02:25.625 并叠加四轨记录。静帧、原声、对白转写和截图中的影片内容沿用上述许可。Film2Doc 增加了时间码、记录与修订，和 Blender 无隶属关系，也未获其背书。
 

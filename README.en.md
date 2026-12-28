@@ -7,17 +7,17 @@
 </p>
 
 <p align="center" class="demo-preview">
-  <a href="guide/index.html"><picture>
+  <a href="https://ipwnxx.github.io/Film2Doc/index.html?lang=en"><picture>
     <source media="(prefers-reduced-motion: reduce)" srcset="assets/player-en.jpg">
     <img src="assets/four-tracks-en.webp" alt="Four tracks of notes scroll in sync with a scene from Sprite Fright." width="100%">
   </picture></a><br>
-  <b>2:12 preview</b>　·　<a href="guide/index.html">Full film · 10:30 · 716 entries</a>
+  <b>2:12 preview</b>　·　<a href="https://ipwnxx.github.io/Film2Doc/archive.html?lang=en">Full film · 10:30 · 716 entries</a>
 </p>
 
 <p class="demo-caption">This clip is from <strong>Sprite Fright</strong>, an openly licensed short by Blender Studio. Film2Doc’s four tracks of notes stay in sync with the video during offline playback.<br>
   The 10½-minute film yielded 218 shots, 276 visual notes, 110 dialogue entries and 112 sound entries.</p>
 
-<p class="demo-more"><a href="guide/cases.html?lang=en">Explore field tests across films and series&nbsp;→</a></p>
+<p class="demo-more"><a href="https://ipwnxx.github.io/Film2Doc/cases.html?lang=en">Explore field tests across films and series&nbsp;→</a></p>
 
 ## Features
 
@@ -49,11 +49,13 @@ At least one model needs the original audio to pick up tone, off-screen voices a
 
 | Model setup | Notes |
 | --- | --- |
-| **Gemini** in Antigravity | **Gemini natively understands both images and sound.** You can give Gemini a video clip with its soundtrack even without Film2Doc. For longer films, Film2Doc cuts the clips and [Antigravity’s built-in reader samples the frames](guide/codex-harness.html?lang=en#gemini). |
-| **GPT-6.3 Astra** | **Astra also understands images and sound together.** There are two ways to use it.<br>**1. [Responses API](guide/codex-harness.html?lang=en#api)**　As with Gemini, you can submit a video clip with sound directly and ask Astra to analyze both together. API usage is billed separately.<br>**2. Codex Harness**　[Our tests to date](guide/codex-harness.html?lang=en#codex) and [community reports](guide/codex-harness.html?lang=en#issues) suggest that the Codex harness may restrict Astra’s native video input. Astra can still listen to the original audio directly. Film2Doc therefore builds frame grids locally and sends the grids and audio to Astra separately for analysis. |
+| **Gemini** in Antigravity | **Gemini natively understands both images and sound.** You can give Gemini a video clip with its soundtrack even without Film2Doc. For longer films, Film2Doc cuts the clips and [Antigravity’s built-in reader samples the frames](https://ipwnxx.github.io/Film2Doc/codex-harness.html?lang=en#gemini). |
+| **GPT-6.3 Astra** | **Astra also understands images and sound together.** There are two ways to use it.<br>**1. [Responses API](https://ipwnxx.github.io/Film2Doc/codex-harness.html?lang=en#api)**　As with Gemini, you can submit a video clip with sound directly and ask Astra to analyze both together. API usage is billed separately.<br>**2. Codex Harness**　[Our tests to date](https://ipwnxx.github.io/Film2Doc/codex-harness.html?lang=en#codex) and [community reports](https://ipwnxx.github.io/Film2Doc/codex-harness.html?lang=en#issues) suggest that the Codex harness may restrict Astra’s native video input. Astra can still listen to the original audio directly. Film2Doc therefore builds frame grids locally and sends the grids and audio to Astra separately for analysis. |
 | **Claude Opus 5.6** in Claude Code<br>with Codex or Gemini | **This generation of Claude can see images but does not accept audio input.** Codex or Gemini listens to the soundtrack. **Claude leads the analysis and makes the final decisions.** It matches the audio notes to the footage by timecode, uses the surrounding scenes to work out who is speaking and what happened, and decides what to record. |
 
 ## Quick start
+
+Download the [full demo](https://github.com/iPwnXX/Film2Doc/releases/latest/download/Film2Doc-Demo.zip) · [Source ZIP](https://github.com/iPwnXX/Film2Doc/releases/latest/download/Film2Doc.zip)
 
 <kbd>macOS / Linux</kbd> · <kbd>Python 3.12+</kbd> · <kbd>FFmpeg + ffprobe</kbd>
 
@@ -110,7 +112,7 @@ Search matches text and record IDs. An AI can suggest clues and synonyms from a 
 
 ## Documentation and license
 
-[Workflow and examples](guide/workflow.html) (open after download) · [Recording workflow](rules/看片做法.en.md) · [Field tests and limitations](TESTED.en.md) · [First-run feedback](FEEDBACK.md) · [Third-party notices](THIRD_PARTY_NOTICES.md)
+[Workflow and examples](https://ipwnxx.github.io/Film2Doc/workflow.html?lang=en) · [Recording workflow](rules/看片做法.en.md) · [Field tests and limitations](TESTED.en.md) · [First-run feedback](FEEDBACK.md) · [Third-party notices](THIRD_PARTY_NOTICES.md)
 
 [Sprite Fright (2021)](https://studio.blender.org/projects/sprite-fright/pages/about/) © Blender Foundation | [studio.blender.org](https://studio.blender.org/), licensed under [CC BY 1.0](https://creativecommons.org/licenses/by/1.0/). The demo ZIP retains the full film. The README excerpt (00:13.625–02:25.625) adds a four-track timeline. The film, stills, soundtrack, transcribed dialogue and film imagery in screenshots retain this license. Film2Doc added timestamps, notes and revisions. Film2Doc is not affiliated with or endorsed by Blender.
 
