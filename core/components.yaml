@@ -1,0 +1,91 @@
+# 这一版底座有哪些组件，默认开还是关。
+#
+# 任务不用抄这一份，只在自己的配置里写和这里不同的，例如：
+#   components:
+#     music: on
+# 开工时程序把两边合起来，完整写进这次任务底稿目录的 config.yaml，留作记录。
+#
+# default  默认开还是关          model  用什么模型或工具
+# when     什么时候适合改        not_run  关掉后印在调用卡上，告诉看片的 AI 这一项没查过；和看片无关的写 null，不印
+#
+# 增减组件或改默认值，要升底座版本，做法见同目录 README.md“组件开关”。
+
+version: 31   # 底座版本，就是交卷规则的版本（workplan.py 的 RULES）
+
+components:
+  cuts:
+    name: 找换镜头处
+    default: on
+    model: ffmpeg scdet + PySceneDetect
+    when: 一镜到底、几乎不切镜头的素材可以关
+    not_run: 没有跑换镜头检测，切镜清单是空的，不等于没有换镜头。换镜头处要自己看画面找，写进 shot 轨
+
+  voices:
+    name: 按音色分出谁在说话
+    default: off
+    model: pyannote/speaker-diarization-community-1
+    when: 没有 AI 听音可用，或常看不到说话人的片子（比如旁白多的纪录片）时打开（默认关）
+    not_run: 没有按音色分过说话人，没有 voices 线索，不等于只有一个人在说。voices_clip 没列在这里，就可以用 voices 命令对一小段临时跑
+
+  voices_clip:
+    name: 看片途中对一小段临时按音色分人
+    default: on
+    model: pyannote/speaker-diarization-community-1   # 和 voices 是同一个模型，要用时才开，同一时间只跑一个
+    when: 内存紧张，一次都不想开这个模型时可以关
+    not_run: 这次不能临时分人，不要用 voices 命令。分不清是谁的声音，靠画面、嘴形和重听判断
+
+  asr:
+    name: 语音转文字
+    default: on
+    model: whisper large-v3-turbo
+    when: 看片的模型自己听得清楚、又不需要逐词时间时可以关
+    not_run: 没有跑本机转写，没有 asr 线索，不等于没人说话
+
+  music:
+    name: 拆开人声和配乐
+    default: off
+    model: Demucs htdemucs
+    when: 没有 AI 听音可用时打开，当辅助提示。有 AI 听音时帮助很小，又占内存（默认关）
+    not_run: 没有用工具拆过配乐，没有 music 和 music_on 提示，不等于没有配乐。有没有音乐以原声为准
+
+  ear:
+    name: 代听原声的 AI
+    default: on
+    model: null   # 由任务决定，在任务配置里写 ear 的 model
+    when: 看片的模型听不了声音、又没有代听的 AI 可用时才关
+    not_run: 没有 AI 听过原声。台词只能依据转写，evidence 写 asr，不能写 heard；没有线索的声音不等于没有声音
+
+  ear_check:
+    name: 拿听音的时间和转写对照，连着几句偏得多就提醒
+    default: on
+    model: 程序比对，不用模型
+    when: 要同时有代听和转写才能比，缺一样就自动不比；一般不用关
+    not_run: 没有拿听音的时间和转写对照过，没有提醒不等于时间都对
+
+  voice_match:
+    name: 看完后比对声音，认出同一个人
+    default: on
+    model: pyannote community-1 声纹   # 和 voices 同一套软件里的另一个小模型，voices 关了也照常用
+    when: 每个人只出现一次、不需要跨段认人时可以关
+    not_run: 看完后不会用声音比对认人，前后是不是同一个人要靠画面和内容判断
+
+  face_match:
+    name: 看完后看脸比对，认出同一个人
+    default: on
+    model: 看片的 AI 自己看拼图
+    when: 不露脸，或不需要跨段认人时可以关
+    not_run: 看完后不做看脸比对，收尾时跳过这一步。看片途中的人脸册照常用
+
+  subtitles:
+    name: 拿画面字幕核对台词
+    default: on
+    model: 看片的 AI 自己看画面
+    when: 素材没有字幕时开着也不费事；字幕不可信时可以关
+    not_run: 这次不用拿画面字幕核对台词，evidence 不写 subtitle。画面里的字幕照样写进 visual
+
+  edge_join:
+    name: 两窗交界处，把两边都被截断的同一句台词接成一句
+    default: off
+    model: 程序比对，不用模型
+    when: 想试拼接效果时打开。半个词可能接错（forget 和 get），没有空格的语言不接，还没充分验证
+    not_run: null

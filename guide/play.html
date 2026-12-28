@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>拿自己的片子试 · Film2Doc</title>
+<link rel="stylesheet" href="css/style.css">
+<script defer src="js/main.js"></script>
+</head>
+<body data-zh="拿自己的片子试" data-en="Try your film">
+<aside class="sidebar">
+<a class="logo" href="index.html"><i class="mark" aria-hidden="true"></i>Film2Doc</a>
+<nav class="navigator" id="nav">
+<div class="side-label">Reading room</div>
+<a href="index.html"><span class="nav-no">01</span><span class="zh">回看《Sprite Fright》</span><span class="en">Sprite Fright</span></a>
+<a href="workflow.html"><span class="nav-no">02</span><span class="zh">一部片怎样建档</span><span class="en">How it works</span></a>
+<a class="active" href="play.html" aria-current="page"><span class="nav-no">03</span><span class="zh">拿自己的片子试</span><span class="en">Try your film</span></a>
+</nav>
+<nav class="toc">
+<a href="#start"><span class="zh">选一个起点</span><span class="en">Choose a task</span></a>
+<a href="#setup"><span class="zh">打开项目与安装</span><span class="en">Set up</span></a>
+<a href="#demo"><span class="zh">检索和截图</span><span class="en">Sprite Fright</span></a>
+<a href="#own"><span class="zh">给自己的片子建档</span><span class="en">Archive a film</span></a>
+<a href="#read"><span class="zh">只读一份稿</span><span class="en">Read the text</span></a>
+<a href="#evidence"><span class="zh">从印象找到截图</span><span class="en">Find a frame</span></a>
+<a href="#resume"><span class="zh">续看与排错</span><span class="en">Resume &amp; fix</span></a>
+</nav>
+<div class="utility"><span class="mono">F2D / 03</span><button id="locale">English</button></div>
+<button id="menu" aria-controls="nav" aria-expanded="false"><span class="zh">目录</span><span class="en">Menu</span></button>
+</aside>
+<main><div class="wrap">
+<div class="hero" id="start">
+<div class="eyebrow">Film2Doc &nbsp; / &nbsp; 03</div>
+<h1><span class="zh">你手里有什么？</span><span class="en">What do you have handy?</span></h1>
+<p class="lede"><span class="zh">打开《Sprite Fright》的档案，不用安装就能查记录。给自己的片子建档，需要在项目里装好工具，再由你的 AI 看片。</span><span class="en">Explore the Sprite Fright record without installing anything. To archive your own film, set up the tools and use your AI to watch it.</span></p>
+<div class="actions">
+<a class="primary" href="#own"><span class="zh">用自己的片子</span><span class="en">Use my clip</span> ↓</a>
+<a class="secondary" href="#demo"><span class="zh">检索和截图</span><span class="en">Run the demo</span></a>
+<a class="secondary" href="#read"><span class="zh">只有一份稿</span><span class="en">I have the text</span></a>
+<a class="secondary" href="#evidence"><span class="zh">凭印象找一帧</span><span class="en">Find a frame</span></a>
+</div>
+<p class="guide-note"><span class="zh">本页只提供可复制的文字。把提问发给 Codex，命令粘贴到终端。任务中断了可以直接<a href="#resume">从原进度继续</a>。</span><span class="en">This page only copies text. Send prompts to Codex and paste commands into a terminal. If you stopped midway, <a href="#resume">resume your run</a>.</span></p>
+</div>
+
+<section id="setup">
+<span class="eyebrow">01 / Set up</span>
+<h2><span class="zh">先打开装着程序的文件夹。</span><span class="en">Start in the project folder.</span></h2>
+<p><span class="zh">解压 Film2Doc 项目压缩包，在 Codex 或终端打开同时有 <code>START.md</code>、<code>core</code>、<code>ear</code> 和 <code>pyproject.toml</code> 的那一层。下文路径都从这里算起。只有这几张指南网页，电脑上还没有建档程序。</span><span class="en">Unzip the Film2Doc project. In Codex or a terminal, open the folder containing <code>START.en.md</code>, <code>core</code>, <code>ear</code> and <code>pyproject.toml</code>. All paths below start here. The guide pages alone do not include the archiving tools.</span></p>
+<p><span class="zh">用 macOS 或 Linux，准备 <a href="https://www.python.org/downloads/">Python 3.12 或更高版本</a>和 <a href="https://ffmpeg.org/download.html">FFmpeg</a>，包括读媒体信息的 <code>ffprobe</code>。首次安装要联网下载构建依赖和 PyYAML。两种装法选一种就好。</span><span class="en">Use macOS or Linux with <a href="https://www.python.org/downloads/">Python 3.12 or later</a> and <a href="https://ffmpeg.org/download.html">FFmpeg</a>, including <code>ffprobe</code> for reading media information. Initial setup downloads build dependencies and PyYAML. Choose one route below.</span></p>
+<div data-tabs>
+<div class="tabs">
+<button data-pick="assistant"><span class="zh">交给 Codex</span><span class="en">Ask Codex</span></button>
+<button data-pick="terminal"><span class="zh">自己用终端</span><span class="en">Use a terminal</span></button>
+</div>
+<div class="panel" data-pane="assistant">
+<button class="copy" data-copy="askSetup"><span class="zh">复制提问</span><span class="en">Copy prompt</span></button>
+<h3><span class="zh">只在这个项目里安装</span><span class="en">Keep setup in this project</span></h3>
+<p id="askSetup"><span class="zh">读 START.md，在项目目录里用 .venv 虚拟环境安装这份 Film2Doc，运行 Codex 自检。告诉我哪些必需工具还缺，哪些只是可选项。不要改系统设置、下载大模型或处理我的影片。</span><span class="en">Read START.en.md. Install this copy of Film2Doc in a .venv environment inside this project and run the Codex preflight check. Tell me which required tools are missing and which are optional. Leave system settings and personal videos alone. Skip large model downloads.</span></p>
+</div>
+<div class="panel" data-pane="terminal" hidden>
+<button class="copy" data-copy="cmdSetup"><span class="zh">复制命令</span><span class="en">Copy commands</span></button>
+<h3><span class="zh">在项目根目录运行</span><span class="en">Run from the project root</span></h3>
+<pre><code id="cmdSetup"><span class="cmd">python3</span> -m venv .venv
+<span class="cmd">source</span> .venv/bin/activate
+<span class="cmd">python3</span> -m pip install <span class="arg">.</span>
+<span class="cmd">python3</span> -m core.doctor --ai codex</code></pre>
+<p><span class="zh"><code>install</code> 后的点代表当前目录。保留这个点，才能安装刚解压的源码。自检会报告电脑上还缺什么，看片前还会检查工作盘有没有 5 GB 可用空间。长片可能需要更多。</span><span class="en">Keep the dot after <code>install</code>. It selects the local source you just unpacked. The check reports missing tools and looks for 5 GB of free space on the working drive. A long film may need more.</span></p>
+</div>
+</div>
+<p class="guide-note"><span class="zh">重新开终端时，回到同一目录运行 <code>source .venv/bin/activate</code>。若 Codex 没发现这个项目的用法，直接让它读 <code>.agents/skills/film2doc/SKILL.md</code>。</span><span class="en">In a fresh terminal, return here and run <code>source .venv/bin/activate</code>. If Codex misses the project instructions, ask it to read <code>.agents/skills/film2doc/SKILL.md</code>.</span></p>
+</section>
+
+<section id="demo">
+<span class="eyebrow">02 / Sprite Fright</span>
+<h2><span class="zh">听见她打招呼时，画面里有什么？</span><span class="en">What can you see as she says hello?</span></h2>
+<p><span class="zh">完整演示包里有未剪辑影片。解压后直接<a href="index.html#record=w0001-sp-0023">跳到 00:17.950 的台词</a>，按播放。源码包里也有 716 条记录，播放时需要另选同版影片。全片搜索会透露后续情节。</span><span class="en">The demo ZIP contains the full film. Extract it, <a href="index.html#record=w0001-sp-0023">jump to the greeting at 00:17.950</a> and press Play. The source ZIP contains all 716 entries. Choose the matching local movie there for playback. Full search includes spoilers.</span></p>
+<div class="callout quote">
+<button class="copy" data-copy="askDemo"><span class="zh">复制提问</span><span class="en">Copy prompt</span></button>
+<h3><span class="zh">在项目里问 Codex</span><span class="en">Ask Codex in this project</span></h3>
+<p id="askDemo"><span class="zh">按 START.md 安装 Film2Doc 并检查依赖。用《Sprite Fright》随包档案找女孩和蜗牛说话的一幕，给我时间和记录号。有配套影片就截一帧，附上来源。先别处理我的视频。</span><span class="en">Follow START.en.md to install Film2Doc and check the setup. Find the girl speaking to the snail in the bundled Sprite Fright record. Give me the time and record ID. If the matching film is available, capture a frame with its source. Leave my own videos untouched.</span></p>
+</div>
+<p><span class="zh">在安装好的项目里运行以下命令。查英文对白用 Snail，查画面用“蜗牛”。搜索按原字词匹配。</span><span class="en">Run in the installed project. Search the original dialogue for Snail and the visual notes for 蜗牛. Queries use exact wording.</span></p>
+<pre><code id="cmdDemo">python3 -m film2doc demo<span class="en"> --lang en</span>
+python3 -m film2doc find work/demo/最终稿.md Snail --track speech
+python3 -m film2doc find work/demo/最终稿.md 蜗牛 --track visual</code></pre>
+<p><span class="zh">把演示包内的 Film2Doc.zip 原地解压，在 Demo/Film2Doc 下运行上面的命令后，取 18.5 秒那一帧。换了影片位置就改 --source 后的路径。和图片一同保存的 JSON 里有实际取帧时间。</span><span class="en">Extract the nested Film2Doc.zip and run those commands from Demo/Film2Doc. Capture the frame at 18.5 seconds. Change the path after --source if the film is elsewhere. The JSON file beside the image includes the actual timestamp.</span></p>
+<pre><code id="cmdSnail">python3 -m film2doc frame --source ../demo/sprite-fright.mp4 --doc work/demo/最终稿.md --id w0001-sp-0023 --at 18.5 --out work/demo/snail.png</code></pre>
+</section>
+
+<section id="own">
+<span class="eyebrow">03 / Archive</span>
+<h2><span class="zh">让 Codex 看完自己的短片。</span><span class="en">Take your clip through to a finished record.</span></h2>
+<p><span class="zh">在 Codex 打开<a href="#setup">项目根目录</a>。选一段有权交给所选服务处理的短片，把副本放在 <code>work/clip.mp4</code>。没有 <code>work</code> 文件夹就先建一个。下面用 <code>work/film1</code> 保存这次的工作，每部片或每集各用一个新目录。</span><span class="en">Open the <a href="#setup">project folder</a> in Codex. Pick a short video you have permission to send to your chosen service. Create <code>work</code> if needed and place a copy at <code>work/clip.mp4</code>. The examples use <code>work/film1</code> for this run. Give each film or episode its own fresh folder.</span></p>
+<div class="callout warning">
+<p><span class="zh"><strong>先确定谁会收到素材。</strong> Codex 看片时，画面和原声会交给你使用的 AI 服务，也会消耗你的账号额度。先检查账号的数据设置、服务条款和可用额度。文件存在本机，并不代表模型也在本机运行。</span><span class="en"><strong>Check who will receive the media.</strong> When Codex watches, your AI service receives images and audio and uses your account quota. Check the data settings, terms and allowance first. Keeping files on your computer does not mean the model runs there.</span></p>
+</div>
+<div data-tabs>
+<div class="tabs">
+<button data-pick="archive"><span class="zh">从头交给 Codex</span><span class="en">Ask Codex to start</span></button>
+<button data-pick="prepare"><span class="zh">我先在本机备料</span><span class="en">Prepare locally first</span></button>
+<button data-pick="continue"><span class="zh">已经备好或看到一半</span><span class="en">Prepared or partway through</span></button>
+</div>
+<div class="panel" data-pane="archive">
+<button class="copy" data-copy="askFilm"><span class="zh">复制提问</span><span class="en">Copy prompt</span></button>
+<h3><span class="zh">第一次建档</span><span class="en">First archive</span></h3>
+<p id="askFilm"><span class="zh">读 START.md 和 .agents/skills/film2doc/SKILL.md，在项目里安装或复用 Film2Doc。我要给 work/clip.mp4 这段短片建档，工作目录用 work/film1。先告诉我模型和服务、谁会收到画面和原声、还缺什么工具、时间和额度能估到什么程度。等我确认范围和用量后，请在当前对话自己看图、听原声，完成收尾核查、封存和最终稿。不要转给其他模型。交给我稿件路径、核查范围、存疑和缺漏，再举一个可以追问的例子。</span><span class="en">Read START.en.md and .agents/skills/film2doc/SKILL.md. Install or reuse Film2Doc here. Archive my short clip work/clip.mp4 in work/film1. First name the model and service, who receives the pictures and audio, any missing tools and what you can estimate about time and usage. Once I confirm the scope and budget, watch and listen directly in this conversation, do the closing checks, seal the records and generate the final document. Do not delegate to another model. Give me the path, verification coverage, uncertainties, omissions and a sample follow-up question.</span></p>
+<p class="guide-note"><span class="zh">只想看一段，就在发出前写明原片起止时间。文件名和工作目录也可以换成自己的。</span><span class="en">For an excerpt, add the start and end times on the original clock before sending. Substitute your own file and folder names as needed.</span></p>
+</div>
+<div class="panel" data-pane="prepare" hidden>
+<button class="copy" data-copy="cmdPrepare"><span class="zh">复制命令</span><span class="en">Copy commands</span></button>
+<h3><span class="zh">先生成时间表和分段素材</span><span class="en">Make a timeline and clips</span></h3>
+<p><span class="zh">在<a href="#setup">装好程序</a>的终端里运行。第一行默认准备整份短片。接下来的两行读入本次工作路径，再查进度。</span><span class="en">Use the terminal from <a href="#setup">setup</a>. The first line prepares the entire clip by default. The next two load its paths and check progress.</span></p>
+<pre><code id="cmdPrepare"><span class="cmd">python3</span> -m film2doc prepare --source work/clip.mp4 <span class="arg">--work work/film1</span>
+<span class="cmd">source</span> work/film1/env.sh
+<span class="cmd">python3</span> -m core.cli status --run "$RUN"</code></pre>
+<p><span class="zh">若只看第 75 到第 120 秒，在第一行末尾加 <code>--start 0:01:15 --end 0:02:00</code>，确保结尾没有超出片长。时间从原片开头算，建立时间表仍会在本机读取整份文件。</span><span class="en">For seconds 75 to 120, append <code>--start 0:01:15 --end 0:02:00</code> to the first line. Stay within the film’s duration. Times refer to the original start. Indexing still reads the entire file locally.</span></p>
+<div class="callout"><span class="zh">到这里影片还没发给在线看片服务。启用本机转写时，Whisper 会处理整个文件的声音。确认备料成功后，选上面的「已经备好或看到一半」，把那段话交给能接收图片和原声的 Codex。</span><span class="en">The film has not gone to an online viewing service yet. If enabled, Whisper processes the audio of the whole file locally. Once preparation succeeds, select “Prepared or partway through” above and send that prompt to a Codex session with image and audio input.</span></div>
+</div>
+<div class="panel" data-pane="continue" hidden>
+<button class="copy" data-copy="askContinue"><span class="zh">复制提问</span><span class="en">Copy prompt</span></button>
+<h3><span class="zh">让 Codex 接着原来的进度看</span><span class="en">Continue the same run</span></h3>
+<p id="askContinue"><span class="zh">读 .agents/skills/film2doc/SKILL.md，接着做 work/film1。用原来的 work/film1/env.sh 查进度，不要重新备料。沿用已确认的片源、时段、模型、服务和额度范围，缺少授权信息就先告诉我。按项目里的看片做法和通用规则，从下一个未完成的时段接着自己看图、听原声。若收不到素材，保留进度并说明缺口。看完后做收尾核查、封存和最终稿，给我文件位置和存疑之处。</span><span class="en">Read .agents/skills/film2doc/SKILL.md and continue work/film1. Use the existing work/film1/env.sh to check status. Skip preparation. Keep the agreed source, range, model, service and usage limit. Tell me first if any authorization is unclear. Follow the project viewing guide and general rules. Watch and listen directly from the next unfinished segment. If input fails, preserve progress and explain the gap. Finish the closing checks, seal the records, generate the final document and report the path and uncertainties.</span></p>
+<p class="guide-note"><span class="zh">换过目录名时，把提问里的两处 <code>work/film1</code> 一起改掉。也可以自己<a href="#resume">先查进度</a>。</span><span class="en">If you used a different folder, replace both occurrences of <code>work/film1</code>. You can also <a href="#resume">check progress</a> yourself.</span></p>
+</div>
+</div>
+<details>
+<summary><span class="zh">哪种对话能接收原声？</span><span class="en">Which setup can listen to the original audio?</span></summary>
+<p><span class="zh">上面的做法默认由 Codex 自己看、自己听。作者用 Astra 6.3 完成过一部短片，之后调整了送图步骤，新步骤只试过一个时段。具体账号和客户端还要确认收到了画面与声音。能聊文字、能跑命令，都不能证明模型听见了原声。</span><span class="en">The examples use Codex for both pictures and sound. The author finished one short with Astra 6.3, then changed how images are sent. That change has been tried on one segment. Check that your actual account and client receive both kinds of media. Text replies and shell access alone cannot establish this.</span></p>
+<p><span class="zh">Antigravity 中的 Gemini 接法仍在试验。项目里的 Claude 接法需要另一家服务听声音，目前配套程序只接了 Codex。要换服务，先弄清谁会额外收到原声。遇到权限或收声问题，保留进度，记录哪一段没收到。</span><span class="en">Gemini in Antigravity is experimental here. The project’s Claude route needs a separate listener, and the included helper calls Codex. Check who else will receive audio before changing services. If access or audio input fails, preserve progress and note which segment is missing.</span></p>
+</details>
+<details>
+<summary><span class="zh">为什么有时会把一句话切成两段？</span><span class="en">Why might a sentence straddle two clips?</span></summary>
+<p><span class="zh">简易备料按固定时长切分，正好切到一句话中间时，要结合相邻记录来读。另装了对应工具时，可在新任务的 <code>prepare</code> 命令加 <code>--cuts</code> 检测切镜，或加 <code>--asr</code> 用本机 Whisper 做语音转写，两者都会额外读片。可以用 <code>--window 30</code> 指定每段 30 秒，但不能和 <code>--asr</code> 同用。</span><span class="en">Quick preparation uses fixed intervals, so read the neighbouring records when a sentence crosses a boundary. With optional tools installed, add <code>--cuts</code> to a fresh <code>prepare</code> command for cut detection or <code>--asr</code> for local Whisper transcription. Each reads the source again. For 30-second windows use <code>--window 30</code> without <code>--asr</code>.</span></p>
+</details>
+<div class="callout success">
+<p><span class="zh"><strong>建档做到哪一步才算交付？</strong> 约定时段看完、完成收尾核查并封存后，生成 <code>work/film1/04_最终稿/最终稿.md</code>。先读稿头的核查说明和缺项，再看目录。封存保留了当时的记录，仍可能有误听和漏记。</span><span class="en"><strong>What counts as a finished archive?</strong> After viewing the agreed range, closing checks and sealing, generate <code>work/film1/04_最终稿/最终稿.md</code>. Start with the header’s coverage and gaps, then the contents. Sealing preserves what was recorded, including any mistakes.</span></p>
+</div>
+</section>
+
+<section id="read">
+<span class="eyebrow">04 / Read</span>
+<h2><span class="zh">只剩一份稿，也能换个对话继续问。</span><span class="en">Start a new conversation with just the text.</span></h2>
+<p><span class="zh">用文本编辑器打开 <code>最终稿.md</code>，或把允许分享的稿件交给 AI。读文字不需要安装 Film2Doc，也不需要原片。先告诉它你看到了哪里，再选一种问法。</span><span class="en">Open <code>最终稿.md</code> in a text editor or share a document you have permission to send to your AI. Reading it requires neither Film2Doc nor the video. Tell your reader how far you have watched, then choose a question.</span></p>
+<div data-tabs>
+<div class="tabs">
+<button data-pick="cutoff"><span class="zh">不想被剧透</span><span class="en">Avoid spoilers</span></button>
+<button data-pick="reveal"><span class="zh">梳理人物关系</span><span class="en">Trace a relationship</span></button>
+<button data-pick="episodes"><span class="zh">比较不同集</span><span class="en">Compare episodes</span></button>
+</div>
+<div class="ask" data-pane="cutoff">
+<button class="copy" data-copy="askCutoff"><span class="zh">复制提问</span><span class="en">Copy prompt</span></button>
+<h3><span class="zh">把“八分钟”换成你的进度</span><span class="en">Replace eight minutes with your own cutoff</span></h3>
+<p id="askCutoff"><span class="zh">我看到第八分钟。只用原片 00:08:00 之前或恰好在这时结束的记录，略过片后章节、后来揭晓的注释和修订说明。主角这时已经知道什么？哪些事情只有观众看到？每点附记录号和时间，证据不足就说还不知道。</span><span class="en">I am eight minutes in. Use only records that end at or before 00:08:00 on the source clock. Skip end sections, hindsight notes and revision comments. What does the protagonist know by then? What has only the audience seen? Give record IDs and times and say when the evidence is insufficient.</span></p>
+<p><span class="zh">一次试用里，新对话拿了全文，就在回答前 9 秒的问题时引用了跨界的动作。换成只发节选，另一个新对话仍找到了第 3 秒的动作，没读到片尾的文字。希望新对话完全不读后面的章节？在本机先导出节选，只交给它 <code>work/so-far.md</code>。正文自身若有提前泄露，截取时间不能纠正。</span><span class="en">In one trial a chat given the whole document cited an action that crossed the nine-second cutoff. A new chat given only the excerpt still found the action at three seconds and could not see the text from the last frame. Keep later sections out of the conversation. Make a reading copy locally and give it only <code>work/so-far.md</code>. A cutoff cannot fix a spoiler already in the body.</span></p>
+<pre><code>python3 -m film2doc excerpt work/film1/04_最终稿/最终稿.md --before 8:00 --out work/so-far.md</code></pre>
+</div>
+<div class="ask" data-pane="reveal" hidden>
+<button class="copy" data-copy="askReveal"><span class="zh">复制提问</span><span class="en">Copy prompt</span></button>
+<h3><span class="zh">看完后再问</span><span class="en">After you finish watching</span></h3>
+<p id="askReveal"><span class="zh">先读稿头和目录，再看总述与人物章节。选一对关系后来才明确的人，按时间列出最早的线索和第一次能确认关系的地方。回到当时的画面和台词记录，附编号与时间，分清原文、推断和仍存疑的部分。</span><span class="en">Read the header, contents, summary and character sections. Find two people whose relationship becomes clear later. Trace the earliest clue and the first point of confirmation back to visual and dialogue records. Give times and IDs. Separate the wording in the text, your interpretation and any remaining doubt.</span></p>
+</div>
+<div class="ask" data-pane="episodes" hidden>
+<button class="copy" data-copy="askEpisodes"><span class="zh">复制提问</span><span class="en">Copy prompt</span></button>
+<h3><span class="zh">把几集的稿件一起交给它</span><span class="en">Provide the episode files together</span></h3>
+<p id="askEpisodes"><span class="zh">请对照这几集的最终稿，找一个反复出现的动作或声音。按集数整理第一次出现和后来呼应的地方，逐处附文件名、原片时间、记录号和上下文。没法确认是否同一件事时，说明缺什么证据。</span><span class="en">Compare these episode documents for a recurring action or sound. Trace its first appearance and later echoes in episode order. Include the file, original time, record ID and surrounding events for each. If the connection is uncertain, say what evidence is missing.</span></p>
+<p class="guide-note"><span class="zh">这个入口按集建档，不会自动生成整季索引。给稿件标上集数，避免不同集里相同的记录号混在一起。</span><span class="en">Each episode has a separate archive. This route does not build a season index. Label the files by episode so repeated IDs stay distinct.</span></p>
+</div>
+</div>
+<div class="callout"><span class="zh">想自己控制阅读范围，在回看页用「同步跟看」。记录结束后才会出现，跨过截止时间的动作可能还看不到。「全片搜索」「片后内容」和修订注释都可能剧透。</span><span class="en">For direct control, use “Follow” on the replay page. Records appear when they end, so an ongoing action can still be missing. “Search all”, “Overview” and revision notes may reveal later events.</span></div>
+<p><span class="zh">当前建档流程用中文写描述，台词保留原语言。英文界面不会自动翻译已有稿件。单靠文字能核对稿件里写了什么。想确认实际画面和声音，还要回到同一版原片。</span><span class="en">The current workflow writes descriptions in Chinese and preserves the original dialogue language. Switching interface language leaves existing notes unchanged. The text can tell you what was recorded. Check the matching edition of the film for what actually happened.</span></p>
+</section>
+<section id="evidence">
+<span class="eyebrow">05 / Evidence</span>
+<h2><span class="zh">“我记得有人把东西放回了桌上。”</span><span class="en">“Someone put something back on the table.”</span></h2>
+<p><span class="zh">记不住原话时，先拆开动作、物件、声音和前后顺序。AI 可以联想不同说法，程序按字词和编号查。先找出可能的几段，再看哪一帧能回答问题。</span><span class="en">If the exact words escape you, break the memory into actions, objects, sounds and sequence. Your AI can suggest alternate wording. The tool matches words and IDs. Compare candidates, then pick a frame that answers the question.</span></p>
+<div class="callout quote">
+<button class="copy" data-copy="askMemory"><span class="zh">复制提问</span><span class="en">Copy prompt</span></button>
+<h3><span class="zh">把这段记忆换成你的</span><span class="en">Substitute your own memory</span></h3>
+<p id="askMemory"><span class="zh">我只记得有人把东西放回桌上。请在这份最终稿里分别查“放回”“搁下”“桌面”等说法，再用相邻台词、手的动作和碰撞声比较候选。列出每段的原片时间、记录号和还拿不准的地方。如果有我已同意使用的原片，核对版本后各取一张放下前后的截图，保留来源文件和实取时间，说明这组图能证明什么。只有稿件就停在候选段落。</span><span class="en">I remember someone putting something back on a table. Search the notes separately for wording like 放回, 搁下 and 桌面. Compare nearby dialogue, hand movements and contact sounds. Give source times, IDs and uncertainties for each candidate. If you have a film I have approved for use, check its edition and extract a before-and-after pair. Keep the source notes and actual frame times. Explain what the images establish. With text alone, stop at the candidate passages.</span></p>
+</div>
+<p><span class="zh">下面用已经建好档的 <code>work/film1</code> 示范。每组都从项目根目录开始，首行载入这次工作的路径。只想用确定能找到的记录练习，可以回到<a href="#demo">《Sprite Fright》里的蜗牛</a>。</span><span class="en">The commands below use a finished archive in <code>work/film1</code>. Each block starts at the project root and loads the paths for that run. For a known match, try <a href="#demo">the snail in Sprite Fright</a>.</span></p>
+<div data-tabs>
+<div class="tabs">
+<button data-pick="search"><span class="zh">查动作</span><span class="en">Search actions</span></button>
+<button data-pick="review"><span class="zh">边看边对照</span><span class="en">Replay with notes</span></button>
+<button data-pick="proof"><span class="zh">按记录取图</span><span class="en">Extract by ID</span></button>
+</div>
+<div class="panel" data-pane="search">
+<button class="copy" data-copy="cmdSearch"><span class="zh">复制命令</span><span class="en">Copy commands</span></button>
+<h3><span class="zh">先找写到这些词的画面</span><span class="en">Find visual records containing any of these terms</span></h3>
+<pre><code id="cmdSearch"><span class="cmd">source</span> work/film1/env.sh
+DOC="$WORK/04_最终稿/最终稿.md"
+<span class="cmd">python3</span> -m film2doc find "$DOC" 放回 搁下 桌面 <span class="arg">--track visual</span></code></pre>
+<p><span class="zh">记下开头的记录号和原片时间。没搜到，去掉 <code>--track visual</code> 扩到镜头、画面、台词和声音，再换用稿件里的实际用词。没有命中也可能只是写法不同。</span><span class="en">Keep the ID and source times at the start of each result. The terms mean “put back”, “set down” and “tabletop”. Remove <code>--track visual</code> to search shots, visuals, speech and sound. Try the document’s own wording before drawing conclusions from a miss.</span></p>
+<p><span class="zh">加 <code>--before 2:00</code> 只找已经在两分钟内结束的记录。<code>find</code> 搜的是四类记录的现行文字，片后总述和修订说明要在稿件里另读。</span><span class="en">Add <code>--before 2:00</code> to include only records ending by two minutes. The <code>find</code> command searches current timed entries. Look in the document itself for end sections and revision notes.</span></p>
+</div>
+<div class="panel" data-pane="review" hidden>
+<button class="copy" data-copy="cmdPlayer"><span class="zh">复制命令</span><span class="en">Copy commands</span></button>
+<h3><span class="zh">生成本地回看页</span><span class="en">Build a local replay page</span></h3>
+<pre><code id="cmdPlayer"><span class="cmd">source</span> work/film1/env.sh
+DOC="$WORK/04_最终稿/最终稿.md"
+<span class="cmd">python3</span> -m film2doc player "$DOC" <span class="arg">--video "$SRC"</span> --out "$WORK/review.html"<span class="zh"> --lang zh</span><span class="en"> --lang en</span></code></pre>
+<p><span class="zh">双击 <code>work/film1/review.html</code>，在「全片搜索」里粘贴记录号，点记录回放，留意手和桌面在动作前后的变化。浏览器的<a href="https://html.spec.whatwg.org/multipage/media.html#dom-media-currenttime">时间跳转</a>适合找附近的场景。需要核对某一帧时，选「按记录取图」。</span><span class="en">Open <code>work/film1/review.html</code>, paste an ID into “Search all”, then click the result to play it. Watch what changes on the table and in the person’s hand. Browser <a href="https://html.spec.whatwg.org/multipage/media.html#dom-media-currenttime">seeking</a> helps locate a scene. For a specific frame, choose “Extract by ID”.</span></p>
+<p><span class="zh">回看页会带上稿件内容和影片的相对路径，影片本身另存。若想打开时手选片源，去掉 <code>--video "$SRC"</code>。分享前先检查页面里有哪些内容。</span><span class="en">The page contains record text and a relative link to the separate video. Omit <code>--video "$SRC"</code> to choose the file on opening instead. Review the contents before sharing.</span></p>
+</div>
+<div class="panel" data-pane="proof" hidden>
+<button class="copy" data-copy="cmdFrame"><span class="zh">复制命令</span><span class="en">Copy commands</span></button>
+<h3><span class="zh">先替换记录号，再运行</span><span class="en">Replace the record ID before running</span></h3>
+<p><span class="zh">把 <code>RECORD_ID</code> 换成上一步搜到的编号。命令用原时间表核对片源，默认取这段的中点。</span><span class="en">Replace <code>RECORD_ID</code> with an ID from your search. The command checks the source against the archive timeline and requests the midpoint of that record.</span></p>
+<pre><code id="cmdFrame"><span class="cmd">source</span> work/film1/env.sh
+DOC="$WORK/04_最终稿/最终稿.md"
+<span class="cmd">python3</span> -m film2doc frame --source "$SRC" --timeline "$TL" --doc "$DOC" <span class="arg">--id RECORD_ID</span> --out "$WORK/still.png"</code></pre>
+<p><span class="zh">中点可能只截到伸出去的手。再看记录前后的时间，用 <code>--at 0:01:23.450</code> 这样的写法指定原片时刻，每次更换输出名。对比物件落桌前后两张图，看看手是否松开、物件是否留在桌上。</span><span class="en">The midpoint might show only an outstretched hand. Check the surrounding times and request a specific instant with a value like <code>--at 0:01:23.450</code>. Use a fresh output name each time. Compare the frames before and after contact. Has the hand let go? Is the object still on the table?</span></p>
+</div>
+</div>
+<details>
+<summary><span class="zh">怎样看懂截图旁边的 JSON 来源文件？</span><span class="en">How do I read the JSON beside a still?</span></summary>
+<p><span class="zh">把 <code>still.png</code> 和 <code>still.json</code> 一起保存。一个是画面，一个说明这张图来自哪个文件、哪一刻。视频按帧记录，指定时刻可能落在两帧之间。</span><span class="en">Keep <code>still.png</code> and <code>still.json</code> together. One shows the image. The other identifies the source and time. A requested instant can fall between video frames.</span></p>
+<div class="table-wrap"><table>
+<thead><tr><th><span class="zh">字段</span><span class="en">Field</span></th><th><span class="zh">可以核对什么</span><span class="en">What to check</span></th></tr></thead>
+<tbody>
+<tr><td><code>requested_ms</code> / <code>decoded_ms</code></td><td><span class="zh">想取的时刻和实际取到的帧时间，单位都是毫秒。引用截图时注明实取时间，若有偏差就写清楚。</span><span class="en">Requested and decoded times in milliseconds. Cite the actual frame time and explain any difference.</span></td></tr>
+<tr><td><code>record</code> / <code>inside_record</code></td><td><span class="zh">按编号取图时，记录关联的编号和请求时刻是否落在记录区间。取了前后画面时，说明为什么选这一刻。</span><span class="en">For extraction by ID, the linked record and whether the requested time falls within it. Explain the choice of a neighbouring frame.</span></td></tr>
+<tr><td><code>source_checked_against_timeline</code></td><td><span class="zh">有没有用建档时的时间表核对原片。只给原片和稿件时，无法确认是否为同一版。</span><span class="en">Whether the source was checked against the archive timeline. A film and text alone cannot confirm the edition.</span></td></tr>
+<tr><td><code>source_sha256</code> / <code>image_sha256</code></td><td><span class="zh">原片和截图各自的文件指纹，方便之后核对文件有没有变。图中动作的含义仍需你判断。</span><span class="en">File fingerprints for the source and image. They help detect file changes. You still have to interpret the action.</span></td></tr>
+</tbody></table></div>
+</details>
+</section>
+
+<section id="resume">
+<span class="eyebrow">06 / Resume</span>
+<h2><span class="zh">看到一半，怎么接着看？</span><span class="en">Pick up where you left off.</span></h2>
+<p><span class="zh">找到原来那份 <code>env.sh</code>。它保存这次用的片源、时间表和工作路径。回到项目根目录，只查进度，保留已有计划。查完后回到<a href="#own">建档步骤</a>，选「已经备好或看到一半」，把提问发给 Codex。</span><span class="en">Locate the run’s original <code>env.sh</code>. It holds the paths to the film, timeline and working files. From the project root, check progress and keep the plan in place. Use the result with <a href="#own">“Prepared or partway through”</a> in the archive section.</span></p>
+<div class="panel">
+<button class="copy" data-copy="cmdStatus"><span class="zh">复制命令</span><span class="en">Copy commands</span></button>
+<h3><span class="zh">读回进度</span><span class="en">Check progress</span></h3>
+<pre><code id="cmdStatus"><span class="cmd">source</span> work/film1/env.sh
+<span class="cmd">python3</span> -m core.cli status --run "$RUN"</code></pre>
+<p><span class="zh">已经封存且完成核查，只缺最终稿时，才用下面的重新生成命令。备料失败、还没生成 <code>env.sh</code> 的情况见下方排错。</span><span class="en">If checks and sealing are complete and only the document is missing, use the rebuild command below. If preparation stopped before writing <code>env.sh</code>, see the troubleshooting notes.</span></p>
+</div>
+<div class="table-wrap"><table>
+<thead><tr><th><span class="zh">在工作目录里找</span><span class="en">In the run folder</span></th><th><span class="zh">为什么要保留</span><span class="en">Why keep it</span></th></tr></thead>
+<tbody>
+<tr><td><code>04_最终稿/最终稿.md</code></td><td><span class="zh">读稿、检索和换对话时用这份。备份到你能长期保管的地方。</span><span class="en">Use this document for reading, searches and new conversations. Back it up somewhere you control.</span></td></tr>
+<tr><td><code>01_底稿/</code> · <code>02_观测/</code> · <code>03_封存/</code></td><td><span class="zh">分别保存最初的记录、模型答卷等观测和校验清单。保留封存时的原件，后来的修订另记。</span><span class="en">The original record, observations including model submissions, and the checksum manifest. Preserve the sealed originals and record corrections separately.</span></td></tr>
+<tr><td><code>修订记录.jsonl</code></td><td><span class="zh">封存后有修订时才会出现。与原件放在一起，才能重建修订后的稿件。</span><span class="en">Appears when post-seal corrections exist. Keep it with the originals to rebuild the revised text.</span></td></tr>
+<tr><td><code>timeline.json</code> · <code>env.sh</code> · <code>media/</code></td><td><span class="zh">时间表和片源指纹、本机路径、工作素材。打算续看或查证时，保留完整工作目录和原片。换电脑后检查路径。</span><span class="en">Timing and source fingerprint, local paths and working media. Keep the whole folder and the original film to continue or verify. Check paths after moving computers.</span></td></tr>
+</tbody></table></div>
+<details>
+<summary><span class="zh">封存好了，怎样重新生成最终稿？</span><span class="en">How do I rebuild a document after sealing?</span></summary>
+<button class="copy" data-copy="cmdFinal"><span class="zh">复制命令</span><span class="en">Copy commands</span></button>
+<p><span class="zh">在原任务的目录配置下运行。生成后打开 <code>04_最终稿/最终稿.md</code>，检查稿头有没有没套上的修订，再核对那条记录。</span><span class="en">Load the original run and rebuild. Open <code>04_最终稿/最终稿.md</code>, check the header for unapplied revisions and verify the affected entry.</span></p>
+<pre><code id="cmdFinal"><span class="cmd">source</span> work/film1/env.sh
+<span class="cmd">python3</span> -m core.cli final --run "$RUN"</code></pre>
+</details>
+<details>
+<summary><span class="zh">安装连不上网，或自检找不到工具</span><span class="en">Setup is offline or a required tool is missing</span></summary>
+<p><span class="zh">如果只有 Codex 工作区无法联网，用自己的终端按<a href="#setup">安装步骤</a>完成，再让它用已有的 <code>.venv</code>。不要把密钥粘进聊天。重新打开终端后先激活环境。仍缺 Python、FFmpeg 或 ffprobe 时，先补齐对应工具，再跑自检。</span><span class="en">If only the Codex workspace is offline, finish <a href="#setup">setup</a> in your terminal and point it to the existing <code>.venv</code>. Keep credentials out of chat. Reactivate the environment in a new shell. Install any missing Python, FFmpeg or ffprobe tools and rerun the check.</span></p>
+</details>
+<details>
+<summary><span class="zh">目录已有内容，或找不到 env.sh</span><span class="en">The folder is occupied or env.sh is missing</span></summary>
+<p><span class="zh">先看是否找错了工作目录。有原任务的 <code>env.sh</code> 就查进度。若备料报错且未生成它，保留报错和已有文件，修正片源、时间范围或工具问题后，用新的空目录重试。已有的示例可以直接打开，生成新示例、截图和回看页时另取名字。</span><span class="en">Verify the run folder first. If its <code>env.sh</code> exists, check progress. If preparation failed before creating it, keep the error and existing files. Fix the source, time range or tool problem, then retry in a fresh folder. Reopen existing demos and give new demos, stills and replay pages fresh names.</span></p>
+</details>
+<details>
+<summary><span class="zh">回看页能读文字，却没有画面</span><span class="en">The notes load but the video does not play</span></summary>
+<p><span class="zh">点「选择本机影片」或「换片源」，选和稿件配套的影片。浏览器无法播放该格式时，可用时间轴一致的 H.264 视频和 AAC 音频的 MP4 回看。转码会改变文件指纹，按时间表核查截图时仍需原来的文件。</span><span class="en">Choose “Open local film” or “Choose file” and select the matching video. If the browser cannot play it, try an MP4 with H.264 video, AAC audio and identical timing for playback. Transcoding changes the file fingerprint. Use the original file for timeline-verified stills.</span></p>
+</details>
+<details>
+<summary><span class="zh">查不到记录，或程序说稿件不完整</span><span class="en">Search misses a record or reports incomplete text</span></summary>
+<p><span class="zh">先确认用的是完整的 <code>最终稿.md</code>，摘出来的一段文字可能没有稿头和记录总数。再确认搜的是稿件原语言，逐个试短词、近义词或编号。仍有疑问时，回原片核对。对外引用时注明 AI 参与，并保留存疑之处。</span><span class="en">Use the complete <code>最终稿.md</code>. An excerpt can lack the header and record count. Search in the document’s language, trying shorter terms, synonyms or an ID one at a time. Check the film if doubt remains. Acknowledge AI contributions and uncertainties when quoting.</span></p>
+</details>
+</section>
+<nav class="chapter-nav"><a href="workflow.html"><span class="zh">← 02　一部片怎样建档</span><span class="en">← 02　How it works</span></a><a href="#start"><span class="zh">↑ 重新选一个起点</span><span class="en">↑ Choose a task</span></a></nav>
+<footer><span>Film2Doc　/　03</span><span class="zh">本页只复制文字 · 不调用模型</span><span class="en">Copy text only · No model calls on this page</span></footer>
+</div></main>
+</body></html>

@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "film2doc"
+version = "0.0.0"
+description = "Watch a film once with an AI, keep a searchable text record."
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE", "THIRD_PARTY_NOTICES.md"]
+requires-python = ">=3.12"
+dependencies = ["PyYAML>=6.0.3,<7"]
+
+[project.scripts]
+film2doc = "film2doc.__main__:main"
+
+[tool.setuptools]
+packages = ["core", "film2doc"]
+
+[tool.setuptools.package-data]
+film2doc = ["*.md", "*.html", "*.js", "*.css"]
+core = ["*.yaml", "*.md", "*.json"]

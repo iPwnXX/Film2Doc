@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; media-src 'self' file: blob:; img-src data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Film2Doc</title>
+<style>/*player.css*/</style>
+</head><body>
+<header>
+<div class="brand"><i class="mark" aria-hidden="true"></i>Film2Doc</div>
+<span class="title" id="title"></span>
+<button id="locale"></button>
+</header>
+<main>
+<section class="stage">
+<div class="screen">
+<video id="video" controls playsinline preload="metadata"></video>
+<div id="empty"><div class="reel">◉</div><strong id="hint"></strong><button data-t="choose" id="choose"></button></div>
+</div>
+<div class="transport">
+<span class="clock" id="clock"></span>
+<button id="back">−5s</button><button id="toggle"></button><button id="forward">+5s</button>
+<button class="source" id="source" data-t="source"></button>
+<input type="file" id="file" accept="video/*,audio/*" hidden>
+</div>
+<div id="status" role="status"></div>
+<div class="timeline">
+<div class="cap"><span data-t="map"></span><span id="span"></span></div>
+<canvas id="map" height="90"></canvas>
+<p data-t="maphelp"></p>
+</div>
+<details class="about"><summary data-t="guide"></summary><p data-t="intro"></p><div id="warnings"></div></details>
+</section>
+<section class="desk">
+<nav><button id="now" data-t="now"></button><button id="live" data-t="live"></button><button id="full" data-t="full"></button><button id="notes" data-t="notes"></button></nav>
+<div id="lookup">
+<label><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input type="search" id="search" autocomplete="off"></label>
+<div id="filters"></div>
+</div>
+<div class="caption"><span id="count" aria-live="polite"></span><button id="follow"></button></div>
+<div tabindex="0" id="log"></div>
+</section>
+</main>
+<footer><span data-t="privacy"></span><span>Film2Doc · local review</span></footer>
+<script type="application/json" id="data">__FILM_DATA__</script>
+<script>/*player.js*/</script>
+</body></html>

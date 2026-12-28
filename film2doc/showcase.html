@@ -1,0 +1,51 @@
+<template id="welcome">
+<div class="welcome">
+  <strong class="zh">从一条线索查起</strong><strong class="en">Find a moment</strong>
+  <button data-find="蜗牛"><b class="zh">画面　蜗牛</b><b class="en">Visuals · 蜗牛 (snail)</b><span class="zh">女孩蹲下时，手里拿着什么？</span><span class="en">What is the girl holding?</span></button>
+  <button data-find="Greetings"><b class="zh">台词　Greetings!</b><b class="en">Speech · Greetings!</b><span class="zh">听到招呼时，镜头对着谁？</span><span class="en">Who is on screen as we hear it?</span></button>
+  <button data-find="录音机"><b class="zh">道具　录音机</b><b class="en">Prop · 录音机 (recorder)</b><span class="zh">片中有几处提到它？</span><span class="en">Where does it turn up?</span></button>
+  <small class="zh">点击会搜索全片，可能透露后续情节。</small><small class="en">These searches can reveal spoilers.</small>
+</div>
+</template>
+<section id="showcase" aria-label="Sprite Fright">
+<div class="feature" data-preview="18500">
+  <div class="identity"><strong>Sprite Fright</strong><span>2021　/　Blender Studio</span></div>
+  <div class="byline"><span class="zh">离线建档 · 播放时同步读取 716 条记录</span><span class="en">Precomputed · 716 entries synced to playback</span></div>
+</div>
+<div class="coverlinks"><!--guide--><a href="__RECORD__" download><span class="zh">档案 ↓</span><span class="en">Record ↓</span></a></div>
+<div class="cuts" aria-label="Scenes">
+  <button data-cue="w0001-sp-0023" data-term="Snail"><time>00:17</time><span class="zh">和蜗牛打招呼</span><span class="en">Hello, Mr. Snail!</span></button>
+  <button data-cue="w0003-sp-0047" data-term="Greetings"><time>03:15</time><span class="zh">先闻其声</span><span class="en">A voice in the trees</span></button>
+  <button data-cue="w0004-vi-0038" data-term="睡袋"><time>04:19</time><span class="zh">漏记的睡袋</span><span class="en">A missed sleeping bag</span></button>
+  <button data-cue="w0007-vi-0020" data-term="录音机"><time>06:46</time><span class="zh">录音机落水</span><span class="en">Over the edge</span></button>
+  <button data-cue="w0009-sh-0013" data-term="录音机"><time>09:27</time><span class="zh">片尾的线索</span><span class="en">An echo in the credits</span></button>
+</div>
+<section class="examples">
+<div class="captionline"><b class="zh">片段笔记</b><b class="en">Scene notes</b><span class="zh">点时间从原片回看 · 含后续情节</span><span class="en">Jump to a cue · spoilers</span></div>
+<div class="casebook">
+<article>
+ <button data-cue="w0003-sp-0047" data-term="Greetings">03:15.742　↗</button>
+ <h2 class="zh">谁在树上打招呼？</h2><h2 class="en">Who calls out?</h2>
+ <p class="zh">听见 “Greetings!” 时，画面中几个人同时抬头。到 <button data-cue="w0003-sh-0027" data-term="树洞">03:17.500</button> 才切到树洞。核查后说话人改成了“多半是白胡子菇”。当时看不到嘴形，存疑标记还在。</p>
+ <p class="en">The group looks up at “Greetings!” The shot cuts to the tree at <button data-cue="w0003-sh-0027" data-term="树洞">03:17.500</button>. A later review suggests the white-bearded sprite. The speaker stays flagged as uncertain.</p>
+</article>
+<article>
+ <button data-cue="w0004-vi-0038" data-term="睡袋">04:19.667　↗</button>
+ <h2 class="zh">灯光扫过几只睡袋？</h2><h2 class="en">How many sleeping bags?</h2>
+ <p class="zh">初稿只记了绿、蓝两只。往前看，光束先照到了红色。暂停后展开这条记录的“查看依据”，能读到原来的写法和补记原因。</p>
+ <p class="en">The first pass caught green and blue. The beam hits red first. Pause and open Evidence to see the earlier wording and why it changed.</p>
+</article>
+<article>
+ <button data-cue="w0007-vi-0020" data-term="录音机">06:46.875　↗</button>
+ <h2 class="zh">落水之后呢？</h2><h2 class="en">After the fall</h2>
+ <p class="zh">另一个 AI 读稿后说，音响落水后再没出现。搜“音响”没有命中，换成“录音机”有 14 条。跳到 <button data-cue="w0009-sh-0013" data-term="录音机">09:27.375</button> 看看片尾。是不是同一台，留给观众判断。</p>
+ <p class="en">A reader missed the later reference. “音响” (stereo) has no matches. “录音机” (recorder) has 14. At <button data-cue="w0009-sh-0013" data-term="录音机">09:27.375</button> there’s a mossy one. Is it the same device?</p>
+</article>
+</div>
+</section>
+<div class="credit">
+  <div><a href="https://studio.blender.org/projects/sprite-fright/pages/about/" target="_blank" rel="noopener noreferrer">Sprite Fright (2021)</a> © Blender Foundation | <a href="https://studio.blender.org/" target="_blank" rel="noopener noreferrer">studio.blender.org</a>, licensed under <a href="https://creativecommons.org/licenses/by/1.0/" target="_blank" rel="noopener noreferrer">CC BY 1.0</a>.</div>
+  <div class="zh">未剪辑，只调整了播放索引。Film2Doc 添加了 AI 记录、对白转写、时间码与修订，和 Blender 无隶属关系，也未获其背书。</div>
+  <div class="en">Uncut, with a revised seek index. Film2Doc added AI notes, transcripts, timestamps and revisions. Film2Doc is not affiliated with or endorsed by Blender.</div>
+</div>
+</section>

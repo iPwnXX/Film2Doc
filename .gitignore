@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.venv/
+build/
+*.egg-info/
+/runs/
+/media/
+*.mp4
+*.mkv
+*.wav
+/work/
+/env.sh
