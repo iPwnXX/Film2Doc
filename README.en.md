@@ -3,7 +3,7 @@
 <p align="center" class="cover-tagline" lang="en"><strong>Turn films and series into timestamped documents. Multimodal models log shots, visuals, dialogue, and sound for offline search, frame lookup, and AI analysis.</strong></p>
 
 <p align="center" class="cover-links">
-  <a href="#features"><strong>Features</strong></a> · <a href="film2doc/sprite-fright.md">Archive</a> · <a href="#workflow">Workflow</a> · <a href="#quick-start">Start</a> · <a href="README.md">简体中文</a>
+  <a href="#features"><strong>Features</strong></a> · <a href="film2doc/sprite-fright.md">Archive</a> · <a href="#workflow">Workflow</a> · <a href="#quick-start">Start</a> · <a href="https://github.com/iPwnXX/Film2Doc#readme">简体中文</a>
 </p>
 
 <p align="center" class="demo-preview">

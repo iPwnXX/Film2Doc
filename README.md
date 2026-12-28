@@ -5,7 +5,7 @@
 <p align="center" class="cover-description" lang="zh-CN"><strong>用多模态模型把电影和剧集转成带时间码的文档，记录镜头、画面、台词与声音，支持离线检索、定位原片与 AI 拉片分析</strong></p>
 
 <p align="center" class="cover-links">
-  <a href="#能做什么"><strong>能做什么</strong></a> · <a href="film2doc/sprite-fright.md">完整档案</a> · <a href="#工作流">工作流</a> · <a href="#快速开始">快速开始</a> · <a href="README.en.md">English</a>
+  <a href="#能做什么"><strong>能做什么</strong></a> · <a href="film2doc/sprite-fright.md">完整档案</a> · <a href="#工作流">工作流</a> · <a href="#快速开始">快速开始</a> · <a href="https://github.com/iPwnXX/Film2Doc/tree/en#readme">English</a>
 </p>
 
 <p align="center" class="demo-preview">
