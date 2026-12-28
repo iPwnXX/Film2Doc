@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Film2Doc · Sprite Fright</title>
+<script>if(new URLSearchParams(location.search).get('lang')==='en')document.documentElement.lang='en'</script>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--gold:#f0c16d;--soft:#bfc9c5}
+body{margin:0;background:#0e1211;color:#f3f0e8;font:16px/1.65 system-ui,sans-serif}
+html[lang=en] .zh,html:not([lang=en]) .en{display:none}
+a{color:var(--gold);text-underline-offset:4px;text-decoration:none}
+a:hover{text-decoration:underline}
+header{border-bottom:1px solid #303934}
+nav,main,footer{width:min(92%,1000px);margin:auto}
+nav,.links,.row{display:flex;gap:12px 24px;align-items:center;flex-wrap:wrap}
+nav{min-height:64px;font-size:14px;padding:12px 0}
+nav a:first-child{margin-right:auto;font-size:21px;color:inherit;letter-spacing:-.8px;font-weight:750}
+i{display:inline-block;width:5px;height:19px;vertical-align:-2px;border-block:5px solid #f6e3b7;box-shadow:8px 0 var(--gold);background:#f6e3b785;margin-right:14px}
+main{padding:32px 0}
+h1{font:600 clamp(26px,3.3vw,38px)/1.25 Georgia,serif;margin:0}
+.row{justify-content:space-between;color:var(--soft);font-size:14px;margin-bottom:16px}
+.row h1{color:#f3f0e8}
+video{width:100%;aspect-ratio:16/9;background:#080a09;display:block;border-radius:8px}
+.links{margin:18px 0;font-size:15px}
+.links a:first-child{border-radius:5px;padding:9px 15px;background:var(--gold);color:#141814;font-weight:600}
+p{margin:10px 0;color:var(--soft)}
+footer{border-top:1px solid #303934;padding:18px 0 36px;color:#a6b2ad;font-size:13px}
+@media(max-width:600px){nav{gap:8px 14px;font-size:13px}.links{gap:13px 20px}.links a:first-child{width:100%;text-align:center}.row{gap:4px}main{padding:20px 0}}
+</style>
+</head>
+<body>
+<header><nav>
+<a href="https://github.com/iPwnXX/Film2Doc"><i></i>Film2Doc</a>
+<a href="cases.html" data-page><span class="zh">影视实测</span><span class="en">Field tests</span></a>
+<a href="play.html" data-page><span class="zh">使用指南</span><span class="en">Guide</span></a>
+<a class="zh" href="?lang=en">English</a><a class="en" href="?lang=zh">中文</a>
+</nav></header>
+<main>
+<div class="row"><h1>Sprite Fright</h1><span class="zh">四轨节选　02:12</span><span class="en">Four-track preview · 02:12</span></div>
+<video controls playsinline preload="metadata" aria-label="Sprite Fright"></video>
+<div class="links">
+<a href="archive.html" data-page><span class="zh">检索全片 716 条记录 →</span><span class="en">Search all 716 entries →</span></a>
+<a href="https://github.com/iPwnXX/Film2Doc/blob/main/film2doc/sprite-fright.md"><span class="zh">阅读完整档案 ↗</span><span class="en">Read the full record ↗</span></a>
+<a href="https://github.com/iPwnXX/Film2Doc/releases/latest/download/Film2Doc-Demo.zip"><span class="zh">下载完整演示包 · 全片 10:30 ↓</span><span class="en">Download full demo · 10:30 ↓</span></a>
+</div>
+<p class="zh">Blender Studio 开放授权动画短片《Sprite Fright》节选。Film2Doc 建档后，离线回放时四轨记录随画面同步滚动。10 分半的原片留下了 218 条镜头、276 条画面、110 条台词和 112 条声音记录。</p>
+<p class="en">In this excerpt from Blender Studio’s open movie <em>Sprite Fright</em>, the four tracks scroll in sync with the film. The full 10½-minute record contains 218 shots, 276 visual descriptions, 110 lines of dialogue and 112 sound entries.</p>
+<a href="cases.html" data-page><span class="zh">多类型影视作品的建档实测 →</span><span class="en">Field tests across films and series →</span></a>
+</main>
+<footer>
+<a href="https://studio.blender.org/projects/sprite-fright/pages/about/">Sprite Fright (2021)</a> © Blender Foundation | <a href="https://studio.blender.org/">studio.blender.org</a>, licensed under <a href="https://creativecommons.org/licenses/by/1.0/">CC BY 1.0</a>.
+<p class="zh">预览节选原片 00:13.625–02:25.625，缩放后叠加记录和波形。Film2Doc 和 Blender 无隶属关系，也未获其背书。</p>
+<p class="en">The preview scales an excerpt (00:13.625–02:25.625) and adds timed notes and a waveform. Film2Doc is not affiliated with or endorsed by Blender.</p>
+</footer>
+<script>
+const lang=document.documentElement.lang==='en'?'en':'zh';
+if(lang==='en')for(const a of document.querySelectorAll('[data-page]'))a.search='?lang=en';
+const player=document.querySelector('video');
+player.poster='player-'+lang+'.jpg';
+player.src='four-tracks-'+lang+'.mp4';
+</script>
+</body>
+</html>

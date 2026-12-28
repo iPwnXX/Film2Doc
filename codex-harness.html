@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>画面和原声怎样交给模型 · Film2Doc</title>
+<script>
+if (new URLSearchParams(location.search).get('lang') === 'en') {
+  document.documentElement.lang = 'en'
+  document.title = 'How models get frames and sound · Film2Doc'
+}
+</script>
+<style>
+:root{color-scheme:light dark;--bg:#fcfbf8;--ink:#282923;--sub:#53605f;--line:#d8d9d0;--accent:#835015;--panel:#f1efe7;--first:#b8e1d6;--next:#ffda99}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1518;--ink:#eef3ee;--sub:#b1c5c6;--line:#35494c;--accent:#ffca74;--panel:#17262a}}
+html[lang=en] .zh,html[lang=zh-CN] .en{display:none}
+*{box-sizing:border-box}
+body{max-width:51rem;margin:auto;padding:0 5% 4rem;box-sizing:content-box;color:var(--ink);background:var(--bg);font:16px/1.8 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;overflow-wrap:anywhere}
+header,nav,footer{display:flex;align-items:center;flex-wrap:wrap;gap:.4rem 1.25rem;font-size:.92rem}
+header,footer{justify-content:space-between;padding:1.2rem 0;border-bottom:1px solid var(--line)}
+footer{border-top:1px solid var(--line);border-bottom:none;margin-top:3rem}
+a,summary{color:var(--accent);text-underline-offset:.22em;cursor:pointer}
+header a,nav a{text-decoration:none}a:hover{text-decoration:underline}
+h1,h2{line-height:1.35;text-wrap:balance}
+h1{font-size:clamp(1.8rem,5vw,2.55rem);letter-spacing:-.035em;margin:.35em 0 .5em}
+h2{font-size:1.42rem;margin:2.1em 0 .6em;scroll-margin:1.1rem}
+p{margin:.75em 0}small,.note,figcaption{color:var(--sub);font-size:.9rem}
+small{display:block;margin-top:2.4rem;font-variant-numeric:tabular-nums}
+figure,details{margin:1.25rem 0;padding:1.2rem;background:var(--panel);border-radius:.7rem}
+figure b{display:block;margin-bottom:.4rem}
+.bar{display:flex;gap:2px;font-size:.91rem;font-weight:600;font-variant-numeric:tabular-nums;margin:.35rem 0}
+.bar span{flex:1;text-align:center;padding:.4rem 0;background:var(--first);color:#113831;border-radius:4px}
+.bar span+span{flex:1;background:var(--next);color:#4c3211}
+.bar .two{flex:2}
+figcaption{margin-top:.85rem}
+table{border-collapse:collapse;width:100%;font-size:.88rem;line-height:1.55;text-align:left;font-variant-numeric:tabular-nums}
+th,td{padding:.45rem .25rem;border-bottom:1px solid var(--line)}
+code{font-size:.93em}li{margin:.5rem 0}ul{padding-left:1.3rem}
+@media(max-width:540px){body{font-size:15px}figure,details{padding:.85rem}.bar bdi{display:block}.bar span{white-space:nowrap}table{font-size:.77rem}td,th{padding:.45rem .14rem}.bar{font-size:.79rem}nav{gap:.3rem .85rem}}
+</style>
+</head>
+<body>
+<header>
+<a class="zh" href="https://github.com/iPwnXX/Film2Doc/blob/main/README.md#agent-接入">← Film2Doc · 模型方案</a>
+<a class="en" href="https://github.com/iPwnXX/Film2Doc/blob/main/README.en.md#agent-options">← Film2Doc · Model setups</a>
+<a class="zh" lang="en" href="?lang=en">English</a><a class="en" lang="zh-CN" href="?lang=zh">中文</a>
+</header>
+<main>
+<small>Film2Doc　/　<span class="zh">本机实测</span><span class="en">Field notes</span>　·　2026-12</small>
+<h1><span class="zh">画面和原声怎样交给模型？</span><span class="en">How do models get frames and sound?</span></h1>
+<p class="zh">Film2Doc 先在本机把长片分段。接下来，可以把带原声的视频交给工具读，也可以自己抽取画面、另送原声。两种做法的差别，在于谁选取画面，以及如何确认一段的声音收齐了。</p>
+<p class="en">Film2Doc divides the film into clips locally. A video tool can read each clip with sound, or Film2Doc can extract images and send audio separately. The difference is who samples the frames and how we check that the audio arrived.</p>
+<nav>
+<a href="#codex">Codex Harness</a><a href="#api">Responses API</a><a href="#gemini">Gemini</a><a href="#issues">GitHub Issues</a>
+</nav>
+<h2 id="codex"><span class="zh">同样用 Astra，为什么 Codex 要读 14 次，Responses API 只读一次？</span><span class="en">Why did the same Astra model need 14 calls in Codex and one read through the Responses API?</span></h2>
+<p class="zh"><strong>两个入口给 Astra 配了不同的视频读取工具。</strong>Codex 的工具和运行环境常被称为 Harness。它的 <code>video_view</code> 工具能读带原声的视频，但会把一段视频的画面和声音分批交给模型。每批叫一页，画面和声音可能在不同页到齐。</p>
+<p class="en"><strong>The two interfaces give Astra different video readers.</strong> The tools and environment around the model are often called the harness. In Codex, <code>video_view</code> reads video with sound and can deliver the requested range in batches called pages. Frames and audio can finish arriving on different pages.</p>
+<p class="zh">我们分别用两段不同的 80 秒合成视频测试 GPT-6.3 Astra。两次都要求每秒取 2 帧，画面为 192 × 108，同时读取原声。</p>
+<p class="en">We tested GPT-6.3 Astra on two different 80-second synthetic clips. Both requests asked for two frames per second at 192 × 108, with sound.</p>
+<table>
+<thead>
+<tr class="zh"><th>入口</th><th>工具调用</th><th>实际收到什么</th></tr>
+<tr class="en"><th>Interface</th><th>Tool calls</th><th>What arrived</th></tr>
+</thead>
+<tbody>
+<tr class="zh"><th scope="row">Codex</th><td>14 次</td><td>第一页只有 12 帧，声音还没到。取完 14 页，才收齐 160 帧和 8 段各 10 秒的原声。</td></tr>
+<tr class="en"><th scope="row">Codex</th><td>14</td><td>The first page contained 12 frames with audio pending. Collecting all 160 frames and eight ten-second audio blocks took 14 pages.</td></tr>
+<tr class="zh"><th scope="row">Responses API</th><td>1 次</td><td>OpenAI 托管的 <code>video_read</code> 一次返回 160 帧和约 80 秒原声。</td></tr>
+<tr class="en"><th scope="row">Responses API</th><td>1</td><td>OpenAI’s hosted <code>video_read</code> returned all 160 frames and about 80 seconds of audio in one read.</td></tr>
+</tbody>
+</table>
+<p class="note zh">这里数的是工具调用次数。程序可以自动翻页，用户无需发 14 条消息。两次测试的片源不同，只比较工具怎样交付音画，无法由此推算速度或准确率。<a href="#api">查看 API 单次读取的帧数限制</a>。</p>
+<p class="note en">These are tool calls. Software can retrieve the pages automatically without 14 user messages. The source clips differed, so this comparison covers delivery only. It cannot establish speed or accuracy. <a href="#api">See the API frame limit per read</a>.</p>
+<h2><span class="zh">那 Codex 一次只能看 20 秒吗？</span><span class="en">Does Codex stop at 20 seconds?</span></h2>
+<p class="zh">可以读得更长。20 秒是下面这次测试中第一页收到的原声长度。改变取帧频率，同一段视频的分页结果也会变。</p>
+<p class="en">It can read longer clips. Twenty seconds was the amount of audio on the first page of one test. Changing the sampling rate changed how the same clip was paged.</p>
+<figure>
+<b class="zh">同一段 30 秒原片，改变取帧频率</b>
+<b class="en">Same 30 seconds, two sampling rates</b>
+<div class="note zh">每秒 0.3 帧 · 9 张画面都在第 1 页</div>
+<div class="note en">0.3 fps · All 9 frames on page 1</div>
+<div class="bar"><span><bdi class="zh">第 1 页原声</bdi><bdi class="en">Page 1 audio</bdi> 0–30 s</span></div>
+<div class="note zh" style="margin-top:1em">每秒 0.4 帧 · 12 张画面也都在第 1 页</div>
+<div class="note en" style="margin-top:1em">0.4 fps · All 12 frames on page 1</div>
+<div class="bar"><span class="two"><bdi class="zh">第 1 页原声</bdi><bdi class="en">Page 1 audio</bdi> 0–20 s</span><span><bdi class="zh">第 2 页</bdi><bdi class="en">Page 2</bdi> 20–30 s</span></div>
+<figcaption class="zh">色条表示原声覆盖的时间。第二次多取了 3 张图，最后 10 秒原声单独占了一页。如果看到第 12 张图就停下，会漏听整段结尾。</figcaption>
+<figcaption class="en">The bars show audio coverage. Requesting three more images left the final ten seconds of audio on a page of their own. Stopping after frame 12 would miss the ending.</figcaption>
+</figure>
+<p class="zh">这组测试里，单页画面最多有 <strong>12 帧</strong>，单页原声最长有 <strong>30 秒</strong>。两个峰值来自不同请求。按每两秒一帧读取 60 秒，工具分了三页，画面分别是 12、12、6 帧，声音每页 20 秒。程序可凭工具给出的 <code>next_cursor</code> 继续取下一页。</p>
+<p class="en">In these tests the largest single page held <strong>12 frames</strong> for images or <strong>30 seconds</strong> for audio. Those peaks came from different requests. A 60-second clip at one frame every two seconds took three pages with 12, 12 and 6 frames, each with 20 seconds of sound. The tool supplies a <code>next_cursor</code> to retrieve the next page.</p>
+<details>
+<summary><span class="zh">查看 14 组请求、25 页实收记录</span><span class="en">View all 14 requests and 25 pages</span></summary>
+<p class="note zh">2026-12-23 · GPT-6.3 Astra · Video Understanding 0.3.6 · 320 × 240。每次从同一处开始。加号分隔各页，横线表示只要画面。fps 是每秒请求的画面数。</p>
+<p class="note en">23 Dec 2026 · GPT-6.3 Astra · Video Understanding 0.3.6 · 320 × 240. Same start time. Plus signs separate pages. A dash means images only. Fps means frames requested per second.</p>
+<table>
+<thead>
+<tr class="zh"><th>编号</th><th>时长（秒）</th><th>fps</th><th>画面（帧）</th><th>原声（秒）</th></tr>
+<tr class="en"><th>ID</th><th>Clip (s)</th><th>fps</th><th>Frames</th><th>Audio (s)</th></tr>
+</thead>
+<tbody>
+<tr><th scope="row">V20</th><td>20</td><td>0.5</td><td>10</td><td>20</td></tr>
+<tr><th scope="row">V40</th><td>40</td><td>0.5</td><td>12 + 8</td><td>20 + 20</td></tr>
+<tr><th scope="row">V60</th><td>60</td><td>0.5</td><td>12 + 12 + 6</td><td>20 + 20 + 20</td></tr>
+<tr><th scope="row">S120</th><td>120</td><td>0.1</td><td>4 + 3 + 3 + 2</td><td>30 + 30 + 30 + 30</td></tr>
+<tr><th scope="row">I120</th><td>120</td><td>0.1</td><td>12</td><td>—</td></tr>
+<tr><th scope="row">I130</th><td>130</td><td>0.1</td><td>12 + 1</td><td>—</td></tr>
+<tr><th scope="row">S60</th><td>60</td><td>0.1</td><td>4 + 2</td><td>30 + 30</td></tr>
+<tr><th scope="row">V24</th><td>24</td><td>0.5</td><td>12</td><td>24</td></tr>
+<tr><th scope="row">V24r</th><td>24</td><td>0.5</td><td>12</td><td>24</td></tr>
+<tr><th scope="row">V25</th><td>25</td><td>0.5</td><td>12 + 1</td><td>20 + 5</td></tr>
+<tr><th scope="row">S30</th><td>30</td><td>0.1</td><td>3</td><td>30</td></tr>
+<tr><th scope="row">S31</th><td>31</td><td>0.1</td><td>4 + 0</td><td>30 + 1</td></tr>
+<tr><th scope="row">M30</th><td>30</td><td>0.4</td><td>12 + 0</td><td>20 + 10</td></tr>
+<tr><th scope="row">T30</th><td>30</td><td>0.3</td><td>9</td><td>30</td></tr>
+</tbody>
+</table>
+<p class="note zh">声音按工具返回的时间标签统计。数据只反映当时的工具和参数，无法据此确定其他版本的上限，也无法定位分页发生在客户端还是服务端。</p>
+<p class="note en">Audio lengths come from the returned time labels. The figures apply to this setup. They cannot establish limits for other versions or tell us whether pagination happened on the client or the server.</p>
+</details>
+<p class="zh"><strong>工具交付了声音，模型也可能漏听。</strong>在 24 秒那次测试中，工具返回了三个音频块，模型却收到音频省略提示，只能确认听到最后 4 秒。用相同参数重取后，才确认听到了整段。</p>
+<p class="en"><strong>Audio can arrive at the tool but still be missing from the model’s input.</strong> For one 24-second request, the tool returned three audio blocks. The model saw an omission warning and could confirm hearing only the last four seconds. Repeating the request with identical settings recovered the full clip.</p>
+<h2><span class="zh">为什么 Film2Doc 把图和声音分开送？</span><span class="en">Why send images and audio separately?</span></h2>
+<p class="zh">长片逐镜建档要反复核对画面和原声。用 Codex 直接读视频时，每段都可能需要多次取回，还要分别核对两条时间线。直接调用 Responses API 可以一次读取更长的片段，但需要单独的 API 凭据和费用。Film2Doc 的默认 Codex 方案沿用当前对话，无需再调用这项付费接口。</p>
+<p class="en">Shot-by-shot work involves repeated checks of both picture and sound. Reading clips through Codex can take many calls, with separate coverage checks for frames and audio. Direct access to the Responses API allows larger reads but requires separate API credentials and billing. Film2Doc’s default Codex workflow stays in the current conversation without making a separate API request.</p>
+<p class="zh">Film2Doc 默认在本机选取切镜前后和镜头中间的画面，排成带时间码的拼图，再把同一段原声单独交给同一个 Codex 对话。模型逐张确认看到了哪些图、听到了哪段声音，缺什么就补送什么。遇到嘴形或快动作，还可以回到原片多取几帧。</p>
+<p class="en">By default, Film2Doc builds timestamped grids locally from frames around cuts and inside shots. The same Codex conversation gets the corresponding audio separately. It reports which grids it saw and which audio it heard, so missing items can be sent again. Fast movements and lip motion can be checked with extra frames from the source.</p>
+<h2 id="api"><span class="zh">为什么 Responses API 又能一次读 600 帧？</span><span class="en">How did the Responses API read 600 frames at once?</span></h2>
+<p class="zh">同一个模型还可以通过 OpenAI Responses API 直接读带声音的视频。这里调用的是另一套视频工具 <code>video_read</code>。在同一个文件上，每秒取 2 帧，读前 300 秒时一次拿到 600 帧和约 300 秒原声。改读前 301 秒，工具明确拒绝了 602 帧的请求，声音也没返回。</p>
+<p class="en">The same model can read a video with sound through the OpenAI Responses API, which uses a different tool, <code>video_read</code>. At two frames per second, one read of the first 300 seconds returned 600 frames and roughly 300 seconds of audio. Extending the range to 301 seconds triggered a rejection for requesting 602 frames. No audio came back either.</p>
+<p class="note zh">600 帧是这次 API 工具单次读取的边界。Codex 的 12 帧是单页实收峰值。两者都不能用来推算模型的理解速度或准确率。</p>
+<p class="note en">The 600-frame limit applied to one API tool read in this test. The 12-frame peak applied to one Codex page. Neither measures comprehension speed or accuracy.</p>
+<h2 id="gemini"><span class="zh">Gemini 读视频时，谁在抽帧？</span><span class="en">Who samples the frames for Gemini?</span></h2>
+<p class="zh"><strong>Film2Doc 负责切片，Google Antigravity 自带的 <code>read_file</code> 工具负责抽帧，Gemini 负责看画面、听原声。</strong>切片是把长片分成带原声的短视频。抽帧是从视频中按时间选出静止画面。Film2Doc 在本机切好 MP4，并在任务卡上写明读哪段、每秒取几帧、是否需要原声。Gemini 按卡片调用 Antigravity 的工具。这样读视频时，Film2Doc 无需事先导出图片和音频文件。</p>
+<p class="en"><strong>Film2Doc cuts clips locally. Google Antigravity’s built-in <code>read_file</code> tool samples frames. Gemini interprets the images and sound.</strong> Cutting produces shorter videos with their original sound. Sampling selects still images at specific times. Film2Doc supplies an MP4 and a task card specifying the time range, sampling rate and whether to include audio. Gemini follows the card when calling Antigravity’s reader. No separate image or audio export is needed for this step.</p>
+<p class="zh">例如，实测中先用 <code>read_file</code> 读取 90 秒片段，在 <code>VideoOptions</code> 中指定每秒 1 帧，同时要画面和声音。随后只看第 47 到 49 秒，把频率提高到每秒 10 帧，工具返回了 20 张带时间码的画面。另一次动画整集测试分了 29 段，设为每秒 2 帧，核对嘴形时还能用本机工具补图。</p>
+<p class="en">For example, we opened a 90-second clip with <code>read_file</code> and requested frames and audio at one frame per second in <code>VideoOptions</code>. We then requested images only from 47 to 49 seconds at ten frames per second and got 20 timestamped frames. A separate animated episode used 29 clips at two frames per second, with local close-ups available for lip checks.</p>
+<p class="note zh">这些记录能确认工具的输入和返回内容。取帧究竟发生在 Antigravity 客户端、Google 服务器还是模型内部，记录没有显示。直接交视频也不意味着模型逐帧看过原片。</p>
+<p class="note en">The logs show what went into the tool and what came back. They do not reveal whether the client, Google’s servers or the model itself sampled the frames. Handing over a video does not guarantee that every source frame was seen.</p>
+<h2 id="issues"><span class="zh">GitHub 上的相关反馈</span><span class="en">Related reports on GitHub</span></h2>
+<p class="zh">以下是 OpenAI Codex 仓库中的用户报告。它们涉及工具可用性、解码和长时间听音。没有一条独立复现了上面这组分页数字。</p>
+<p class="en">These user reports in the OpenAI Codex repository cover tool access, decoding and long audio sessions. None independently reproduced the page sizes above.</p>
+<ul>
+<li><a href="https://github.com/openai/codex/issues/68073">#68073</a> · <a href="https://github.com/openai/codex/issues/68179">#68179</a>　<span class="zh">同一个模型在不同应用或账号里，可用的视频工具可能不同。</span><span class="en">Video tools varied across apps and accounts using the same model.</span></li>
+<li><a href="https://github.com/openai/codex/issues/67316">#67316</a>　<span class="zh">Linux 用户用测试图检查视频时，遇到了错误画面和解码失败。</span><span class="en">A Linux user reported incorrect images and decoding failures with test patterns.</span></li>
+<li><a href="https://github.com/openai/codex/issues/67624">#67624</a> · <a href="https://github.com/openai/codex/issues/67527">#67527</a>　<span class="zh">分段听长录音时，旧音频可能被反复整理。另一次本地模拟中，后续请求的数据量随之大幅增加。</span><span class="en">A long listening session triggered repeated audio history compaction. A separate local simulation showed a sharp rise in request size.</span></li>
+<li><a href="https://github.com/openai/codex/issues/67768">#67768</a> · <a href="https://github.com/openai/codex/issues/67470">#67470</a>　<span class="zh">有人遇到重复读取同一批录音片段，也有人发现长时间听音后本机会话记录膨胀。</span><span class="en">Users reported repeated reads of the same passages and large local session logs.</span></li>
+<li><a href="https://github.com/openai/codex/issues/68263">#68263</a>　<span class="zh">出现音频省略提示后，缓存命中率下降。两件事之间的因果关系尚未证实。</span><span class="en">Cache reuse fell after an audio omission warning. A causal link remains unproven.</span></li>
+</ul>
+</main>
+<footer>
+<a class="zh" href="https://github.com/iPwnXX/Film2Doc/blob/main/README.md#agent-接入">← 返回模型方案</a>
+<a class="en" href="https://github.com/iPwnXX/Film2Doc/blob/main/README.en.md#agent-options">← Back to model setups</a>
+<a href="#codex">↑ Codex Harness</a>
+</footer>
+<script>
+for (const link of document.querySelectorAll('header a[lang]')) {
+  link.addEventListener('click', () => { link.hash = location.hash })
+}
+</script>
+</body>
+</html>

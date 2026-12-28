@@ -1,0 +1,637 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Film2Doc · 多类型影视作品的建档实测</title>
+<style>
+*{box-sizing:border-box}
+:root{
+  color-scheme:dark;
+  --bg:#0e1211;
+  --bg-alt:#141918;
+  --surface:#1a201e;
+  --paper:#f2efe7;
+  --accent:#f0c16d;
+  --accent-soft:#f0c16d1c;
+  --line:#2d3431;
+  --soft:#a7b1ac;
+  --muted:#87918c;
+  --serif:'Songti SC',STSong,'Noto Serif CJK SC','Source Han Serif SC',serif;
+  --mono:'SFMono-Regular',ui-monospace,Menlo,Consolas,monospace;
+  scroll-padding-top:78px;
+}
+body{margin:0;background:var(--bg);color:var(--paper);font:16px/1.82 -apple-system,BlinkMacSystemFont,'PingFang SC',system-ui,sans-serif;overflow-wrap:anywhere;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+button{font:inherit;background:none;color:inherit;border:0;padding:0;cursor:pointer}
+button:hover,a:hover,summary:hover{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+p,h1,h2,h3,h4,figure{margin:0}
+h1,h2,h4{font-family:var(--serif);text-wrap:balance;font-weight:700;line-height:1.34}
+h2{font-size:clamp(28px,2.8vw,42px);letter-spacing:.01em}
+.sub{font-size:15px;color:var(--soft);line-height:1.8}
+p+p{margin-top:12px}
+.wrap{max-width:1200px;width:90%;margin:auto}
+
+/* Header */
+header{background:#0e1211eb;backdrop-filter:blur(10px);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:10}
+header .wrap,nav,.brand,.actions,#viewer div{display:flex;align-items:center;gap:22px}
+header .wrap{height:64px;font-size:14px}
+.brand{font:700 21px/1.2 -apple-system,system-ui;letter-spacing:-.04em;gap:12px}
+.brand i{width:5px;height:20px;border-block:5px solid var(--accent);box-shadow:8px 0 var(--accent);background:#f6e3b785;margin-right:4px}
+header .room-tag{padding-left:18px;border-left:1px solid #454a47;color:var(--soft);letter-spacing:.08em;font-size:12px}
+nav{margin-left:auto;color:#d6d8d1}
+#my,[data-pick],#copy,#viewer div>*{padding:6px 15px;border:1px solid #59605c;border-radius:999px;font-size:13px;transition:border-color .15s,background .15s,color .15s}
+#my b{color:var(--accent);font:600 13px var(--mono);margin-left:4px}
+
+/* Hero */
+.hero .wrap{position:relative;min-height:clamp(500px,44vw,640px);display:flex;align-items:center;padding:68px 0 84px}
+.hero-copy{max-width:670px}
+.slug,.eyeline,.story-top small{color:var(--accent);letter-spacing:.1em;font:600 12px/1.6 var(--mono)}
+h1{font-size:clamp(42px,4.8vw,68px);margin:14px 0 20px;line-height:1.18;letter-spacing:.01em}
+.hero-copy>p{font-size:clamp(15.5px,1.25vw,17.5px);line-height:1.85;color:#e9ece5;text-shadow:0 1px 10px #000a}
+.hero-copy p.sub{font-size:15px;color:#cdd3cd;margin-top:14px}
+.hero-metrics{display:flex;flex-wrap:wrap;gap:22px;margin-top:24px;padding-top:18px;border-top:1px solid #ffffff24}
+.hero-metrics div{display:flex;flex-direction:column;gap:2px}
+.hero-metrics b{font:600 20px/1.1 var(--mono);color:var(--accent)}
+.hero-metrics span{font-size:12px;color:#c9d0ca}
+.actions{margin-top:26px;font-size:15px;flex-wrap:wrap}
+.gold{display:inline-block;color:#141814;background:var(--accent);font-size:15px;font-weight:650;padding:10px 20px;border-radius:5px;transition:background .15s}
+.gold:hover{background:#ffd994;color:#080a09}
+.credit{position:absolute;right:0;bottom:22px;font-size:12px;color:#dedfd8;background:#0a0e0e99;padding:4px 10px;border-radius:4px}
+
+/* Index & Filters */
+#index{padding:64px 0 60px}
+.headtext,.chapterhead,.intro{display:grid;grid-template-columns:1fr 1.15fr;gap:5%;align-items:start}
+.headtext h2,.feature h2,.chapterhead h2,.finish h2,.limits-sec h2{margin:10px 0 0}
+.contents{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:36px 0 18px}
+.contents a{font-size:14px;border-top:1px solid var(--line);padding-top:12px;color:var(--accent);display:flex;flex-direction:column;gap:2px}
+.contents a small{color:var(--soft);font-size:12px}
+.shelves{display:grid;gap:14px}
+.shelf{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.poster{isolation:isolate;overflow:hidden;position:relative;display:flex;flex-direction:column;justify-content:flex-end;line-height:1.35;aspect-ratio:1.68;background:#1c211f;padding:13px 15px;border-radius:5px;outline:1px solid #ffffff1c;outline-offset:-1px}
+.poster:after,.poster img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 22%;z-index:-2;transition:transform .35s ease}
+.poster:after{content:"";z-index:-1;background:linear-gradient(0deg,#050909f2 0%,#05090999 48%,transparent 92%)}
+.poster:hover img{transform:scale(1.04)}
+.poster span{font-size:11px;color:var(--accent);font-weight:500;letter-spacing:.03em}
+.poster b{margin-top:3px;font-size:clamp(16px,1.4vw,20px);text-shadow:0 1px 4px #000a}
+.poster .hook{margin-top:4px;font-size:12px;color:#d6dcd7;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+
+/* Capability Filter Bar */
+.filter-bar{margin-top:32px;padding:16px 18px;background:var(--surface);border:1px solid var(--line);border-radius:8px;display:flex;flex-wrap:wrap;align-items:center;gap:9px}
+.filter-bar .flabel{font-size:13px;color:var(--soft);margin-right:4px}
+.fbtn{padding:5px 13px;border-radius:999px;border:1px solid #3c4541;font-size:13px;color:#d2d8d3;transition:all .15s}
+.fbtn b{font:600 11px var(--mono);color:var(--soft);margin-left:4px}
+.fbtn[aria-pressed=true]{background:var(--accent);color:#141814;border-color:var(--accent);font-weight:600}
+.fbtn[aria-pressed=true] b{color:#2d2514}
+.filter-status{margin-left:auto;font-size:12px;color:var(--soft)}
+.instructions{margin-top:18px;color:var(--muted);font-size:13px;display:flex;flex-wrap:wrap;gap:6px 22px}
+
+/* Comparison Feature Banner */
+.feature{background:var(--bg-alt);border-block:1px solid var(--line)}
+.feature .wrap{padding:54px 0;display:flex;flex-direction:column;gap:28px}
+.feature-top{display:grid;gap:12px}
+.feature .experiment{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:clamp(16px,2.4vw,30px)}
+.experiment h3{font:600 18px/1.5 system-ui;margin:0 0 8px}
+.experiment .controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px 22px;margin:16px 0}
+.experiment .controls p,.feature p.method-note{font-size:14px;color:var(--soft)}
+#examples{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 4%}
+@media(max-width:760px){#examples{grid-template-columns:1fr}}
+.feature .slug{letter-spacing:.08em}
+@media(max-width:1120px){html[lang="en"] header .room-tag{display:none}}
+@media(min-width:761px) and (max-width:900px){header .wrap,nav{gap:14px}}
+.feature h2{font-size:clamp(24px,2.4vw,34px);margin-top:10px}
+.feature p{margin:0;font-size:15px;line-height:1.8;color:#cdd1c9}
+.feature p+p{margin-top:10px}
+.feature .gold{align-self:flex-start}
+
+/* Chapters & Articles */
+.chapterhead{padding:72px 0 42px;border-bottom:1px solid #6b614d;align-items:end}
+.chapterhead p{color:#cdd1c9;font-size:15.5px;line-height:1.82}
+.chapter:nth-of-type(even){background:var(--bg-alt)}
+article{border-bottom:1px solid var(--line);padding:46px 0 26px}
+article.is-hidden,.scene.is-hidden,.chapter.is-hidden{display:none}
+.eyeline{color:var(--soft);letter-spacing:.06em;font-size:13px}
+.eyeline b{color:var(--accent);font-weight:600}
+h3{font:680 clamp(26px,2.5vw,36px)/1.25 -apple-system,'PingFang SC',sans-serif;margin:10px 0 10px;letter-spacing:.01em;display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 14px}
+.subname{font-size:14.5px;font-weight:400;color:var(--soft)}
+.lead{font-size:15.5px;color:#e6c484;line-height:1.75;font-weight:400}
+.intro-right{display:flex;flex-direction:column;gap:10px}
+.stats{color:#cfd5cf;font-size:14px}
+.limit-note{font-size:13.5px;line-height:1.75;color:#bfc6c0;background:#ffffff07;border-left:2px solid #7d6842;padding:8px 12px;border-radius:0 4px 4px 0}
+.limit-note strong{color:#e5bd77;font-weight:600}
+
+/* Expandable Reels & Records */
+summary{cursor:pointer;color:#ced4cc;list-style:none;font-size:13px;user-select:none}
+summary::-webkit-details-marker{display:none}
+summary::before{content:'＋';margin-right:7px;color:var(--accent);font-weight:700}
+details[open]>summary:before{content:'−'}
+.reels{margin-top:2px}
+.reels summary span{margin-left:10px;color:var(--accent)}
+.reels div{margin-top:10px;display:grid;gap:2px}
+.reels a{display:block;padding:6px 0;border-top:1px solid var(--line);font-size:13px;color:#d6dbd4}
+.reels strong{color:var(--accent)}
+
+/* Scene Cards */
+.scene{display:grid;grid-template-columns:32% minmax(0,1fr);column-gap:4%;align-items:start;padding-top:32px;margin-top:32px;border-top:1px solid var(--line)}
+.story{grid-row:1/3}
+.story-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.tags{display:flex;gap:6px;flex-wrap:wrap}
+.tag{font-size:11px;padding:2px 8px;border-radius:3px;background:var(--accent-soft);color:#e9c786;border:1px solid #f0c16d33;line-height:1.5}
+h4{font-size:clamp(19px,1.65vw,23px);margin:10px 0 12px;color:#f7f4ec;line-height:1.4}
+.story p{font-size:15px;color:#cbd1cb;line-height:1.86}
+[data-pick]{color:#dfdfd5;margin-top:16px;border-color:#4a524e;font-size:13px}
+[data-pick][aria-pressed=true]{background:#f0c16d22;color:var(--accent);border-color:#a8874d}
+
+.images{display:flex;gap:10px;align-self:center}
+figure{flex:1;min-width:0}
+figure button{display:block;width:100%;position:relative;aspect-ratio:16/9;background:#070a09;border-radius:4px;overflow:hidden;border:1px solid #ffffff14}
+figure img{object-fit:contain;display:block;width:100%;height:100%}
+figure i{font:18px/1 sans-serif;font-style:normal;position:absolute;right:8px;top:8px;padding:4px 6px;border-radius:3px;color:#fff;background:#0009;opacity:0;transition:opacity .15s}
+figure button:hover i{opacity:1}
+.count1 figure button{aspect-ratio:2.35}
+figcaption{margin-top:8px;line-height:1.65;font-size:13px;color:#bec6bf}
+figcaption>*{display:block}
+figcaption a{color:var(--accent);font:500 12px/1.8 var(--mono);margin-top:2px;width:fit-content}
+figcaption a:hover{text-decoration:underline}
+
+/* 4-Track Record Drawer */
+.record{margin-top:16px;border-top:1px solid var(--line);padding-top:11px;align-self:end}
+.take{padding:14px 0;border-bottom:1px solid var(--line);font-size:14px}
+.take:last-child{border-bottom:0}
+.take>b{font-weight:600;color:var(--accent);font-size:13px;font-family:var(--mono)}
+.entry{display:grid;grid-template-columns:178px 1fr;gap:12px;margin-top:10px;color:#d6dad2;align-items:baseline}
+.entry .meta{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.entry code{font-size:11.5px;color:var(--muted);font-family:var(--mono)}
+.badge{font-size:11px;font-weight:600;padding:1px 7px;border-radius:3px;line-height:1.6}
+.t-shot{background:#344c6355;color:#9cc7ee;border:1px solid #5d8cb84d}
+.t-vis{background:#26534755;color:#8ad8c1;border:1px solid #4ba58d4d}
+.t-sp{background:#66502355;color:#f3cb83;border:1px solid #c99d4b4d}
+.t-so{background:#663a2b55;color:#f2a88e;border:1px solid #c96f534d}
+em.unc{font-style:normal;font-size:11px;margin-left:6px;padding:1px 6px;border-radius:3px;background:#f0c16d22;color:var(--accent);border:1px solid #f0c16d55}
+.back{text-align:right;color:var(--muted);font-size:13px;margin-top:16px}
+
+/* Limitations Section */
+.limits-sec{padding:76px 0;background:#121716;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.limits-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:32px}
+.lim-card{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:22px 24px}
+.lim-tag{font:600 11px var(--mono);color:var(--accent);letter-spacing:.06em}
+.lim-card h4{font-size:18px;margin:8px 0 10px;color:#f5f2e9}
+.lim-card p{font-size:14.5px;line-height:1.8;color:#c2c9c3}
+
+/* End Credits & Method Details */
+.finish{padding:72px 0 64px}
+.finish p{max-width:48em;margin-top:16px}
+.method-details{margin-top:24px;padding:14px 18px;background:var(--surface);border:1px solid var(--line);border-radius:6px;max-width:52em}
+.method-details p{font-size:13.5px;color:var(--soft);margin-top:10px;line-height:1.8}
+footer{padding:30px 0 56px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+footer a{color:var(--accent)}
+
+/* Dialogs */
+dialog{background:#161b1a;color:var(--paper);border:1px solid #414844;border-radius:10px;padding:30px;width:min(92vw,680px);max-height:90dvh}
+dialog::backdrop{background:#050807df}
+body:has(dialog[open]){overflow:hidden}
+.close{position:absolute;right:12px;top:12px;width:36px;height:36px;border-radius:50%;background:#000b;color:#fff;font-size:24px;line-height:1}
+#viewer{width:fit-content;padding:14px}
+#viewer img{max-width:100%;max-height:66dvh;display:block;margin:auto;border-radius:3px}
+#viewer p{font-size:14px;margin:12px 0;text-align:center;color:#dde2dc}
+#viewer div{justify-content:center;margin-bottom:6px;gap:12px}
+#viewer a{color:var(--accent)}
+#choices p{margin:10px 0;font-size:14px;color:var(--soft)}
+#items{margin:16px 0}
+#items>div{display:flex;gap:10px;justify-content:space-between;padding:10px 0;font-size:14px;border-top:1px solid var(--line)}
+#items button{color:var(--accent);flex-shrink:0}
+#copy{margin-left:10px}
+button:disabled{opacity:.45;cursor:default}
+textarea{width:100%;height:160px;background:#0e1211;color:var(--paper);border:1px solid var(--line);border-radius:4px;padding:10px;font:12.5px/1.6 var(--mono)}
+
+/* Responsive */
+@media(max-width:980px){
+  .contents{grid-template-columns:1fr 1fr}
+  .shelf{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .poster{aspect-ratio:1.22;padding:11px}
+  .poster b{font-size:16px}
+  .poster .hook{display:none}
+  .scene{grid-template-columns:1fr}
+  .story{grid-row:auto;margin-bottom:18px}
+  .story p{max-width:720px}
+  .count1 figure button{aspect-ratio:2.0}
+  header .room-tag{display:none}
+  .limits-grid{grid-template-columns:1fr}
+}
+@media(max-width:760px){
+  :root{scroll-padding-top:64px}
+  body{overflow-x:clip}
+  .wrap{width:90%}
+  header .wrap{height:56px;gap:10px;justify-content:space-between}
+  nav{margin:0;gap:12px;font-size:13px}
+  nav a:nth-child(3),nav a:nth-child(4){display:none}
+  .brand{font-size:18px;gap:9px;flex-shrink:0}
+  .brand i{height:18px;width:4px;box-shadow:6px 0 var(--accent)}
+  #my{font-size:12px;padding:4px 10px;flex-shrink:0;white-space:nowrap}
+  .hero .wrap{padding:calc(54vw + 16px) 0 60px;min-height:0}
+  .hero-copy{width:100%}
+  h1{margin:10px 0 16px;font-size:clamp(32px,8.5vw,48px)}
+  .hero-copy>p,.hero-copy p.sub{font-size:15px}
+  .hero-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px}
+  .hero-metrics b{font-size:18px}
+  .credit{bottom:16px;left:0;right:auto;font-size:11px}
+  .headtext,.chapterhead,.intro{grid-template-columns:1fr;gap:16px}
+  .contents{gap:8px 12px;margin:24px 0 16px}
+  .shelf{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .shelves{gap:9px}
+  .poster{padding:10px;aspect-ratio:1.35}
+  .poster b{font-size:15px}
+  .filter-bar{padding:14px}
+  .filter-status{margin-left:0;width:100%}
+  .feature .wrap{padding:38px 0;gap:22px}
+  .strip-grid{grid-template-columns:1fr;gap:12px}
+  #index,.finish,.limits-sec{padding:44px 0}
+  .chapterhead{padding:46px 0 24px}
+  article{padding:30px 0 20px}
+  .scene{padding-top:22px;margin-top:22px}
+  [data-pick]{margin-top:12px;padding:5px 12px;font-size:12px}
+  .images{display:grid;gap:14px}
+  .count1 figure button{aspect-ratio:16/9}
+  figcaption{display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-top:6px}
+  figcaption a{margin:0}
+  .entry{display:block}
+  .entry p{margin-top:4px}
+  dialog{padding:20px 16px}
+  #viewer{padding:8px}
+  #viewer div{gap:6px}
+  #viewer div>*{font-size:12px;padding:5px 10px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+[hidden]{display:none!important}
+.hero{background:radial-gradient(ellipse at 88% 35%,#32433b,transparent 62%),#0a1110}
+.hero .wrap{padding:70px 0;min-height:0;gap:6%}
+.hero-copy{max-width:60%}
+.hero h1{font-size:clamp(38px,4.5vw,64px)}
+.hero-metrics{justify-content:space-between;gap:16px}
+.hero .scope{max-width:36%;flex:1;color:#f3e0bd;font:12px var(--mono)}
+.scope svg{width:100%;display:block;margin:12px 0}
+.scope p{display:flex;justify-content:space-between}
+.private .hero{background:linear-gradient(90deg,#080e0efc,#0a1211c9 42%,#0d111004),var(--still) center/cover}
+.private .hero-copy{max-width:660px}
+.private .scope{display:none}
+.shelf{display:flex;flex-wrap:wrap}
+.shelf .poster{aspect-ratio:auto;flex:1 1 225px;min-height:148px;justify-content:flex-end;padding:16px;border:1px solid #ffffff1a}
+.poster span{font-family:var(--mono);color:var(--accent)}
+.poster svg{width:100%;height:38px;margin-bottom:10px}
+.poster:hover{border-color:var(--accent)}
+.poster small.hook{display:block}
+.poster img{filter:brightness(.76)}
+.scene{grid-template-columns:minmax(0,40fr) minmax(0,56fr)}
+.readout{display:grid;gap:14px}
+.stamp{display:flex;align-items:baseline;gap:14px;font-size:14px;flex-wrap:wrap}
+.stamp time,.tick{font:600 13px var(--mono);color:var(--accent)}
+.stamp time{white-space:nowrap}
+.window{background:#121b18;padding:14px 16px;border-radius:5px;border:1px solid #38423e}
+.rail{display:grid;grid-template-columns:65px 1fr;gap:3px 10px;margin-top:12px;position:relative;font-size:11px;color:#bac6c0}
+.track{position:relative;background:#28332f;border-radius:2px}
+.track i{display:block;position:absolute;top:18%;bottom:18%;border-radius:2px}
+.rail:after{content:"";position:absolute;left:calc(50% + 37.5px);top:-4px;bottom:-4px;border-left:1px solid #fff}
+.tick{display:flex;justify-content:space-between;font-size:10px;color:#94a39d;margin:7px 0 0 75px}
+.entry{grid-template-columns:1fr auto;align-items:center;font:12px var(--mono);gap:6px}
+.entry p{grid-column:1/-1;font:14px/1.65 system-ui}
+.entry time{font-size:11px}
+.record{margin:0 0 10px}
+#offsets{display:flex;gap:6px;flex-wrap:wrap}
+#offsets button{padding:7px clamp(6px,1vw,13px);border:1px solid #63726c;border-radius:18px;font:13px var(--mono)}
+#offsets button:hover{border-color:var(--accent)}
+#offsets [aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+#result{font-weight:600;color:var(--paper);border-top:1px solid var(--line);padding-top:16px;margin-top:12px}
+.sample{margin:12px 0;display:flex;flex-direction:column}
+.sample p{flex:1}
+.sample div{position:relative;background:#38453f;height:30px;border-radius:3px;margin:9px 0 6px}
+.sample i{position:absolute;inset-block:0;background:var(--accent);border-radius:3px}
+.sample b{position:absolute;inset-block:-5px;background:#080b0a;width:3px;box-shadow:0 0 0 1px var(--paper)}
+.sample p,.sample small{display:flex;align-items:baseline;justify-content:space-between;gap:5px 12px}
+.sample small{flex-wrap:wrap;font-size:12px}
+.sample a{color:var(--accent)}
+.sample a:hover{text-decoration:underline}
+.sample small{font-family:var(--mono);color:var(--soft)}
+.sample strong{color:var(--paper);white-space:nowrap}
+#viewer a,.reels a,figcaption a{color:var(--accent)}
+#items a{text-decoration:underline}
+#lang{font-size:13px;color:var(--accent)}
+@media(max-width:980px){.scene{grid-template-columns:1fr}.hero-copy{max-width:100%}.scope{display:none}.hero .wrap{padding:50px 0}.private .hero{background:linear-gradient(#0d12113b,#0d1211 50vw),var(--still) top/100% auto no-repeat}.private .hero .wrap{padding-top:43vw}}
+@media(max-width:760px){.shelf .poster{flex-basis:42%;min-height:133px;padding:10px}.poster b{font-size:16px}.poster small.hook{display:block}.entry{display:flex;flex-wrap:wrap}.entry p{width:100%}header .wrap{gap:8px}nav a:nth-child(n+3){display:none}.hero h1{font-size:34px}.hero-metrics{gap:16px}.stamp{gap:4px 12px}.images{display:grid;grid-template-columns:1fr}.hero .wrap{padding-bottom:35px}.private .hero .wrap{padding-bottom:60px}.credit{font-size:10px}.story-top{gap:6px}.window{padding:12px}.filter-bar{gap:8px}}
+@media(max-width:365px){nav{display:none}.shelf .poster{flex-basis:100%}}
+html[lang="zh-CN"] .private .hero{background:linear-gradient(92deg,#0a0e0e 5%,rgba(12,17,16,.91) 38%,rgba(14,18,17,.42) 72%,rgba(14,18,17,.12) 100%),linear-gradient(0deg,#0e1211 0%,transparent 22%),var(--still) center bottom/cover no-repeat}
+html[lang="zh-CN"] .private .hero-copy{max-width:670px}
+@media(min-width:761px){html[lang="zh-CN"] .private .hero .wrap{padding:68px 0 84px;min-height:clamp(500px,44vw,640px)}}
+html[lang="zh-CN"] .hero h1{font-size:clamp(32px,4.3vw,54px);text-wrap:balance}
+html[lang="zh-CN"] .hero-metrics{justify-content:flex-start;gap:22px}
+html[lang="zh-CN"] .hero-metrics span{white-space:normal}
+@media(max-width:760px){
+ html[lang="zh-CN"] .hero h1{font-size:clamp(22px,6.9vw,48px)}
+ html[lang="zh-CN"] .private .hero{background:linear-gradient(0deg,#0e1211,transparent 14%) center top/100% 54vw no-repeat,var(--still) center top/100% auto no-repeat}
+ html[lang="zh-CN"] .private .hero .wrap{padding:calc(54vw + 16px) 0 60px}
+}
+@media(max-width:559px){html[lang="en"] nav a:nth-child(2){display:none}}
+@media(max-width:379px){nav a:nth-child(2){display:none}}
+</style>
+<body id="top">
+<noscript>打开 JavaScript 后可浏览 32 组实测案例。 Enable JavaScript to view the 32 case studies.</noscript>
+<header><div class="wrap"><a class="brand" href="#top"><i></i>Film2Doc</a><span class="room-tag">FIELD NOTES</span><nav></nav><a id="lang"></a><button id="my"></button></div></header>
+<main></main>
+<footer class="wrap"></footer>
+<dialog id="choices"><button class="close">×</button><h2></h2><p id="status"></p><div id="items"></div><button id="download" class="gold"></button><button id="copy"></button><textarea readonly hidden></textarea></dialog>
+<dialog id="viewer"><button class="close">×</button><img alt=""><p></p><div><button id="prev">←</button><a target="_blank" rel="noopener"></a><button id="next">→</button></div></dialog>
+<script type="application/json" id="data">
+[
+{"id":"jibaro","name":["吉巴罗","Jibaro"],"scope":["《爱，死亡和机器人》S3E09 · 17 分钟","Love, Death & Robots · S3E09 · 17 min"],"hook":["全片 1 条台词，音画对照推断失聪设定","One line of dialogue and 24 shifts in sound"],"docs":["jibaro"],"total":902,"scenes":[{"id":"jibaro-01","title":["通过声音骤闷与切镜对应，推断骑士失聪","How the cuts and muffled sound reveal the knight’s deafness"],"text":["《吉巴罗》全片几乎没有对白，但声音设计很明确：拍湖岸和马队时，鸟鸣、盔甲碰撞和金铃声都很响；01:00.38 镜头切到脸上带掌印刺青的骑士，外界环境声立刻消失，只剩低频闷响，同伴也只对他打手势不说话。01:28 再次拍到他时，声音又同步变闷。只提取字幕在这里没有任何输出；系统把全片 24 次骤闷与这名人物出镜对应起来，推断出这是他的主观听觉。","There’s barely a word of dialogue in Jibaro. On the lakeshore, birdsong, clanking armor and the jingle of gold bells ring out clearly. At 01:00.38 the film cuts to the knight with a handprint tattoo on his face. The world goes quiet except for a low, muffled rumble. His companions gesture to him without speaking. At 01:28 he’s back on screen and the sound goes dull again. Subtitles alone yield nothing here. Matching all 24 shifts in sound to the knight’s appearances suggests that we’re hearing the world as he does."],"tags":["av","logic"],"frames":[{"doc":"jibaro","time":61083,"prefix":["",""],"label":["马上的骑士","A cut to the knight in profile cuts off the ambient sound"],"refs":[["w0001-sh-0020",60375,62625,0],["w0001-vi-0031",60375,62625,0],["w0001-so-0047",60375,70583,0]],"caption":"01:01.083 · 切到骑士侧脸，外界声音骤停"},
+{"doc":"jibaro","time":88500,"prefix":["",""],"label":["再次从树后探出头","Back on the knight, only a muffled rumble remains"],"refs":[["w0002-sh-0007",88167,90417,0],["w0002-vi-0027",88167,90417,0],["w0002-so-0042",88167,90417,0]],"caption":"01:28.500 · 再次切到他，只剩闷响"}],"badges":["音画同步","听觉视角推理"],"badgesEn":["Sound and picture","Point of hearing"]},
+{"id":"jibaro-02","title":["镜头推进耳廓后声音变亮，区分记录与推断","The sound clears as the camera moves in on his ear"],"text":["12 分 21 秒，镜头快速推进骑士的耳朵，吸气般的嘶呼声由闷变亮；随后他睁开眼睛左右看，鸟叫和风吹树叶声变得清晰。这是全片的核心转折。底稿里把“声音从闷变亮、出现鸟叫和风声”写成直接观察，把“像是他忽然听得见了”单独标明为推断，没有把推测混写成画面事实。","At 12:21 the camera rushes in on the knight’s ear. A muffled hiss, like an intake of breath, turns clear and bright. He opens his eyes and looks around. Birds and wind in the leaves come into focus. It’s the film’s turning point. The notes record the change in sound, the birds and the wind as observations. They mark the idea that he can suddenly hear as an inference."],"tags":["av","limit"],"frames":[{"doc":"jibaro","time":741958,"prefix":["",""],"label":["靠近耳廓","The hiss clears as the camera closes in on his ear"],"refs":[["w0012-so-0072",740525,742125,0],["w0012-sh-0019",741000,742208,0],["w0012-vi-0051",741000,743750,0],["w0012-so-0073",741725,756425,0]],"caption":"12:21.958 · 镜头推进耳廓，闷声转亮"},
+{"doc":"jibaro","time":743125,"prefix":["",""],"label":["骑士睁开眼睛","His eyes open and the birds and wind come through clearly"],"refs":[["w0012-vi-0051",741000,743750,0],["w0012-so-0073",741725,756425,0],["w0012-sh-0020",742208,743750,0]],"caption":"12:23.125 · 睁眼瞬间，鸟鸣与风声清晰"}],"badges":["音画同步","事实与推断分开"],"badgesEn":["Sound and picture","Observation and inference"]}],"review":["已知局限：单段记录很细，但早期“边看边压缩”生成的全片总述漏掉了“骑士原本听不见”这一关键前提。后来改成看完后独立重写总述，才补上这个漏项。","The individual scenes were detailed, but the first synopsis, condensed as the film played, left out a crucial premise. The knight is deaf at the start. Writing a fresh synopsis after watching the whole film restored that detail."],"poster":"01 · 动画短片 · S3E09","genre":"动画短片 · 几乎无对白","lead":"测试重点：几乎没有台词时，系统能否通过画面切镜与环境声变化的对应关系，理解角色的听觉设定。","stats":"实测记录：902 条四轨记录。核查抽检画面 9/10、声音 11/12 吻合；程序量出的 24 段声音骤闷变化全部在底稿中记到，起点误差大多在 0.3 秒以内。","summary":"最终稿　·　902 条　记录与回看","english":{"genre":"Animated short · Almost no dialogue","lead":"With almost no dialogue to go on, can Film2Doc tell that the knight is deaf from the way the ambient sound changes with each cut?","stats":"The short yielded 902 entries. Checks against the film confirmed 9 of 10 visual details and 11 of 12 sounds. The notes captured all 24 drops in sound clarity detected by the audio analysis. Most start times were within 0.3 seconds of the measured onset."}},
+{"id":"ee","name":["瞬息全宇宙","Everything Everywhere All at Once"],"scope":["139 分钟 · 普通话/粤语/英语混切","139 min · Mandarin, Cantonese and English"],"hook":["459ms 快切、0.5s 指示灯与无声字幕对话","A 459 ms shot, a floor indicator and two talking rocks"],"docs":["ee"],"total":6611,"scenes":[{"id":"ee-01","title":["夹在整秒之间、仅 459 毫秒的树下镜头","A 459 ms shot under a tree falls between two whole seconds"],"text":["32 分 32 秒她在病床上大叫，32 分 33 秒已经戴着粉橙色大帽子出现在街口。在这两个整秒刻度之间，其实还切进了一个“穿蓝毛衣在树下大叫”的平行世界镜头，只持续了 459 毫秒（32:32.325–32:32.784）。从整秒开始按每秒一帧（1 fps）抽帧的视频处理方式会直接跳过这一镜，而按切镜建档把它完整留在了记录里。","At 32:32 she’s screaming in a hospital bed. By 32:33 she’s on a street corner in an enormous pink and orange hat. In between, there’s a glimpse of another universe. She’s wearing a blue sweater and screaming under a tree. The shot lasts just 459 milliseconds, from 32:32.325 to 32:32.784. Sampling once a second on the second skips it entirely. Logging each shot by its cuts preserves the whole interval."],"tags":["micro"],"frames":[{"doc":"ee","time":1952033,"prefix":["",""],"label":["病床","She screams with her eyes shut in a hospital bed"],"refs":[["w0035-so-0061",1949744,1956744,0],["w0035-so-0063",1951158,1956344,1],["w0035-so-0062",1951444,1956344,0],["w0035-sh-0016",1951867,1952325,0]],"caption":"32:32.033 · 病床上闭眼大叫"},
+{"doc":"ee","time":1952576,"prefix":["",""],"label":["蓝毛衣和树影","The 459 ms shot under the tree"],"refs":[["w0035-so-0061",1949744,1956744,0],["w0035-so-0063",1951158,1956344,1],["w0035-so-0062",1951444,1956344,0],["w0035-sh-0017",1952325,1952784,0]],"caption":"32:32.576 · 持续 459ms 的树下镜头"},
+{"doc":"ee","time":1953034,"prefix":["",""],"label":["街口的粉帽子","A huge pink and orange hat on the street corner"],"refs":[["w0035-so-0061",1949744,1956744,0],["w0035-so-0063",1951158,1956344,1],["w0035-so-0062",1951444,1956344,0],["w0035-sh-0018",1952784,1953243,0]],"caption":"32:33.034 · 街口戴粉橙色大帽"}],"badges":["亚秒快切","对比 1fps 抽帧"],"badgesEn":["Subsecond cuts","1 fps sampling"]},
+{"id":"ee-02","title":["5 秒 7 切里定位半秒的电梯楼层灯","Seven cuts in five seconds, half a second to read the floor number"],"text":["主角在税务局电梯里第一次经历多宇宙闪回，5 秒内连续切了 7 个镜头，夹杂失真叠声、手机时间线文字和全黑过渡。就在切回现实前的 0.50 秒，电梯楼层灯跳到 9。底稿没有把这种半秒过场忽略掉，在档案里直接搜索“楼层灯”就能定位到这个时间点和画面。","In the IRS elevator, her first flash through the multiverse packs seven cuts into five seconds. Distorted voices overlap, text flashes up on a phone timeline and the screen goes black. In the last half second before the cut back to reality, the floor indicator jumps to 9. Searching the original notes for the floor indicator brings up that exact moment and frame."],"tags":["micro"],"frames":[{"doc":"ee","time":919669,"prefix":["",""],"label":["亮起的 9","The number 9 lights up for about half a second as the flashback ends"],"refs":[["w0018-so-0054",888889,921889,0],["w0018-so-0059",911989,921589,0],["w0018-so-0060",913789,920789,0],["w0018-sh-0022",919418,919919,0]],"caption":"15:19.669 · 闪回结束前亮起约 0.5 秒的 9"}],"badges":["亚秒快切","细小文字定位"],"badgesEn":["Subsecond cuts","Small text"]},
+{"id":"ee-03","title":["全程没有语音、纯靠画面字幕完成的石头对话","Two rocks have a whole conversation without a spoken word"],"text":["洗衣店场景化开成荒原悬崖，画面里只有两块小石头，声轨有微弱风声和低鸣，没有任何人开口说话。十几秒后，母女之间的对话以字幕形式依次出现在画面上方（\"Oh good. You're here too.\" / \"Joy? Where are we?\"）。如果只做语音转写，这段戏在文本里会是空白；四轨并行通过镜头轨和画面文字轨把它保留了下来。","The laundromat dissolves into a barren cliff with two small rocks. There’s a faint wind and a low hum. Nobody speaks. A little over ten seconds later, the mother and daughter’s words appear near the top of the frame, one line at a time. “Oh good. You’re here too.” “Joy? Where are we?” A speech transcript would leave this scene blank. The shot and visual tracks preserve the exchange."],"tags":["av","logic"],"frames":[{"doc":"ee","time":5997533,"prefix":["",""],"label":["崖边的两块石头","Two rocks on a cliff, with dialogue soon to appear in the sky"],"refs":[["w0107-so-0049",5984501,6108101,0],["w0107-so-0050",5991501,6003201,0],["w0107-sh-0008",5994322,6027522,0]],"caption":"1:39:57.533 · 崖边两块石头，随后天空浮出对话字幕"}],"badges":["无声对话","画面文字轨"],"badgesEn":["Silent dialogue","On-screen text"]}],"review":["已知局限：片中不同世界伴随画面宽窄（画幅比例）变化，当时这版流程大多漏记了。后来加入程序自动测黑边，在《信条》中记录了 121 处画幅变化。","The frame changes shape from one universe to another. This version missed most of those changes. A later version measured the black bars automatically and logged 121 aspect ratio changes in Tenet."],"poster":"02 · 科幻长片 · 全片","genre":"真人长片 · 多元宇宙","lead":"测试重点：两小时二十分钟里高频切换平行世界、不足半秒的闪回镜头，以及长对话多次压缩后质量是否下降。","stats":"实测记录：146 段、6,611 条记录。上下文压缩 43 次后，后半段随机抽检 20 个镜头未见明显退化；抽查普通话、粤语、英语混切 3 处均准确。","summary":"最终稿　·　6,611 条　记录与回看","english":{"genre":"Live action · Multiverse","lead":"The film jumps between worlds for nearly two hours and twenty minutes. Can Film2Doc keep up with flashbacks under half a second long? Does the quality of the notes suffer as the model repeatedly condenses the conversation to make room for more?","stats":"The film yielded 6,611 entries across 146 segments. Even after 43 rounds of context compression, a random check of 20 shots in the second half showed no obvious decline. All three sampled switches between Mandarin, Cantonese and English were accurate."}},
+{"id":"tenet","name":["信条","Tenet"],"scope":["150 分钟 · 正向与逆向时间交错","150 min · Time runs forward and backward"],"hook":["逆向物理方向识别 · 万词台词错漏 3.6%","Reversed motion and a 3.6% dialogue error rate"],"docs":["tenet"],"total":6891,"scenes":[{"id":"tenet-01","title":["417 毫秒的俯拍镜头，补全撞车因果","A 417 ms overhead shot shows how the cars collide"],"text":["1:15:37 车队在街面被前后左右堵死，1 秒后切进越野车驾驶室，戴帽子的警察猛扑向方向盘。如果只看整秒截帧，看不到车是怎么撞上的；中间插入了一段仅 417 毫秒（1:15:37.371–1:15:37.788）的垂直俯拍，拍到后车保险杠顶上前车、火花迸开。档案同时记下了车牌 387 B7P、俯拍撞击和碎玻璃音效，因果链条完整。","At 1:15:37 the convoy is boxed in on all sides. A second later, inside the SUV, a police officer in a cap lunges for the wheel. Whole-second samples miss the collision itself. For just 417 milliseconds, from 1:15:37.371 to 1:15:37.788, a shot from directly overhead shows the rear car’s bumper hit the car ahead. Sparks fly. The archive ties together the plate number 387 B7P, the overhead view of the impact and the sound of breaking glass."],"tags":["micro","logic"],"frames":[{"doc":"tenet","time":4537037,"prefix":["",""],"label":["车队两侧被堵住","The convoy is boxed in"],"refs":[["w0082-so-0058",4525989,4564659,0],["w0082-so-0061",4528889,4539789,0],["w0082-sh-0025",4536495,4537371,0],["w0082-vi-0049",4536495,4537371,0]],"caption":"1:15:37.037 · 车队被前后左右夹住"},
+{"doc":"tenet","time":4537621,"prefix":["",""],"label":["从上方看保险杠相接","The bumpers collide in a 417 ms overhead shot"],"refs":[["w0082-so-0058",4525989,4564659,0],["w0082-so-0061",4528889,4539789,0],["w0082-sh-0026",4537371,4537788,0],["w0082-vi-0052",4537371,4539689,0]],"caption":"1:15:37.621 · 417ms 俯拍两车保险杠相撞"},
+{"doc":"tenet","time":4538038,"prefix":["",""],"label":["镜头切进车内","Inside the SUV, the driver lunges for the wheel"],"refs":[["w0082-so-0058",4525989,4564659,0],["w0082-so-0061",4528889,4539789,0],["w0082-vi-0052",4537371,4539689,0],["w0082-sh-0027",4537788,4538580,0]],"caption":"1:15:38.038 · 切入车内，司机扑向方向盘"}],"badges":["亚秒快切","动作因果"],"badgesEn":["Subsecond cuts","Cause and effect"]},
+{"id":"tenet-02","title":["识别逆向物理：玻璃裂纹收拢而非碎裂","The cracks in the glass close up"],"text":["红蓝审讯室里，Sator 让 Kat 后腰贴向有弹孔的玻璃。按照常规电影经验，枪响后玻璃应该碎裂，一般视觉模型很容易按常识写错。这里的底稿准确记下了逆向过程：“玻璃上的裂纹一下子收拢不见，弹孔消失，玻璃变得完好”。单看一张静态截图很难判断方向，需要结合连续帧和原片回看才能验证。","In the red and blue interrogation room, Sator backs Kat against a pane of glass with a bullet hole in it. A gunshot usually shatters glass, and a model can easily describe the action that way out of habit. Here the notes catch it running in reverse. “The cracks in the glass suddenly close up and vanish. The bullet hole disappears and the glass is intact.” A single still gives little indication of direction. Compare consecutive frames and replay the scene to check which way the cracks move."],"tags":["logic"],"frames":[{"doc":"tenet","time":5021480,"prefix":["",""],"label":["红蓝两边的玻璃","White cracks in the glass line up with Kat’s lower back"],"refs":[["w0091-so-0121",4982524,5098722,0],["w0091-so-0117",5003024,5021924,0],["w0091-sh-0026",5020270,5021522,0],["w0091-so-0126",5021324,5022144,0]],"caption":"1:23:41.480 · 枪抵腰前，玻璃白裂纹对准后腰"},
+{"doc":"tenet","time":5021605,"prefix":["",""],"label":["后腰贴向玻璃","The cracks close and the bullet hole disappears"],"refs":[["w0091-so-0121",4982524,5098722,0],["w0091-so-0117",5003024,5021924,0],["w0091-so-0126",5021324,5022144,0],["w0091-vi-0105",5021522,5021774,0],["w0091-sh-0027",5021522,5021897,0]],"caption":"1:23:41.605 · 裂纹收拢、弹孔消失"},
+{"doc":"tenet","time":5022022,"prefix":["",""],"label":["镜头再次移开","The camera moves to Sator’s face"],"refs":[["w0091-so-0121",4982524,5098722,0],["w0091-so-0126",5021324,5022144,0],["w0091-so-0134",5021874,5023824,0],["w0091-sh-0028",5021897,5023524,0],["w0091-so-0118",5021924,5033824,0]],"caption":"1:23:42.022 · 镜头移向 Sator 表情"}],"badges":["逆向物理","防常识误判"],"badgesEn":["Reversed motion","Checking assumptions"]}],"review":["已知局限：最后一战的台词仍有约 7% 错漏；全片爆炸与闪光多，切镜清单和底稿共同漏记了 28 处切镜。","The error rate was still about 7% in the final battle. Amid the film’s explosions and flashes, 28 cuts were missing from both the shot list and the notes."],"poster":"03 · 动作科幻 · 全片","genre":"真人长片 · 动作科幻","lead":"测试重点：画面中出现逆向运动的物体和人物时，模型会不会按常识写反；戴防毒面具和枪战噪声下的台词准确度如何。","stats":"实测记录：162 段、6,891 条记录。8 处逆向动作全部写出了方向异常、没有写反；全片约 10,400 个英文词对照字幕核查，普通机器转写初稿错漏率 11.6%，本流程底稿降到 3.6%。","summary":"最终稿　·　6,891 条　记录与回看","english":{"genre":"Live action · Sci-fi action","lead":"When people and objects move backward in time, does the model describe what it sees or what it expects? How much dialogue gets through gas masks and gunfire?","stats":"Across 162 segments and 6,891 entries, the notes got the direction of all eight instances of reversed motion right. A comparison with roughly 10,400 English words in the subtitles put errors and omissions at 11.6% in the initial automatic transcript and 3.6% in the Film2Doc notes."}},
+{"id":"op","name":["奥本海默","Oppenheimer"],"scope":["180 分钟 · 191 段连续建档","180 min · 191 consecutive segments"],"hook":["光声相隔 99 秒 · 20 声画外倒数保留存疑","99 seconds to the blast, 20 calls with no clear speaker"],"docs":["op"],"total":13161,"scenes":[{"id":"op-01","title":["20 声画外倒计时，没有画面证据就不猜说话人","Twenty calls in the countdown, no visible speaker"],"text":["试爆前从 90、60、30 秒一直倒数到 17 至 1，数字本身清楚，但画面里众人伏在地上，报数人没有入镜。系统没有凭熟悉角色去硬安说话人，这 20 条倒数全部记为“不知道”，并在修订后统一加上可检索的存疑标记。相比强行分配一个看似合理的角色名，保留未知更利于后续严谨检索。","Before the test, the voice calls out 90, 60, 30, then counts down from 17 to 1. The numbers are clear. The people on screen are lying on the ground and the speaker is out of shot. All 20 entries list the speaker as unknown. A review added a searchable uncertainty flag to each one, so a search for a particular character won’t turn up lines attributed to them on a guess."],"tags":["limit"],"frames":[{"doc":"op","time":6913323,"prefix":["",""],"label":["趴在地上的人和倒数字幕","The group crouches as an unseen voice calls out 17 and 16"],"refs":[["w0125-so-0144",6900895,6946295,0],["w0125-sh-0005",6906399,6915325,0],["w0125-vi-0006",6906399,6915325,0],["w0125-vi-0105",6912395,6915285,0]],"caption":"1:55:13.323 · 众人俯身，画外倒数至 17、16"}],"badges":["画外音处理","存疑可检索"],"badgesEn":["Off-screen speech","Searchable uncertainty"]},
+{"id":"op-02","title":["区分“手指搭在按钮上”与“已经按下”","A finger rests on the button. Does it press down?"],"text":["倒数到最后两秒，镜头给到红按钮特写。底稿严格区分直接看到的画面和推理内容：先写明“右手指平伸在红钮处，旁有灰挡板，看不出按下”，再根据白袖口和交替切镜推断这只手应属敞领湿发男子。没有因为剧情即将引爆，就在这帧记录里自行补写“按下按钮”。","With two seconds left in the countdown, the film cuts to the red button. The notes first describe what’s visible. “A finger of the right hand extends flat over the red button beside a gray guard. No press is visible.” A white cuff and the alternating shots suggest that the hand belongs to the man with wet hair and an open collar. The impending explosion alone doesn’t justify adding a button press to this frame."],"tags":["micro","limit"],"frames":[{"doc":"op","time":6945063,"prefix":["",""],"label":["手指搭在红色按钮上","The finger lies flat over the button with no visible downward movement"],"refs":[["w0125-so-0144",6900895,6946295,0],["w0125-sh-0053",6944396,6945188,0],["w0125-vi-0054",6944396,6945188,0]],"caption":"1:55:45.063 · 手指平伸在红钮上方，看不出按下动作"}],"badges":["动作证据","不做过度推断"],"badgesEn":["Visible action","Limits of inference"]},
+{"id":"op-03","title":["闪光与爆响相隔 99 秒的精确时间记录","99 seconds from the flash to the sound of the blast"],"text":["试爆一段按物理规律把闪光和声浪拆开：底稿将塔顶白光铺满全屏记在 1:55:49.860，之后一分多钟里声音轨还记有近处喘息、摩擦声、机械碰响和低鸣；直到 99 秒后的 1:57:29.016，爆裂巨响才叠加在奥本海默闭合的双眼特写上。由于画面轨和声音轨各自按毫秒独立计时，这种大跨度声画错位在档案里直接可查可算。","At 1:55:49.860 a white flash from the top of the tower fills the screen. For more than a minute the sound track picks up close breathing, rustling, mechanical knocks and a low rumble. Only at 1:57:29.016 does the blast hit, over a close-up of Oppenheimer’s closed eyes. The visual and sound tracks each have their own millisecond timestamps, so the 99-second delay can be read straight from the archive."],"tags":["av","long"],"frames":[{"doc":"op","time":6951027,"prefix":["",""],"label":["白光之后的火团","Light and fire erupt above the tower before the blast is heard"],"refs":[["w0125-sh-0071",6949860,6952446,0],["w0125-vi-0072",6949860,6952446,0],["w0125-so-0146",6950395,6954895,0]],"caption":"1:55:51.027 · 塔顶迸发强光与火团，此时无爆炸声"},
+{"doc":"op","time":7049084,"prefix":["",""],"label":["爆响处的人眼特写","The blast reaches us 99 seconds later in a close-up of his eyes"],"refs":[["w0127-sh-0007",7048083,7049417,0],["w0127-vi-0008",7048083,7049417,0],["w0127-so-0052",7049016,7058093,0]],"caption":"1:57:29.084 · 99 秒后爆裂巨响到达，眼部特写"}],"badges":["声画延迟","毫秒时间轴"],"badgesEn":["Sound delay","Millisecond timing"]}],"review":["已知局限：本机回放片源与云端建档版片长相同但文件指纹不同；本页展示的四处画面已逐一核对吻合，未对三小时全片重新听审。","The local playback copy and the copy processed in the cloud have the same running time but different file hashes. All four frames shown here matched on inspection. The full three hours of audio have yet to be checked again."],"poster":"04 · 历史传记 · 全片","genre":"真人长片 · 历史传记","lead":"测试重点：三小时超长体量、几十位外形相近的历史人物轮番发言，以及画面没有证据时能否保持克制、不乱猜说话人。","stats":"实测记录：191 段、13,161 条记录，时间覆盖无缺口。对证据不足的 7 对跨场人物保持分列登记，未强行合并。","summary":"最终稿　·　13,161 条　记录与回看","english":{"genre":"Live action · Historical drama","lead":"Over three hours, dozens of similar-looking historical figures take turns speaking. Can Film2Doc follow them and leave a voice unidentified when the picture gives no clue?","stats":"The 13,161 entries span 191 segments with no gaps in coverage. In seven cases, there was too little evidence to tell whether people seen in different scenes were the same person. The archive kept them separate."}},
+{"id":"search","name":["网络谜踪","Searching"],"scope":["103 分钟 · 全片在电脑与手机屏幕内展开","103 min · Told entirely on computer and phone screens"],"hook":["未发送输入框草稿 · 跨一小时头像核对","Unsent drafts and a profile photo an hour later"],"docs":["search"],"total":7293,"scenes":[{"id":"search-01","title":["记录输入框里打出来又删掉的未发送消息","The message he typed, deleted and never sent"],"text":["女儿发来 \"Forget something?\" 和一个问号后，父亲在 iMessage 输入栏逐字敲下 \"Let me give you a hint...\"，停顿后先删掉末尾的点，再把整句蓝色选中清空，转去点 FaceTime 通话。只看最终聊天记录或语音字幕，完全看不到这句没发出的话；系统记录了文字、按键声和删除过程，并注明“对话里没有出现这句提示”，避免后续误当成已发送内容。","After his daughter sends “Forget something?” and a question mark, her father types “Let me give you a hint...” into iMessage. He pauses, deletes the dots, highlights the whole line in blue and clears it. Then he clicks FaceTime. Neither the final chat history nor a speech transcript would contain that line. The notes capture the words, the keystrokes and the deletion, and make clear that the hint never appeared in the conversation."],"tags":["micro","logic"],"frames":[{"doc":"search","time":439833,"prefix":["",""],"label":["打好的提示","“Let me give you a hint...” in the message field"],"refs":[["w0008-so-0003",425083,471375,0],["w0007-sh-0058",426083,442333,0],["w0007-vi-0061",426792,442333,0],["w0008-vi-0012",432708,442333,0],["w0008-vi-0014",435083,440083,0]],"caption":"07:19.833 · 输入框已打好 Let me give you a hint..."},
+{"doc":"search","time":441000,"prefix":["",""],"label":["文本被整段选中","He backspaces, selects the line and clears it without sending"],"refs":[["w0008-so-0003",425083,471375,0],["w0007-sh-0058",426083,442333,0],["w0007-vi-0061",426792,442333,0],["w0008-vi-0012",432708,442333,0],["w0008-so-0015",439983,441423,0],["w0008-vi-0016",440083,441375,0]],"caption":"07:21.000 · 退格后整段选中清空，未发出"}],"badges":["UI 动态过程","未发送草稿"],"badgesEn":["On-screen activity","Unsent draft"]},
+{"id":"search-02","title":["边通话边改表格，连删掉的旧内容也留存可搜","A spreadsheet entry stays searchable after it’s erased"],"text":["父亲打电话向同学 Jonah 了解女儿下落，顺手在表格里记录。听到对方猜女儿可能在 AP Bio 小组，他边回答 \"Yes, she is.\" 边在单元格里填入 AP Bio；一秒后对方改口说自己在普通班，他立刻把 AP Bio 删空改填 doesn't know... regular bio。系统同步记下了通话对白、敲键声和这个只停留了一秒多的旧版本，检索 AP Bio 依然能定位到这里。","Her father is taking notes in a spreadsheet as he calls Jonah, a classmate, to ask where she might be. Jonah suggests she may be in the AP Bio group. Her father says “Yes, she is,” and types AP Bio into a cell. A second later, Jonah says he’s in regular biology. The father erases AP Bio and types “doesn’t know... regular bio” instead. The call, the keystrokes and the old entry are all logged together. A search for AP Bio still finds the moment."],"tags":["micro","av"],"frames":[{"doc":"search","time":1797375,"prefix":["",""],"label":["刚输入 AP Bio","He types AP Bio into the cell"],"refs":[["w0031-so-0109",1749783,1815583,0],["w0031-sh-0066",1785750,1808958,0],["w0031-vi-0075",1792708,1802083,0],["w0031-vi-0078",1796083,1799125,0],["w0031-sp-0080",1797220,1798400,0],["w0031-vi-0079",1797333,1798250,0]],"caption":"29:57.375 · 单元格刚打入 AP Bio"},
+{"doc":"search","time":1798458,"prefix":["",""],"label":["删到只剩 AP","After Jonah corrects him, he deletes down to AP and clears the cell"],"refs":[["w0031-so-0109",1749783,1815583,0],["w0031-sh-0066",1785750,1808958,0],["w0031-vi-0075",1792708,1802083,0],["w0031-vi-0078",1796083,1799125,0]],"caption":"29:58.458 · 听到否认后删到只剩 AP 并清空"}],"badges":["UI 动态过程","音画同步"],"badgesEn":["On-screen activity","Sound and picture"]},
+{"id":"search-03","title":["隔了近一小时的头像核对，按证据顺序推进身份","Matching two profile photos almost an hour apart"],"text":["29 分 16 秒浏览 Facebook 动态时，页面加载出红发青年在海边栏杆前的照片，署名为 Robert Abolt。底稿当时只谨慎标注“像早先通讯录里的 Robbie Abolt（存疑）”。直到近一小时后的 1:27:46，警探手机来电出现姓名 Robert 和同一张海边圆形头像，栏杆、水面和衣着对上，才把两处信息接起来。档案按时间推进，不提前在前面写破真凶身份。","At 29:16 a Facebook post loads a photo of a red-haired young man by a waterfront railing. The name reads Robert Abolt. The notes say only that he looks like Robbie Abolt from the earlier contact list, and flag the match as uncertain. At 1:27:46 an incoming call on the detective’s phone shows Robert and a circular crop of the same photo. The railing, water and clothes match. That’s when the archive connects the two, keeping the culprit’s identity out of the earlier scene."],"tags":["logic","long"],"frames":[{"doc":"search","time":1756500,"prefix":["",""],"label":["社交页面里的照片","The waterfront photo loads with a name in the feed"],"refs":[["w0031-so-0108",1748583,1779683,0],["w0031-so-0109",1749783,1815583,0],["w0031-sh-0016",1755000,1758167,0],["w0031-vi-0017",1755000,1758167,0],["w0031-vi-0018",1755000,1758167,0],["w0031-vi-0019",1755000,1758167,0],["w0031-vi-0020",1755000,1758167,0],["w0031-vi-0021",1755483,1758167,1],["w0031-vi-0022",1755792,1758167,0],["w0031-sp-0023",1756023,1756503,0]],"caption":"29:16.500 · 动态里加载出的海边照片与署名"},
+{"doc":"search","time":5266875,"prefix":["",""],"label":["来电上的名字与圆形头像","The incoming call shows Robert and the same photo in a circle"],"refs":[["w0091-so-0008",5265050,5267900,0],["w0091-so-0009",5265400,5274200,0],["w0091-sh-0010",5266125,5268250,0],["w0091-vi-0011",5266125,5268250,0]],"caption":"1:27:46.875 · 来电界面出现 Robert 与同款圆形头像"}],"badges":["跨场推理","不提前剧透"],"badgesEn":["Across scenes","Timing a reveal"]}],"review":["已知局限：相邻窗口交界处共享 2 秒音频，曾导致 1 句台词跨窗重复、1 声多人拉扯短喊出现两种听法，核查后通过独立重叠检查报告定位并修订。","Adjacent segments share two seconds of audio. That overlap produced a duplicate line and two different readings of a short shout during a struggle. A separate check of the overlaps located both problems for correction."],"poster":"05 · 桌面悬疑 · 全片","genre":"真人长片 · 桌面悬疑","lead":"测试重点：界面文字小、窗口频繁切换，关键信息藏在打字又删除的过程和社交主页缩略图里，同时需要保证不提前剧透。","stats":"实测记录：105 段、7,293 条记录。记录了输入框删除过程、表格改写前后的旧版本，以及按证据出现顺序推进的人物身份确认。","summary":"最终稿　·　7,293 条　记录与回看","english":{"genre":"Live action · Screenlife thriller","lead":"Windows change quickly and the text is small. Key clues lie in words typed and erased, or in a thumbnail on a social profile. Can the notes catch them without giving away the ending?","stats":"Across 105 segments and 7,293 entries, the notes preserve deleted drafts and earlier versions of spreadsheet cells. They identify people as the evidence appears."}},
+{"id":"bear","name":["熊家餐馆","The Bear"],"scope":["S1E07 · 含 17 分钟单镜头","S1E07 · Includes a 17-minute take"],"hook":["17 分钟不切镜 · 听觉先于画面捕捉出单机","The ticket printer is heard before it’s seen"],"docs":["bear"],"total":799,"scenes":[{"id":"bear-01","title":["长镜头里，先听到出单机响，5 秒后才看到纸条","The printer rattles five seconds before the tickets come into view"],"text":["这集的核心是 17 分钟不切镜长镜头，后厨七八个人同时争吵，背景一直放着摇滚乐。10 分 40 秒时，声音轨先捕捉到争吵底下多出连续的“咯啦咯啦”机械吐纸声；约 5 秒后镜头才跟着主厨甩向出单机，看到长长一串外卖单从架子垂下来；半分钟后 Syd 得踮脚去扯。普通单看台词很难察觉节奏转折，四轨时间轴把声音先兆和画面爆发的先后顺序记得很清楚。","Seven or eight people are arguing in the kitchen while a rock song plays. At 10:40 a new rattle comes through beneath the shouting as a machine steadily feeds out paper. About five seconds later the camera swings with the chef toward the printer. A long strip of takeout orders hangs from the shelf. Half a minute later Syd has to stand on tiptoe to pull it down. The dialogue gives little warning of the shift in pace. The four tracks show how the sound leads into the reveal, all within one take."],"tags":["av","long"],"frames":[{"doc":"bear","time":646146,"prefix":["",""],"label":["订单从架子垂下来","The strip of orders appears five seconds after the rattle starts"],"refs":[["w0003-sh-0023",142768,1171379,0],["w0011-so-0023",524270,721660,0],["w0013-so-0030",642670,647720,0],["w0013-sp-0003",645090,646420,1],["w0013-vi-0021",645920,648620,0]],"caption":"10:46.146 · 咯啦声响起 5 秒后，画面出现长条订单"},
+{"doc":"bear","time":677844,"prefix":["",""],"label":["踮脚去扯纸条","Half a minute later Syd reaches up on tiptoe"],"refs":[["w0003-sh-0023",142768,1171379,0],["w0011-so-0023",524270,721660,0],["w0013-vi-0026",677120,682820,0],["w0013-sp-0017",677320,681060,1]],"caption":"11:17.844 · 半分钟后，Syd 踮脚扯单"}],"badges":["17 分钟长镜头","声音先于画面"],"badgesEn":["17-minute take","Sound before image"]},
+{"id":"bear-02","title":["长镜头收尾：掀翻出单机到架上钢杯晃动","After the printer goes, the steel cups keep rocking"],"text":["19 分 18 秒临近结尾，后厨情绪崩盘、多人离开，出单机仍在往外吐纸。主厨走上前先扯纸条，再把整台机器掀走，伴随一声砰响和金属碰撞；不到 1 秒后，画面里没有人，镜头停在横倒在架子上微微晃动的几只钢杯上，最后摇到墙上的 THE RULES。这段没有台词的收尾调度，档案按秒完整记录了下来。","At 19:18 the kitchen has fallen apart. Several people have walked out and the printer is still spitting out tickets. The chef tears off the paper and knocks the machine away with a bang and a metallic clatter. Less than a second later the frame is empty of people. The camera holds on a few steel cups rocking gently on their sides on the shelf, then pans to THE RULES on the wall. The archive follows this wordless ending second by second."],"tags":["long","micro"],"frames":[{"doc":"bear","time":1158240,"prefix":["",""],"label":["出单机还在工作","The printer is still feeding out tickets"],"refs":[["w0003-sh-0023",142768,1171379,0],["w0021-so-0028",1101830,1172379,1],["w0021-vi-0023",1157830,1159830,0]],"caption":"19:18.240 · 结尾前出单机仍在吐纸"},
+{"doc":"bear","time":1159158,"prefix":["",""],"label":["手伸进画面","The chef tears off the tickets and knocks the printer away"],"refs":[["w0003-sh-0023",142768,1171379,0],["w0021-so-0028",1101830,1172379,1],["w0021-vi-0023",1157830,1159830,0]],"caption":"19:19.158 · 伸手扯单并掀走机器"},
+{"doc":"bear","time":1161702,"prefix":["",""],"label":["钢杯躺在空架上","The camera holds on the rocking steel cups"],"refs":[["w0003-sh-0023",142768,1171379,0],["w0021-so-0028",1101830,1172379,1],["w0021-so-0033",1159630,1161780,0],["w0021-vi-0024",1160330,1165830,0]],"caption":"19:21.702 · 镜头停在架上晃动的钢杯"}],"badges":["17 分钟长镜头","结尾细节"],"badgesEn":["17-minute take","Closing details"]}],"review":["已知局限：463 句台词中有 48 句多人抢话的短词分不清说话人；1 处压在歌声下的长音漏听。此外 17 分钟长镜头拼成单条记录很长，阅读较费力（本页按时刻节选）。","Overlapping voices left the speaker unclear in 48 of 463 lines, mostly short interjections. The notes also missed a sustained sound buried under the singing. The single shot entry for the full 17 minutes is cumbersome to read, so the examples here use timed excerpts."],"poster":"06 · 真人剧集 · S1E07（单集）","genre":"真人剧集 · 长镜头群像","lead":"测试重点：整集核心是一段 17 分钟不间断的手持长镜头，多人同时争吵且背景摇滚乐持续不断，依赖切镜分段的方法基本失效。","stats":"实测记录：799 条记录。长镜头未被切碎，抽查画面 9/10、声音 8/11、6 个主要人物及单量变化均与原片吻合。","summary":"最终稿　·　799 条　记录与回看","english":{"genre":"Live action · Long take","lead":"The heart of the episode is a 17-minute handheld shot. Several people argue at once over continuous rock music. A method that relies on cuts to break up the action has little to work with here.","stats":"The archive contains 799 entries and keeps the long take intact. Checks against the episode confirmed 9 of 10 visual details, 8 of 11 sounds, all six main characters and the changes in order volume."}},
+{"id":"f","name":["伦敦生活","Fleabag"],"scope":["第一季 6 集完整建档","Season 1 · All 6 episodes"],"hook":["区分对镜头独白 · 核对嘴型避免误归说话人","Direct address and a check on who said hello"],"docs":["f1","f2","f3","f4","f5","f6"],"total":6486,"scenes":[{"id":"f-01","title":["靠视线转向区分“对剧中人说”和“对观众说”","A turn toward the camera tells us who she’s talking to"],"text":["《伦敦生活》的一大特点是主角随时转头对着镜头说话。第 1 集门口，她先看着门，转头直视镜头讲自己的准备，开门拥吻间隙又扭头对镜头补一句；第 4 集副驾驶上，等姐姐平静下来看向前方，她慢慢转头看向镜头低声吐槽。只读纯文本台词看不出说话对象；系统把每次转头看镜头的视线变化记录在镜头和画面轨里，把戏内对话和观众独白分开。","At the door in episode 1, Fleabag looks from the door straight into the lens to tell us how she got ready. She opens up and turns back to add a line between kisses. In episode 4, from the passenger seat, she waits for her sister to calm down and look ahead, then slowly turns to the camera for a quiet dig. The words alone don’t tell us who she’s addressing. The shot and visual tracks follow her gaze to distinguish the asides from the conversation."],"tags":["logic","micro"],"frames":[{"doc":"f1","time":20200,"prefix":["S1E01","S1E01"],"label":["第一次对着镜头","At the door, she turns to speak directly to the camera"],"refs":[["w0001-so-0031",0,55000,0],["w0001-sh-0005",16200,34480,0],["w0001-vi-0022",17600,33800,0],["w0001-sp-0010",17850,21450,0]],"caption":"S1E01 00:20 · 门口首次转头正对镜头说话"},
+{"doc":"f1","time":40920,"prefix":["S1E01","S1E01"],"label":["同一处门口","She turns back to the camera while greeting her visitor"],"refs":[["w0001-so-0031",0,55000,0],["w0001-sh-0007",36160,55920,0],["w0001-sp-0014",38950,41550,0]],"caption":"S1E01 00:40 · 开门迎客间隙再次对镜头说话"},
+{"doc":"f4","time":113000,"prefix":["S1E04","S1E04"],"label":["车里的转头","In the car, she turns to the lens for a quiet aside"],"refs":[["w0002-so-0042",57200,117200,0],["w0003-sh-0003",111960,117200,0]],"caption":"S1E04 01:53 · 车内转头看向镜头低声评价"}],"badges":["视线方向","打破第四面墙"],"badgesEn":["Direction of gaze","Breaking the fourth wall"]},
+{"id":"f-02","title":["核对嘴型：画面里两人只是微笑，拒绝归属画外问候","Two women smile, but neither mouths the greeting"],"text":["第 4 集大宅门前，两名女子微笑着迎面走来，同期声里响起一声 \"Hi.\"。只看画面人物出场和声音时间重合，很容易把这句台词错归给眼前两人。但底稿检查了口型，明确记录“对问候只报以微笑，嘴没有张开”，将这句台词的说话人标为“不知道”，避免了一次典型的音画错配。","Outside the big house in episode 4, two smiling women approach just as someone says “Hi.” The timing makes either of them seem a likely speaker. A check of their mouths tells a different story. The notes say they “just smile in response to the greeting, without opening their mouths.” The speaker stays listed as unknown."],"tags":["micro","limit"],"frames":[{"doc":"f4","time":150160,"prefix":["S1E04","S1E04"],"label":["迎面而来的两张笑脸","Neither woman opens her mouth, so neither is credited with the line"],"refs":[["w0003-so-0041",119190,197160,0],["w0003-so-0042",119580,154430,0],["w0003-sh-0009",149840,151840,0],["w0003-vi-0035",149880,151780,0],["w0003-sp-0029",150060,150290,0]],"caption":"S1E04 02:30.160 · 迎面两人嘴未张开，台词未归属给她们"}],"badges":["嘴型核验","防错误归属"],"badgesEn":["Lip movement","Speaker attribution"]},
+{"id":"f-03","title":["听到失窃时的一瞥，与 4 分钟后喊错雕像的反转","A glance at news of a theft, then a case of mistaken identity"],"text":["第 6 集画展上，继母提到工作室一件作品被偷时，主角睁大眼僵住、看一眼镜头又转开抿嘴。4 分钟后她在展厅看到一尊白色全身男像愣住，对着雕像喊前男友名字 \"Harry?\"，结果背后背对镜头的真 Harry 听见回头，她转头看镜头满脸疑惑。这两处喜剧包袱都依赖面部反应和眼神方向，档案完整保留了前后细节。","At the exhibition in episode 6, her stepmother mentions a work stolen from the studio. Fleabag freezes, eyes wide, glances at the camera, then looks away and presses her lips together. About four minutes later she stops in front of a full-length white statue of a man and calls out “Harry?” The real Harry, her ex, turns around behind her. She looks back at the camera, baffled. Both jokes depend on her expression and where she looks. The archive preserves both reactions."],"tags":["logic","micro"],"frames":[{"doc":"f6","time":275240,"prefix":["S1E06","S1E06"],"label":["听到“被偷”后的一瞥","She glances at the camera on hearing about the theft"],"refs":[["w0005-so-0054",226280,343920,0],["w0005-so-0056",274280,277180,0],["w0005-sh-0015",274880,277120,0],["w0005-vi-0048",274880,277120,1]],"caption":"S1E06 04:35 · 听到“从工作室被偷”后瞥向镜头"},
+{"doc":"f6","time":544040,"prefix":["S1E06","S1E06"],"label":["白色人像旁的回头","She calls the statue Harry and the real Harry turns around behind her"],"refs":[["w0010-so-0059",535200,591360,0],["w0010-vi-0053",543720,548280,0],["w0010-sh-0007",543720,548320,0]],"caption":"S1E06 09:04 · 对雕像喊 Harry，身后真 Harry 回头"}],"badges":["表情与眼神","跨场前后关联"],"badgesEn":["Facial expressions","Across scenes"]}],"review":["已知局限：开口对着镜头说话抓得很稳，但不出声、只朝镜头看一眼的动作抽查 21 处仍漏了 7 处；暗场景切镜漏检率约 11%（正常亮度仅 0.4%）。","Silent glances were harder to catch. The notes missed 7 of 21 sampled looks into the lens. The cut detector also missed about 11% of cuts in dark scenes, compared with just 0.4% in normal light."],"poster":"07 · 真人剧集 · S1 全 6 集","genre":"真人剧集 · 黑色喜剧","lead":"测试重点：主角经常转头对着摄影机说话或使眼色，需要区分哪些台词是说给剧中人听的、哪些是说给观众听的。","stats":"实测记录：6 集共 6,486 条记录。每集抽查 10 处画面、7 处声音全部吻合；全季抽查 43 处“对着镜头说话”全部正确标注。","summary":"6 份最终稿　·　6,486 条　分集与回看","english":{"genre":"Live action · Dark comedy","lead":"Fleabag often turns to the camera to speak or give a look. Which lines are meant for the other characters, and which are meant for the audience?","stats":"The six episodes yielded 6,486 entries. All 10 visual and 7 audio checks per episode matched. Across the season, all 43 sampled instances of speaking to the camera were correctly marked."}},
+{"id":"bee","name":["憨豆与蜜蜂","Man vs. Bee"],"scope":["第一季 9 集完整建档","Season 1 · All 9 episodes"],"hook":["少台词纯视觉叙事 · 26 条动作因果对 25 条","25 of 26 chains of cause and effect traced correctly"],"docs":["bee1","bee2","bee3","bee4","bee5","bee6","bee7","bee8","bee9"],"total":4703,"scenes":[{"id":"bee-01","title":["人物离场 5 秒后，锤子自重撕开画布的延迟因果","Five seconds after he leaves, the hammer tears the canvas"],"text":["第 2 集里，锤子嵌在墙上的红黄蓝方块画里，画面中已经没有人再去碰它。5 秒后，低音弦乐浮起，锤子靠自身重量往下坠，伴随脆响把画布撕开一道口子。这类肢体喜剧没有台词提示，系统通过镜头、画面和音效三轨，把“嵌住—下坠—撕裂声与裂口”的完整物理因果串了起来。","In episode 2 a hammer sticks out of a painting of red, yellow and blue squares. Nobody is in the frame to touch it. Five seconds later, low strings rise and the hammer slips under its own weight, ripping the canvas with a sharp crack. No line of dialogue explains the gag. The shot, visual and sound tracks follow it from the lodged hammer through the drop to the tearing sound and the split in the canvas."],"tags":["logic","av"],"frames":[{"doc":"bee2","time":80720,"prefix":["S1E02","S1E02"],"label":["红色块里的锤子","The hammer sticks in the red square with nobody in frame"],"refs":[["w0002-sh-0008",80440,83320,0]],"caption":"S1E02 01:20.720 · 锤子嵌在红色块中，画面无人"},
+{"doc":"bee2","time":85920,"prefix":["S1E02","S1E02"],"label":["被重量扯开的画布","Five seconds later it drops and tears the canvas"],"refs":[["w0002-so-0064",81780,89580,0],["w0002-so-0065",85040,87080,0],["w0002-sh-0010",85040,87240,0],["w0002-vi-0049",85040,87240,0]],"caption":"S1E02 01:25.920 · 5 秒后下坠撕开画布"}],"badges":["物理因果","无台词动作"],"badgesEn":["Cause and effect","Wordless action"]},
+{"id":"bee-02","title":["第 1 集与第 9 集的首尾场景呼应，但不强认同一只蜜蜂","The finale echoes the opening, but is it the same bee?"],"text":["第 1 集蜜蜂爬上主角的小蛋糕和樱桃，第 9 集大结局露营地里，蜜蜂又停在涂了花生酱的面包上。两集都完整记下了画面动作和嗡嗡声，能够支撑整季的结构对照；但在实体登记上，系统没有把外观无法区分的两处硬合并成“同一只蜜蜂”，而是分别登记。","A bee explores a tart and its cherry in episode 1. At the campsite in episode 9, a bee lands on a slice of bread spread with peanut butter. The buzzing and movements are logged in both scenes, making it easy to compare the start and end of the season. Appearance alone can’t establish that it’s the same bee, so the archive gives each sighting a separate entry."],"tags":["long","limit"],"frames":[{"doc":"bee1","time":491120,"prefix":["S1E01","S1E01"],"label":["蛋糕上的蜜蜂","A bee on the tart and cherry"],"refs":[["w0010-so-0046",478760,513160,0],["w0010-so-0048",483210,509960,0],["w0010-vi-0038",486080,492840,0],["w0010-sh-0006",490440,492360,0]],"caption":"S1E01 08:11.120 · 蜜蜂停在小挞和樱桃上"},
+{"doc":"bee9","time":525400,"prefix":["S1E09","S1E09"],"label":["面包上的蜜蜂","A bee on the peanut butter at the campsite"],"refs":[["w0009-so-0051",492640,528160,0],["w0009-vi-0047",523240,527160,0],["w0009-sh-0021",524560,527160,0]],"caption":"S1E09 08:45.400 · 露营地蜜蜂停在花生酱面包上"}],"badges":["跨集呼应","实体不乱合并"],"badgesEn":["Across episodes","Identity checks"]}],"review":["已知局限：早期几集因模型没有主动放大细节，曾把门缝里爬行的蜜蜂写成“一小段黑影”，也漏过地板砸坑；后来规则明确要求看不清就放大回看。","In early episodes the model didn’t zoom in on small details. It described a bee crawling in a door gap as “a short dark shape” and missed a dent in the floor. The instructions now call for a closer look when a detail is hard to make out."],"poster":"08 · 真人剧集 · S1 全 9 集","genre":"真人剧集 · 肢体喜剧","lead":"测试重点：台词很少（第 5 集全集仅 18 句），笑点和情节几乎全部由道具状态和延迟发生的物理动作构成。","stats":"实测记录：9 集共 4,703 条记录。整季抽查 26 条动作因果链答对 25 条；声响抽查 83 处中 61 处对得上，20 处因缺少客观波形依据判不准。","summary":"9 份最终稿　·　4,703 条　分集与回看","english":{"genre":"Live action · Physical comedy","lead":"Episode 5 has only 18 lines of dialogue. Almost every joke and plot development depends on what happens to a prop, sometimes well after someone last touched it.","stats":"The nine episodes yielded 4,703 entries. Across the season, 25 of 26 sampled chains of cause and effect were correct. Of 83 sound checks, 61 matched and 20 were inconclusive for lack of clear waveform evidence."}},
+{"id":"black","name":["黑镜","Black Mirror"],"scope":["S1E03《你的全部历史》· 49 分钟","S1E03 · The Entire History of You · 49 min"],"hook":["区分现实与记忆回放 · 按揭晓时间记录反转","Present or playback? Timing the reveal"],"docs":["black"],"total":2295,"scenes":[{"id":"black-01","title":["第 3 分钟与第 45 分钟耳后芯片位置的呼应","The implant behind his ear at minutes 3 and 45"],"text":["开场第 3 分钟，记忆芯片广告刚交代植入位置，镜头紧接着给到男主耳后皮肤下一块青黑色小突起；40 多分钟后片尾，他停下回忆回放、眼珠从泛白恢复深色，抬手摸向耳后同一位置。系统在相隔 43 分钟的两个时段里都记清了耳后位置和眼珠颜色变化，两处线索能直接对上。","About three minutes in, an ad explains where the memory implant goes. The next shot shows a small blue-black bump under the skin behind his ear. Nearly 43 minutes later he stops playing back a memory. His eyes darken from milky white and his hand goes to the same spot. The notes preserve the implant’s location and the changes in eye color, making the link between the two scenes easy to trace."],"tags":["long","micro"],"frames":[{"doc":"black","time":185120,"prefix":["",""],"label":["耳后皮肤下的小点","A small blue-black bump under the skin behind his ear"],"refs":[["w0003-so-0049",139520,212280,0],["w0003-so-0053",143820,208800,0],["w0003-so-0055",179230,190040,0],["w0003-sh-0016",184320,186360,0],["w0003-vi-0046",184360,186360,0]],"caption":"03:05.120 · 耳后皮肤下的青黑色小突起"},
+{"doc":"black","time":2758480,"prefix":["",""],"label":["手伸向耳后","His eyes darken and he reaches behind his ear"],"refs":[["w0051-so-0029",2736920,2781920,0],["w0051-so-0032",2754670,2758720,0],["w0051-sh-0013",2757800,2760560,0],["w0051-vi-0027",2757920,2762820,0]],"caption":"45:58.480 · 眼珠恢复深色，抬手摸向耳后"}],"badges":["跨场细节","道具呼应"],"badgesEn":["Across scenes","Recurring props"]},
+{"id":"black-02","title":["保留悬念顺序：到孩子倒放转头时才记录为回放","The child’s turn runs in reverse, revealing the replay"],"text":["43 分 43 秒，主观视角从阳台走进卧室，妻子叠着衣服转身亲吻，孩子扶着床栏回头，看起来像正在发生的现实。直到 19 秒后的 44:02，孩子转头的动作来回倒放重播，屋里的歌曲也跟着重复卡顿，观众才确认刚才看到的是记忆回放。核查修订时曾把“这是回放”回填到 43:43，随后特意撤回、改为在 44:02 揭晓处另记，确保按时间顺序阅读档案不会被提前剧透。","At 43:43 a first-person view takes us from the balcony into the bedroom. His wife turns from folding clothes to kiss him. A child holding the bed rail turns around. It all seems to be happening now. Only 19 seconds later, at 44:02, does the turn run backward and repeat as the song in the room stutters with it. A reviewer initially labeled the scene a replay at 43:43. That edit was undone and the note moved to 44:02 so readers discover the replay when viewers do."],"tags":["logic","limit"],"frames":[{"doc":"black","time":2623200,"prefix":["",""],"label":["走进卧室的主观视角","Entering the bedroom, with no sign yet of a replay"],"refs":[["w0048-sh-0012",2612360,2645960,0],["w0049-so-0023",2612780,2651710,0],["w0049-vi-0017",2614860,2638360,0]],"caption":"43:43.200 · 走进卧室的主观视角，尚未显露回放迹象"},
+{"doc":"black","time":2642600,"prefix":["",""],"label":["床栏边的动作重放","The child’s turn runs backward and repeats, revealing the replay"],"refs":[["w0048-sh-0012",2612360,2645960,0],["w0049-so-0023",2612780,2651710,0],["w0049-vi-0018",2642440,2645920,0]],"caption":"44:02.600 · 孩子扶栏转头倒放重播，确认为回放"}],"badges":["时间线纪律","反转记录"],"badgesEn":["Chronology","Timing a reveal"]}],"review":["已知局限：画面和镜头轨分得清现实与回放，但如果只单独读取台词轨，有 15 句重复播放的台词单看文字看不出是回放，必须结合画面说明。","The shot and visual tracks distinguish the present from a replay. For 15 lines, the dialogue track alone gives no indication that the words are being played back."],"poster":"09 · 真人剧集 · S1E03（单集）","genre":"真人剧集 · 科幻悬疑","lead":"测试重点：片中反复倒放角色脑内芯片记录的旧记忆，同一段对话出现多次，需要分清当前画面是正在发生还是回放。","stats":"实测记录：2,295 条记录。抽查画面 10/10、因果 3/3、主要人物 6/6 全对；4 句反复重播的关键台词共出现 18 次，没有漏记。","summary":"最终稿　·　2,295 条　记录与回看","english":{"genre":"Live action · Sci-fi thriller","lead":"The characters keep rewinding memories stored on implants, so the same conversations recur. Can the archive distinguish what’s happening now from what someone is playing back?","stats":"The episode yielded 2,295 entries. All 10 visual details, 3 chains of cause and effect and 6 main characters checked out. Four key lines recur 18 times in all. Every occurrence was logged."}},
+{"id":"b","name":["马男波杰克","BoJack Horseman"],"scope":["第一季 12 集全跑 · 第 5–12 集最终稿可回看","Season 1 · All 12 episodes processed · Final documents for episodes 5–12"],"hook":["隔四集的天文台呼应 · 山坡标志字母变化","Four episodes later, one letter is missing"],"docs":["b5","b6","b7","b8","b9","b10","b11","b12"],"total":9604,"scenes":[{"id":"b-01","title":["第 8 集天文台：完整 HOLLYWOOD 与击掌约定","Episode 8 at the observatory, a promise and the full HOLLYWOOD sign"],"text":["第 8 集里，山顶出现白色圆顶天文台，远处山坡上是完整的 HOLLYWOOD 标志。老友 Herb 递给马男一支单筒望远镜（声音轨记下了递东西和拉开望远镜的咔嚓声），并动情地说等两人将来成名、拥有想要的一切，就一起回到这里击掌。这是全季后面重要呼应的起点。","A white-domed observatory stands on the hilltop. In the distance the hillside still reads HOLLYWOOD. BoJack’s old friend Herb hands him a telescope. The sound track picks up the handoff and the click as the telescope extends. Herb tells him that one day, when they’re famous and have everything they want, they’ll come back here for a high five. The season returns to that promise later."],"tags":["long"],"frames":[{"doc":"b8","time":432474,"prefix":["S1E08","S1E08"],"label":["第 8 集的圆顶","The observatory and the full HOLLYWOOD sign"],"refs":[["w0009-so-0054",428828,433278,0],["w0008-sh-0014",428928,433350,0],["w0008-vi-0036",428970,433328,0],["w0009-sp-0023",431428,433088,0]],"caption":"S1E08 07:12 · 天文台与远处完整的 HOLLYWOOD"},
+{"doc":"b8","time":442734,"prefix":["S1E08","S1E08"],"label":["望远镜交到手中","Herb hands BoJack the telescope"],"refs":[["w0009-so-0055",433028,498080,0],["w0009-sh-0006",438980,444319,0],["w0009-so-0056",442108,442758,0]],"caption":"S1E08 07:22 · Herb 递出单筒望远镜"},
+{"doc":"b8","time":449824,"prefix":["S1E08","S1E08"],"label":["站在一起的两个人","Side by side over the city, they talk about coming back"],"refs":[["w0009-so-0055",433028,498080,0],["w0009-sh-0008",445862,451576,0],["w0009-sp-0031",448528,451538,0]],"caption":"S1E08 07:29 · 两人并肩俯瞰城市谈起约定"}],"badges":["跨集前情","画面文字与音效"],"badgesEn":["Earlier episode","Text and sound effects"]},
+{"id":"b-02","title":["第 12 集重回同一栏杆：独身一人与缺少 D 的 HOLLYWOO","Episode 12, alone at the same railing with HOLLYWOO in the distance"],"text":["季终第 12 集，马男拿着奖杯独自趴在同一处天文台栏杆上，笑意逐渐消失，身旁是成双成对或带着孩子的游客，Herb 已不在。镜头不断拉远，白墙圆顶再次充满画面，随后左前方山坡露出缺了字母 D 的 HOLLYWOO（承接前几集剧情）。单看两集，细节都记得很准；但第一次逐集建档时模型并未自动把两场戏连起来，加上收尾跨集复盘步骤后才补上了这一对应。","In the finale BoJack leans on the same railing alone, trophy in hand. His smile fades. Couples and families with children stand nearby. Herb is gone. As the camera pulls back, the white dome fills the frame again. On the hillside to the left, the sign now reads HOLLYWOO, missing the D after the events of earlier episodes. The original notes got the details of both scenes right. A final review across episodes connected the solitary return to Herb’s promise."],"tags":["long","limit"],"frames":[{"doc":"b12","time":1460417,"prefix":["S1E12","S1E12"],"label":["栏杆边的马男","Alone with the trophy, BoJack’s smile fades"],"refs":[["w0027-so-0031",1430800,1462577,0],["w0028-so-0020",1440327,1461877,0],["w0028-vi-0009",1449977,1470052,0],["w0028-sh-0003",1454954,1470052,0],["w0028-so-0021",1460077,1463477,0]],"caption":"S1E12 24:20 · 拿奖杯独自趴在栏杆上，笑意渐消"},
+{"doc":"b12","time":1473430,"prefix":["S1E12","S1E12"],"label":["第 12 集的远景","The camera pulls back to reveal HOLLYWOO"],"refs":[["w0028-so-0022",1463477,1522119,0],["w0028-sh-0004",1470052,1478519,0]],"caption":"S1E12 24:33 · 镜头拉远，随后山坡露出 HOLLYWOO"}],"badges":["跨集呼应","复盘补足短板"],"badgesEn":["Across episodes","Season review"]}],"review":["已知局限：暴露了系统“单集准、跨集弱”的短板：第一次跑完第 12 集时，模型没有主动把结尾的天文台和第 8 集的约定连起来，后来通过收尾跨集复盘实验验证可以补上。","The first pass through episode 12 missed the connection between the observatory at the end and the promise in episode 8. A separate review across episodes after the season ended caught it."],"poster":"10 · 动画剧集 · S1 全 12 集（本页第 5–12 集）","genre":"动画剧集 · 跨集连续剧","lead":"测试重点：连续 12 集建档，检查单集细节和跨集呼应（地点、背景文字变化、旧约定）能否在长跨度下接上。","stats":"实测记录：第 5–12 集共 9,604 条四轨记录（前 4 集为早期底稿）。最后三集抽查画面 34/36、声音 17/22 吻合；单集耗时从每分钟片长耗 4.2 分钟优化到 2.0 分钟。","summary":"8 份最终稿　·　9,604 条　分集与回看","english":{"genre":"Animation · Serialized comedy","lead":"Across 12 episodes, can Film2Doc keep track of individual scenes and still connect a familiar location, a change in the background lettering and a promise made several episodes earlier?","stats":"Episodes 5–12 yielded 9,604 entries. The first four episodes are earlier drafts. Checks of the last three confirmed 34 of 36 visual details and 17 of 22 sounds. Processing time per minute of footage fell from 4.2 minutes to 2.0."}},
+{"id":"solo","name":["徒手攀岩","Free Solo"],"scope":["100 分钟 · 攀登纪录片","100 min · Climbing documentary"],"hook":["区分有绳练习与徒手实战 · 3 秒剪辑反差","Roped practice, the free solo and a three-second contrast"],"docs":["solo"],"total":2890,"scenes":[{"id":"solo-01","title":["凭安全绳有无，区分交错剪辑的练习与正式徒手攀登","The rope distinguishes practice from the free solo"],"text":["纪录片频繁把有保护的练习和无保护实战剪在一起。19 分 42 秒，Alex 穿蓝 T 恤，身体被安全绳拉着蹬岩下降；1 小时 19 分 40 秒，俯拍镜头下他抓着岩缝向上爬，底稿明确记出“不系绳子，徒手开始爬 El Cap”。不需要依赖外部资料，仅靠画面记录就能把两种不同风险等级的拍摄情境区分开。","The film frequently cuts between roped practice and the unprotected climb. At 19:42 Alex, in a blue T-shirt, leans back into a rope and pushes off the rock as he descends. At 1:19:40 an overhead shot shows him climbing a crack. The notes say he “starts climbing El Cap without a rope.” The visual record alone is enough to distinguish the risks of the two climbs."],"tags":["logic"],"frames":[{"doc":"solo","time":1182014,"prefix":["",""],"label":["练习时有绳索","In blue, Alex descends on a rope during practice"],"refs":[["w0023-so-0032",1179096,1194596,0],["w0023-so-0031",1179096,1201996,0],["w0022-sh-0011",1180096,1182598,0],["w0023-sp-0015",1181396,1185556,0]],"caption":"19:42.014 · 穿蓝衣练习，有绳索拉着下降"},
+{"doc":"solo","time":4780025,"prefix":["",""],"label":["俯拍中的徒手攀登","An overhead view of the climb without a rope"],"refs":[["w0085-so-0026",4770408,4821258,0],["w0085-vi-0014",4774058,4787858,0],["w0085-so-0023",4777958,4793258,0],["w0085-sh-0004",4778941,4787908,0]],"caption":"1:19:40.025 · 俯拍视角，无绳索徒手攀登"}],"badges":["情境区分","视觉证据"],"badgesEn":["Context","Visual evidence"]},
+{"id":"solo-02","title":["3 秒内的正反打：地面摄影师捂脸闭眼，岩壁攀登者笑对镜头","Three seconds apart, the cameraman shuts his eyes and the climber grins"],"text":["1:26:42，地面摄影师 Mikey 在取景器旁闭眼捂脸、不敢看，声轨里是岩壁上的急促喘气和手脚刮擦岩面声；仅仅 3 秒后的 1:26:45 切到岩壁固定机位，Alex 站稳后反而转头冲镜头咧嘴笑了一下，配乐弦乐同时舒展开来。档案把这 3 秒里的表情反差和音乐变化同步留了下来。","At 1:26:42 Mikey, filming from the ground, shuts his eyes and covers his face beside the viewfinder. From the wall we hear quick breaths and hands and feet scraping rock. Just three seconds later, at 1:26:45, the film cuts to a fixed camera on the wall. Alex finds his footing, turns and grins into the lens as the strings open up. The archive captures the change in the score alongside the contrast in their expressions."],"tags":["micro","av"],"frames":[{"doc":"solo","time":5202030,"prefix":["",""],"label":["摄影师不敢看","Mikey covers his face, unable to watch"],"refs":[["w0092-so-0033",5169290,5204490,0],["w0092-so-0036",5169290,5239859,0],["w0092-so-0037",5169390,5206390,0],["w0092-so-0038",5175290,5206390,0],["w0092-vi-0015",5201655,5203240,0],["w0092-sh-0008",5201655,5203281,0]],"caption":"1:26:42.030 · 摄影师 Mikey 捂脸闭眼不敢看"},
+{"doc":"solo","time":5205117,"prefix":["",""],"label":["攀登者在笑","Three seconds later Alex steadies himself and grins at the camera"],"refs":[["w0092-so-0036",5169290,5239859,0],["w0092-so-0037",5169390,5206390,0],["w0092-so-0038",5175290,5206390,0],["w0092-sh-0009",5203281,5208954,0],["w0092-so-0034",5204490,5235490,0],["w0092-vi-0016",5204790,5206290,0]],"caption":"1:26:45.117 · 3 秒后 Alex 站稳冲固定机位咧嘴笑"}],"badges":["剪辑对比","表情与配乐"],"badgesEn":["Contrasting cuts","Expression and score"]}],"review":["已知局限：户外风噪和多人说话导致全片有 103 句最初标为“说不清是谁”，后续用声纹比对补定了 26–29 句；另外全片总述在登顶段写得偏平，像行程清单。","Wind and overlapping voices initially left 103 lines without a clear speaker. Later voice comparisons resolved 26–29 of them. The synopsis also flattened the summit sequence into something of an itinerary."],"poster":"11 · 纪录长片 · 全片","genre":"纪录长片 · 极限运动","lead":"测试重点：纪录片穿插大量带保护绳练习、正式徒手攀登和地面团队跟拍，看系统能否抓准风险情境变化和旁观者反应。","stats":"实测记录：2,890 条记录。抽查画面 10/10、因果 3/3、主要人物 5/5 全对，声音 6/8 吻合。","summary":"最终稿　·　2,890 条　记录与回看","english":{"genre":"Documentary · Extreme sports","lead":"The documentary cuts between practice with a rope, the free solo and the crew filming from the ground. Can Film2Doc follow the changes in risk and the reactions of the people watching?","stats":"The film yielded 2,890 entries. Checks confirmed 10 of 10 visual details, all 3 chains of cause and effect, all 5 main participants and 6 of 8 sounds."}},
+{"id":"nba","name":["最后一舞","The Last Dance"],"scope":["《The Last Dance》S1E01–E03","Season 1 · Episodes 1–3"],"hook":["拆解跳切年份、数据字卡与赛场解说来源","Dates, stats and the voices behind the game footage"],"docs":["nba1","nba2","nba3"],"total":5216,"scenes":[{"id":"nba-01","title":["开场 4 分钟即跳切年份，分开记录播放时间与历史年份","Four minutes in, the film jumps back a year"],"text":["第 1 集开场 38 秒，画面打出 NOVEMBER 1997，交代公牛“最后一舞”赛季开始；到 4 分 00 秒，画面打出字卡 1996 NBA FINALS，4 分 04 秒切到西装男子高举奖杯，伴随赛场夺冠解说。系统把影片播放时间、画面年份字卡和旧录像属性分开记录，方便在多时间线纪录片里按年代或事件回查。","About 38 seconds into episode 1, NOVEMBER 1997 appears on screen as the Bulls begin their “last dance” season. At 04:00 a title card reads 1996 NBA FINALS. At 04:04 a man in a suit lifts the trophy as the commentators call the win. The archive records playback time, the date on the card and the use of archival footage separately, so a scene can be found by year or event."],"tags":["long"],"frames":[{"doc":"nba1","time":38914,"prefix":["S1E01","S1E01"],"label":["1997 年 11 月","The title card reads NOVEMBER 1997"],"refs":[["w0001-so-0028",5800,65523,0],["w0001-so-0029",31400,40500,0],["w0001-sh-0003",36870,42668,0],["w0001-vi-0019",37080,42668,0],["w0001-vi-0022",37500,42668,0]],"caption":"S1E01 00:38 · 字卡标注 1997 年 11 月"},
+{"doc":"nba1","time":245328,"prefix":["S1E01","S1E01"],"label":["1996 年总决赛","A cut back to the 1996 NBA Finals victory"],"refs":[["w0003-so-0040",132216,277942,1],["w0005-so-0042",239265,247705,0],["w0005-sp-0025",240555,247005,0],["w0005-vi-0033",240605,245505,0],["w0005-sh-0007",244202,247414,0],["w0005-vi-0034",245205,246805,0]],"caption":"S1E01 04:05 · 切回 1996 年总决赛夺冠录像"}],"badges":["年代拆解","素材来源"],"badgesEn":["Historical dates","Archival footage"]},
+{"id":"nba-02","title":["连续字卡数据对比，同步记录配乐节奏加重","As the salary rankings appear, the drums grow heavier"],"text":["第 2 集昏暗球场地板退镜头上，先打出皮蓬的助攻、抢断均排公牛队内第 1；随后配乐在钢琴音型里加入低沉鼓点和脉冲，画面接连打出两张薪水排名字卡：队内第 6、全联盟第 122。档案不仅准确抄录了全部英文数据字卡，还在声音轨里对应记出了“这时字幕正打到薪水排名，鼓点越来越厚”。","In episode 2 the camera pulls back across a dimly lit court. The first cards show Pippen leading the Bulls in assists and steals. A low drumbeat and a pulse join the piano as two more cards give his salary rank, sixth on the team and 122nd in the league. The archive transcribes the English text on each card. The sound track adds that the drums grow heavier just as the salary figures appear."],"tags":["av","logic"],"frames":[{"doc":"nba2","time":222389,"prefix":["S1E02","S1E02"],"label":["队内第六","Pippen’s salary ranks sixth on the Bulls"],"refs":[["w0004-sh-0003",201993,226977,0],["w0004-so-0024",220415,227977,0],["w0004-vi-0018",221515,224415,0]],"caption":"S1E02 03:42 · 字卡：薪水排公牛队内第 6"},
+{"doc":"nba2","time":225851,"prefix":["S1E02","S1E02"],"label":["全联盟第 122","His salary ranks 122nd in the league"],"refs":[["w0004-sh-0003",201993,226977,0],["w0004-so-0024",220415,227977,0],["w0004-vi-0019",224715,226977,0]],"caption":"S1E02 03:45 · 字卡：薪水排全联盟第 122"}],"badges":["画面文字","声画配合"],"badgesEn":["On-screen text","Sound and picture"]},
+{"id":"nba-03","title":["7 秒剪辑对照：乔丹画外批篮板，镜头摇向独坐的罗德曼","Jordan talks about missed rebounds. Seven seconds later, Rodman sits alone."],"text":["第 3 集 03:27，乔丹在访谈里说今晚输在篮板表现太差，画面配合慢镜头展示罗德曼和对手抢篮板没抢到；7 秒后，镜头从替补席一头快速摇过去，停在独自坐在一角喝水擦脸、低头不看场上的罗德曼身上。文字转录只能看到乔丹的话，结合镜头调度才能读出剪辑对罗德曼处境的指向。","At 03:27 in episode 3, Jordan says in an interview that poor rebounding cost them the game. In slow motion, Rodman goes up against an opponent and loses the rebound. Seven seconds later the camera whips along the bench and stops on Rodman alone at one end. He drinks water and wipes his face, head down, looking away from the court. A transcript gives us Jordan’s words. The camera movement shows how the edit directs our attention to Rodman’s predicament."],"tags":["logic","av"],"frames":[{"doc":"nba3","time":207165,"prefix":["S1E03","S1E03"],"label":["争抢篮板","Jordan discusses rebounding as Rodman loses the contest in slow motion"],"refs":[["w0005-so-0038",202086,215406,0],["w0005-sh-0010",205747,210585,0],["w0005-sp-0030",206206,210206,0]],"caption":"S1E03 03:27 · 乔丹谈篮板问题，慢镜拍罗德曼抢板失利"},
+{"doc":"nba3","time":214423,"prefix":["S1E03","S1E03"],"label":["替补席的一头","Seven seconds later a pan finds Rodman alone on the bench"],"refs":[["w0005-so-0038",202086,215406,0],["w0005-sh-0012",213422,220011,0],["w0005-vi-0022",213806,220011,0]],"caption":"S1E03 03:34 · 7 秒后镜头摇向替补席一头独坐的罗德曼"}],"badges":["剪辑关联","画外音配画面"],"badgesEn":["Editing","Voice-over and image"]}],"review":["已知局限：第 3 集核查时通过声纹比对发现一处误判：一段电视画外解说恰好配在罗德曼的画面和手势上，模型误归给了罗德曼。声画巧合仍需声纹校验兜底。","A voice comparison in episode 3 caught a misattribution. A TV commentator’s words coincided with Rodman’s gestures on screen and the model credited Rodman with the line. When sound and picture match by chance, it still takes a voice check to catch the error."],"poster":"12 · 系列纪录片 · S1E01–E03","genre":"系列纪录片 · 体育档案","lead":"测试重点：大量历史比赛录像、数据字卡、赛场解说和当代访谈高频混剪，测试时间线标注与不露面解说员的身份归类。","stats":"实测记录：前 3 集共 5,216 条记录。第 3 集抽查画面 10/10、因果 3/3、声音 8/8 全对；加上身份标注规则后，当时核查中完全未知的说话人从第 1 集的 44 句降到第 2、3 集各 12 句。","summary":"3 份最终稿　·　5,216 条　分集与回看","english":{"genre":"Documentary series · Sports archives","lead":"The edit moves rapidly between old games, statistics on screen, live commentary and present-day interviews. Can the notes keep the dates straight and identify commentators who never appear on screen?","stats":"The first three episodes yielded 5,216 entries. Checks of episode 3 confirmed all 10 visual details, 3 chains of cause and effect and 8 sounds. After new speaker identification instructions were introduced, the number of lines with a completely unknown speaker fell from 44 in episode 1 to 12 each in episodes 2 and 3."}},
+{"id":"up","name":["人生七年","The Up series"],"scope":["14 岁 / 21 岁 / 28 岁上下卷","Ages 14 and 21 · Both parts at age 28"],"hook":["受访前微表情 · 跨 21 年旧影与 3.2 秒间隔","A pause before an answer and a shot that returns 21 years later"],"docs":["up14","up21","up28","up"],"total":9775,"scenes":[{"id":"up-01","title":["记录受访者在回答敏感问题前的停顿与笑声","A pause and a laugh before answering a sensitive question"],"text":["28 岁下卷中，影片刚回放完 14 岁和 7 岁关于种族话题的旧片段，切回 28 岁红毛衣青年窗前访谈。画外采访者问他在英国社会当一名黑人难不难。开口回答前，底稿同时记下了画面轨的“初听到问题绷着脸，随即咧嘴笑，回答时渐收笑转动眼睛”和声音轨的“闷笑吸气”。纯文字访谈记录会丢失这一层态度信息。","In part two of 28 Up, clips about race from ages 14 and 7 give way to a 28-year-old man in a red sweater sitting by a window. The interviewer asks off screen whether it’s hard to be Black in British society. The visual notes trace his reaction. His face tightens, then breaks into a grin. As he answers, the smile fades and his eyes shift. The sound track catches a muffled chuckle and an intake of breath before he speaks. A transcript alone would lose that part of his response."],"tags":["micro","av"],"frames":[{"doc":"up","time":4156124,"prefix":["28 岁下","28 · II"],"label":["窗前等着回答的青年","His face tightens, then he smiles and the smile fades as he answers"],"refs":[["w0079-sh-0011",4153644,4172404,0],["w0079-vi-0012",4153644,4172404,0],["w0079-sp-0019",4153684,4158484,0]],"caption":"28 岁下 1:09:16.124 · 听到提问后先绷脸再笑，随后收笑作答"}],"badges":["访谈微表情","非语言信息"],"badgesEn":["Interview expressions","Nonverbal cues"]},
+{"id":"up-02","title":["多年代快切串烧中，标明旧片出处与群像动作先后","Tracing the source of each shot and the order of gestures in a montage"],"text":["28 岁下卷临近结尾有一段快切串烧，每两三秒就在 7 岁黑白旧片、21 岁旧片和 28 岁当下画面之间切换。底稿在机房群像里按先后理清了“俯身指向机器—把手移到嘴边—学生伸手操作”的动作链，同时把这一镜标明为“本期机房 S01E04/w0030 同场”，与前后穿插的“七岁旧片 S01E01/w0056”清楚区分。","Near the end of 28 Up, the montage cuts every two or three seconds between black-and-white footage at 7, scenes at 21 and the present at 28. In the computer room a man leans forward and points to a machine, brings his hand to his mouth, then a student reaches out to operate it. The notes link the shot to the same room earlier in this installment (S01E04/w0030), distinguishing it from the surrounding age-seven footage (S01E01/w0056)."],"tags":["long","micro"],"frames":[{"doc":"up","time":4350167,"prefix":["28 岁下","28 · II"],"label":["指向机器的手","The computer room shot is traced to its source and the gestures logged in order"],"refs":[["w0083-so-0064",4315727,4370227,0],["w0083-so-0066",4347227,4353127,0],["w0083-sh-0023",4349047,4352367,0],["w0083-vi-0024",4349047,4352367,0],["w0083-sp-0061",4349127,4350327,1]],"caption":"28 岁下 1:12:30.167 · 跨年代串烧中标明同场出处与动作顺序"}],"badges":["跨期溯源","群像动作先后"],"badgesEn":["Archival sources","Order of actions"]},
+{"id":"up-03","title":["同一句格言隔了 21 年：旁白结束 3.2 秒后才切回童年荡绳","The same words 21 years later, with a 3.2-second wait for the childhood image"],"text":["7 岁那期里，著名格言 \"Give me a child until he is seven, and I will give you the man.\" 响起时，画面正是小 Tony 抓着粗绳荡秋千。到了 28 岁下卷结尾，同一句旁白配在两个家庭的彩色当下画面上，在 1:12:54.727 说完；铜管乐升高、间隔约 3.2 秒后，直到 1:12:57.927 才切回 7 岁时黑白荡绳的旧镜头。把旁白和画面分开按毫秒计时，才能把这种剪辑结构精确还原出来。","In the age-seven film, young Tony swings on a thick rope as the narrator says, “Give me a child until he is seven, and I will give you the man.” At the end of 28 Up, the same line plays over color footage of two families in the present. The voice ends at 1:12:54.727. The brass swells. Only at 1:12:57.927, 3.2 seconds later, does the film cut back to the black-and-white shot of Tony on the rope. Separate timestamps for sound and picture preserve the timing of the edit."],"tags":["long","av"],"frames":[{"doc":"up","time":4371207,"prefix":["28 岁下","28 · II"],"label":["彩色的秋千","The line begins over a present-day swing at age 28"],"refs":[["w0083-so-0067",4351127,4387687,0],["w0083-sh-0037",4369927,4372687,0],["w0083-vi-0038",4369927,4372687,0],["w0083-sp-0055",4370727,4374727,0]],"caption":"1:12:51.207 · 格言响起，画面是 28 岁推秋千的当下"},
+{"doc":"up","time":4374207,"prefix":["28 岁下","28 · II"],"label":["前院的一家人","A family in the front yard as the narration draws to a close"],"refs":[["w0083-so-0067",4351127,4387687,0],["w0083-sp-0055",4370727,4374727,0],["w0083-sh-0039",4372687,4377927,0],["w0083-vi-0040",4372687,4377927,0]],"caption":"1:12:54.207 · 格言落在前院一家人，随后旁白结束"},
+{"doc":"up","time":4379607,"prefix":["28 岁下","28 · II"],"label":["黑白的绳子","After the 3.2-second gap, the childhood rope swing in black and white"],"refs":[["w0083-so-0067",4351127,4387687,0],["w0083-sh-0041",4377927,4382327,0],["w0083-vi-0042",4377927,4382327,0]],"caption":"1:12:59.607 · 间隔 3.2 秒后切回 7 岁黑白荡绳旧片"}],"badges":["跨 21 年对照","音画时间差"],"badgesEn":["21 years apart","Sound and picture"]}],"review":["已知局限：单声道混音下，旧录像上叠加现时画外音时口型和声音无法互证，有 5 句复听后仍保留未定；28 岁下卷片尾 33 秒配乐的几轮强弱变化记录偏粗。","When present-day voices play over old footage in a mono mix, lip movements can’t confirm who’s speaking. Five lines remained unresolved after another listen. The notes also gave only a rough account of the music swelling and receding over the last 33 seconds of part two at age 28."],"poster":"13 · 系列纪录片 · 14/21/28 岁","genre":"系列纪录片 · 长期追踪","lead":"测试重点：同一集里反复穿插 7 岁、14 岁、21 岁旧录像和 28 岁当下访谈，测试素材年代溯源、跨期人物接续和旧影叠现时画外音。","stats":"实测记录：4 份最终稿共 9,775 条记录（7 岁原片作回查对照）。28 岁双卷 153 段无遗漏，抽查 6 处画面情节全对，8 处声音结构对 7 处。","summary":"4 份最终稿　·　9,775 条　分集与回看","english":{"genre":"Documentary series · Longitudinal study","lead":"Interviews at 28 are intercut with footage from ages 7, 14 and 21. Can Film2Doc date the clips, follow each person from childhood to adulthood and distinguish a present-day voice from an older image?","stats":"Four final documents contain 9,775 entries. The age-seven film served as a reference. All 153 segments of the two parts at age 28 were covered. All 6 visual checks and 7 of 8 checks on the layers of sound matched."}}
+]
+</script>
+<script type="application/json" id="local">null</script>
+<script>
+'use strict';
+const $=q=>document.querySelector(q), all=q=>Array.from(document.querySelectorAll(q));
+const works=JSON.parse($('#data').textContent), local=JSON.parse($('#local').textContent);
+const en=new URLSearchParams(location.search).get('lang')==='en',loc=+en;
+const t=(zh,eng)=>en?eng:zh, text=pair=>pair[loc];
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const pad=n=>String(n).padStart(2,'0'), num=n=>n.toLocaleString('en-US');
+const clock=ms=>(ms>=3600000?Math.floor(ms/3600000)+':':'')+pad(Math.floor(ms/60000)%60)+':'+pad(Math.floor(ms/1000)%60)+'.'+String(ms%1000).padStart(3,'0');
+const when=f=>(text(f.prefix)+' '+clock(f.time)).trim();
+const kinds={sh:t('镜头','Shot'),vi:t('画面','Visual'),sp:t('台词','Speech'),so:t('声音','Sound')};
+const colors=['#8cbbdc','#75c9ae','#ebc47d','#e59780'];
+const topics={all:t("全部案例",'All'),av:t("音画同步与声音线索",'Sound and picture'),micro:t("亚秒快切与细节捕捉",'Quick cuts and details'),logic:t("视觉逻辑与关系推理",'Visual reasoning'),long:t("跨场与跨集长程关联",'Across scenes and episodes'),limit:t("证据边界与存疑处理",'Uncertainty')};
+const parts=[
+ [0,2,t("依赖声音设计与短镜头的作品",'Sound design and split-second cuts'),t("这两部片里，很多关键信息不在对白中：《吉巴罗》全片几乎没有台词，核心设定通过环境音开关交代；《瞬息全宇宙》则包含大量不足半秒的快切，以及全程无人声、只靠画面文字交流的场景。",'Much of the story in these two films lies outside the dialogue. Jibaro barely has a spoken line. Ambient sound cuts in and out to establish the central premise. Everything Everywhere All at Once cuts between worlds in less than half a second and stages an entire conversation in on-screen text.')],
+ [2,5,t("逆向物理、三小时群像与桌面电影",'Reversed motion, a large cast and a story told on screens'),t("三部约两到三小时的长片，分别测试三类难点：《信条》的时间逆行物理动作和遮挡环境台词；《奥本海默》的三小时体量、画外音归属与声画延迟；《网络谜踪》全片在电脑和手机界面里展开的 UI 细节与身份线索。",'These features pose three different problems. Tenet reverses physical actions and muffles speech. Oppenheimer spans three hours, with voices off screen and a long delay between sight and sound. In Searching, clues to identity are tucked away in the details of computer and phone screens.')],
+ [5,9,t("不靠台词也能成立的剧集细节",'What the dialogue leaves out'),t("四部真人剧集，分别涉及 17 分钟不切镜长镜头、打破第四面墙的眼神切换、几乎没有对白的物理动作因果链，以及现实与记忆倒放穿插的悬疑结构。",'Four live-action series put different kinds of detail to the test. One sustains a single shot for 17 minutes. A glance breaks the fourth wall in another. A physical comedy builds chains of cause and effect with barely a word, and a thriller slips between the present and memories played in reverse.')],
+ [9,13,t("长跨度呼应与真实影像素材",'Connections across episodes and decades'),t("当跨度拉长到一整季剧集，或进入没有剧本、多年代素材混剪的纪录片，重点不再只是单帧识别，而是跨集伏笔对应、情境区分、年份溯源和受访者微表情记录。",'A full season can pay off a promise made several episodes earlier. Unscripted documentaries cut together material filmed decades apart. Following these stories means connecting scenes, telling different situations apart, dating archival footage and catching small changes in an interviewee’s expression.')]
+];
+const scenes=works.flatMap(w=>w.scenes.map(s=>({...s,work:w}))), byId=new Map(scenes.map(s=>[s.id,s]));
+const groups=Object.keys(kinds), track=id=>id.split('-')[1];
+const link=(f,ms=0)=>esc(local.docs[f].url)+'?at='+ms/1000;
+const hash=location.hash;
+document.documentElement.lang=t('zh-CN','en');
+$('.room-tag').textContent=t('扩展实测案例页','EXTENDED DEMO');
+document.title=t('Film2Doc · 多类型影视作品的建档实测','Film2Doc · Field tests across films and series');
+if(local){document.body.classList.add('private');document.body.style.setProperty('--still','url("'+local.hero+'")')}
+const home=local?t('../README.html','../README.en.html'):t('index.html','index.html?lang=en');
+const homeLabel=local?'README':t('短片演示','Short film');
+$('nav').innerHTML=`<a href="#index">${t('片目','Titles')}</a><a href="#sample">${t('动态取帧','Adaptive frame sampling')}</a><a href="#limits">${t('已知局限','Limits')}</a><a href="${home}">${homeLabel}</a>`;
+$('#lang').textContent=t('English','简体中文');
+function languageLink(){$('#lang').href=(en?'?lang=zh':'?lang=en')+location.hash}
+languageLink();
+function rail(f){
+ const items=groups.map((key,i)=>{
+  const bars=f.refs.filter(([id])=>track(id)===key).map(([,a,b])=>{
+   const pos=ms=>Math.max(0,Math.min(100,50+(ms-f.time)/20));
+   return `<i style="background:${colors[i]};left:${pos(a)}%;width:${pos(b)-pos(a)}%"></i>`;
+  }).join('');
+  return `<span>${kinds[key]}</span><div class="track">${bars}</div>`;
+ }).join('');
+ return `<div class="window"><div class="stamp"><time>${when(f)}</time>${esc(text(f.label))}</div><div class="rail">${items}</div><div class="tick"><span>−1 s</span><span>+1 s</span></div></div>`
+}
+function entry(f,[id,a,b,unc]){
+ const i=groups.indexOf(track(id)), note=local?.docs[f.doc].rows[id];
+ return `<div class="entry"><div class="meta"><span class="badge t-${['shot','vis','sp','so'][i]}">${kinds[track(id)]}</span><code>${id}</code>${unc?'<em class="unc">'+t('存疑','Uncertain')+'</em>':''}</div><time>${clock(a)} – ${clock(b)}</time>${note?'<p>'+esc(note)+'</p>':''}</div>`;
+}
+function scene(s,index){
+ const photos=local?s.frames.map((f,i)=>`<figure><button data-photo="${s.id}:${i}"><img loading="lazy" src="${local.images[s.id][i]}" alt="${esc(en?text(f.label):f.caption)}"><i>⤢</i></button><figcaption><span>${esc(en?text(f.label):f.caption)}</span><a href="${link(f.doc,f.time)}" target="_blank" rel="noopener">▶ ${when(f)}</a></figcaption></figure>`).join(''):'';
+ const notes=s.frames.map(f=>`<div class="take"><b>${when(f)}　${esc(text(f.label))}</b>${f.refs.map(r=>entry(f,r)).join('')}</div>`).join('');
+ return `<section class="scene count${s.frames.length}" id="pick-${s.id}">
+ <div class="story"><div class="story-top"><small>${pad(index+1)}.${Number(s.id.split('-')[1])}</small><div class="tags">${(en?s.badgesEn:s.badges).map(b=>'<span class="tag">'+esc(b)+'</span>').join('')}</div></div>
+ <h4>${esc(text(s.title))}</h4><p>${esc(text(s.text))}</p><button data-pick="${s.id}"></button></div>
+ <div class="readout">${photos?'<div class="images">'+photos+'</div>':s.frames.map(rail).join('')}
+ <details class="record"><summary>${local?t('展开对应的原始四轨最终稿','Original four-track entries in Chinese and their time ranges'):t('展开引用的时间范围与档案编号','Time ranges and entry IDs')}</summary>${notes}</details></div></section>`;
+}
+function reelLabel(label){
+ const translations={'全片':'Full film','14 岁':'Age 14','21 岁':'Age 21','28 岁上':'Age 28, part 1','28 岁下':'Age 28, part 2'};
+ return esc(en?(translations[label]||label):label);
+}
+function article(w,index){
+ const docs=local?`<details class="reels"><summary>${en?`${w.docs.length} final document${w.docs.length===1?'':'s'} · ${num(w.total)} entries · Local playback`:esc(w.summary)}</summary><div>${w.docs.map(f=>`<a href="${link(f)}" target="_blank" rel="noopener">${reelLabel(local.docs[f].label)}　↗</a>`).join('')}</div></details>`:'';
+ const info=en?w.english:w;
+ const intro=`<div><div class="eyeline"><b>${pad(index+1)} / ${works.length}</b>　${esc(info.genre)}</div><h3>${text(w.name)} <span class="subname">${esc(text(w.scope))}</span></h3><p class="lead">${esc(info.lead)}</p></div><div class="intro-right"><p class="sub stats">${esc(info.stats)}</p>`;
+ return `<article id="${w.id}"><div class="intro">${intro}<p class="limit-note">${esc(text(w.review))}</p>${docs}</div></div>${w.scenes.map(s=>scene(s,index)).join('')}<div class="back"><a href="#index">↑ ${t('返回片目','All titles')}</a></div></article>`;
+}
+function ribbon(w){
+ const lines=w.scenes.flatMap(s=>s.frames);
+ return '<svg viewBox="0 0 200 40" preserveAspectRatio="none" aria-hidden="true">'+lines.map((f,i)=>f.refs.map(([id,a,b])=>{
+  const trackIndex=groups.indexOf(track(id)),unit=200/lines.length;
+  const x=ms=>Math.max(0,Math.min(1,(ms-f.time+1000)/2000));
+  return `<rect x="${i*unit+(unit-4)*x(a)}" y="${trackIndex*10}" width="${(unit-4)*(x(b)-x(a))}" height="6" rx="1" fill="${colors[trackIndex]}"/>`;
+ }).join('')).join('')+'</svg>';
+}
+const limits=[
+ ['Audio','Mono sound and overlapping voices','The model hears a mono mix, so it can’t tell whether a sound comes from the left or right. In The Bear, overlapping voices left the speaker unclear in 48 of 463 lines. Gas masks and gunfire in the final battle of Tenet contributed to an error rate of about 7%. In The Last Dance, commentary that coincided with a gesture was attributed to Rodman. These cases still call for voice comparison or another listen by a person.'],
+ ['Cut detection','Dark scenes and rapid flashes','In the Fleabag sample, the detector missed about 0.4% of cuts in normal light and about 11% in dark scenes. Flashes from explosions can also be mistaken for cuts, or mask them. In Tenet, 28 cuts were missing from both the shot list and the notes.'],
+ ['Subtle movements','Silent glances into the lens','Across the first season of Fleabag, all 43 sampled instances of speaking directly to the camera were identified correctly. A quick, quiet look into the lens proved harder. Even after three revisions to the instructions, the notes missed 7 of 21 sampled glances.'],
+ ['Across scenes','Links between episodes still need a final review','The model caught a floor indicator visible for half a second and a draft erased before it was sent. It was less reliable at recognizing the return to the observatory several episodes later in BoJack Horseman, or matching children to their adult selves in the Up series. A separate review at the end helps recover those connections.']
+];
+$('main').innerHTML=`
+<section class="hero"><div class="wrap"><div class="hero-copy"><div class="slug">${t('FILM2DOC　/　EXTENDED DEMO','FILM2DOC　/　EXTENDED DEMO')}</div>
+<h1>${t('多类型影视作品的建档实测','Field tests across films and series')}</h1>
+<p>${t("这是 Film2Doc 的扩展演示页。目前在 13 部不同题材的电影、剧集和纪录片上完整运行了建档流程，生成 38 份最终稿（连同公开样片共 39 份、77,342 条毫秒级记录），分别记录镜头、画面、台词和声音四条轨道。",'This extended demo covers 13 films, series and documentaries across a range of genres. Film2Doc ran the full workflow on these titles and produced 38 final documents. Including the open movie Sprite Fright brings the total to 39 documents and 77,342 entries. Each entry has a millisecond timestamp on one of four tracks covering shots, visuals, dialogue and sound.')}</p>
+<p class="sub">${t("下面选出 32 处具体片段，对照画面与原始记录，说明三件事：影片本身有哪些容易漏掉的细节；相比常见的“按秒抽帧 + 语音转写”，这套流程多记下了什么、能做到哪一步长程推理；以及目前还做不好的地方。",'The 32 examples below compare scenes with their original records. They show which details are easy to miss, what Film2Doc adds to conventional frame sampling and speech transcription, how far it can trace connections across scenes and episodes, and where it still falls short.')}</p>
+<div class="hero-metrics">${en?`<div><b>13</b><span>titles</span></div><div><b>38</b><span>documents</span></div><div><b>77,342</b><span>entries incl. Sprite Fright</span></div><div><b>32</b><span>cases</span></div>`:`<div><b>13 部</b><span>跨题材建档</span></div>
+          <div><b>38 份</b><span>可对照最终稿</span></div>
+          <div><b>77,342 条</b><span>四轨时间码记录（含公开样片）</span></div>
+          <div><b>32 组</b><span>实测细节切片</span></div>`}</div>
+<div class="actions"><a class="gold" href="#index">${t('查看片目　↓','Browse titles ↓')}</a>${en?'<a href="#jibaro">Start with Jibaro →</a>':'<a href="#jibaro">从《吉巴罗》看起　→</a>'}</div></div>
+<div class="scope"><p><span>01 — 04</span><span>SHOT / VISUAL / SPEECH / SOUND</span></p>${[1,3,5,8].map(i=>ribbon(works[i])).join('')}<p><span>−1.000 s</span><span>+1.000 s</span></p></div>
+${local?'<a class="credit" href="#pick-ee-03">'+t('《瞬息全宇宙》 1:39:57.533 · 悬崖石头场景 ↗',text(works[1].name)+' · Rocks on the cliff · 1:39:57.533 ↗')+'</a>':''}</div></section>
+<section class="wrap" id="index"><div class="headtext"><div><div class="slug">${t('INDEX　/　实测片目','01　/　INDEX')}</div><h2>${t(works.length+" 部作品，按题材分组",works.length+' titles by genre')}</h2></div>
+<div>${en?'<p>The selection ranges from a nearly silent animated short to rapid-fire sci-fi, reversed action, a three-hour historical drama and a thriller told through screens. It also includes a 17-minute take, a comedy that breaks the fourth wall, physical comedy with little dialogue, serialized animation and three very different documentaries.</p>':'<p>涵盖几乎无对白的动画、快切科幻片、时间逆行动作片、三小时历史片、桌面悬疑片、17 分钟长镜头剧集、第四面墙喜剧、少台词肢体喜剧、连续动画剧集以及三部不同风格的纪录片。</p>'}<p class="sub">${local?t("每组案例下方都能展开查看 AI 生成的原始四轨记录，点金色时间码可在新页中对照原片回看。下文包含剧情细节。",'Expand any example to read the original AI-generated entries in Chinese. Select a gold timecode to replay the scene in a new tab. Spoilers follow.'):t('每张时间图以取帧时刻为中心，左右各一秒。彩条表示这一例引用的记录覆盖的时间。空白只表示此处没有引用。','Each chart spans one second on either side of a frame. Bars show cited entries only. A blank track means no entry was cited here.')}</p></div></div>
+<div class="contents">${!en?`<a href="#part1">01　无对白与高频快切<small>吉巴罗 · 瞬息全宇宙</small></a>
+      <a href="#part2">02　高信息密度长片<small>信条 · 奥本海默 · 网络谜踪</small></a>
+      <a href="#part3">03　调度、视线与道具<small>熊家餐馆 S1E07 · 伦敦生活 S1 · 憨豆 S1 · 黑镜 S1E03</small></a>
+      <a href="#part4">04　跨集叙事与纪录片<small>马男 S1 · 徒手攀岩 · 最后一舞 E01–03 · 人生七年</small></a>`:parts.map(([start,end],i)=>`<a href="#part${i+1}">${pad(i+1)}　${['Sound and rapid cuts','Detail in feature films','Blocking, gaze and props','Series and documentaries'][i]}<small>${works.slice(start,end).map(w=>text(w.name)).join(' · ')}</small></a>`).join('')}</div>
+<div class="shelves">${parts.map(([a,b])=>`<div class="shelf">${works.slice(a,b).map((w,i)=>`<a class="poster" href="#${w.id}">${local?'<img loading="lazy" alt="" src="'+local.posters[w.id]+'">':ribbon(w)}<span>${en?pad(a+i+1)+" · "+num(w.total)+" entries":esc(w.poster)}</span><b>${text(w.name)}</b><small class="hook">${text(w.hook)}</small></a>`).join('')}</div>`).join('')}</div>
+<div class="filter-bar"><span class="flabel">${t('按测试维度筛选：','Filter by topic')}</span>${Object.entries(topics).map(([key,label])=>`<button class="fbtn" data-filter="${key}">${label} <b>${scenes.filter(s=>key==='all'||s.tags.includes(key)).length}</b></button>`).join('')}<a class="filter-status" id="count" aria-live="polite"></a></div>
+${local?(en?`<div class="instructions"><span>Click a still to enlarge it and use ← / → to browse.</span>
+      <span>For most commercial titles, open this page in a browser with the Elements drive connected to replay the original from a gold timecode.</span>
+      <span>Choose “Save case” to add a scene to your list, then export it as Markdown from the top right.</span></div>`:`<div class="instructions"><span>点剧照可放大并用 ← / → 键翻看</span>
+      <span>点金色时间码可在浏览器中对照原片回看（多数商业影片需连接本机 Elements 硬盘）</span>
+      <span>点「选入片单」可勾选片段，右上角导出 Markdown 清单</span></div>`):''}</section>
+<section class="feature" id="sample"><div class="wrap">
+<div class="feature-top">
+<div class="slug">${t('FILM2DOC　/　动态取帧','FILM2DOC　/　ADAPTIVE FRAME SAMPLING')}</div>
+<h2>${t('留住不到一秒的镜头','Capturing sub-second shots')}</h2>
+<p>${t('常规视频工具常按每秒一帧（1 fps）固定抽图，快切和瞬时动作很容易落空。Film2Doc 先检测切镜，再按需补帧，把不到一秒的关键镜头留进档案。','Fixed one-frame-per-second (1 fps) sampling often slips right past rapid cuts and fleeting actions. Film2Doc detects cuts first and pulls extra frames where needed so sub-second shots stay in the record.')}</p>
+</div>
+<div class="experiment">
+<h3>${t('对照：固定每秒一帧（1 fps）的漏帧情况','Fixed 1 fps sampling comparison')}</h3>
+<p>${t('以 Film2Doc 已建档的 39 份档案（共 22,061 条镜头记录）为基准，若改用固定 1 fps 采样，在四个测试取样起点下会有 469 到 505 条短镜头完全落空。例如下方《瞬息全宇宙》459 毫秒的树下切镜与《信条》417 毫秒的撞车俯拍，按整秒取样都会被直接跳过，导致场景切换和动作因果断层。','Tested against the 22,061 shots logged across 39 Film2Doc documents, fixed 1 fps sampling skips 469 to 505 short shots entirely across four starting offsets. On the second (+0 ms), it misses both the 459 ms tree shot in Everything Everywhere All at Once and the 417 ms overhead crash shot in Tenet—dropping a world transition in one and the cause of the collision in the other.')}</p>
+<div class="controls"><div id="offsets" role="group" aria-label="${t('固定 1 fps 的取样起点','Starting offset for fixed 1 fps sampling')}">${[0,250,500,750].map(ms=>`<button data-ms="${ms}">+${ms} ms</button>`).join('')}</div>
+<p>${t('切换固定 1 fps 的取样起点。金色为短镜头区间，黑线为取样时刻。','Shift the 1 fps sampling offset. Gold marks the shot; the black line marks the sample.')}</p></div>
+<div id="examples"></div>
+<p id="result" aria-live="polite"></p>
+</div>
+<p class="method-note">${t('本页 38 份最终稿共含 21,843 条镜头记录，加入《Sprite Fright》后合计 39 份、77,342 条四轨记录（其中镜头 22,061 条）。测算只统计每个已记镜头的起止区间内是否落入取样点（含起点、不含终点），不衡量模型是否看懂，也不计入尚未发现的镜头。','The 38 documents contain 21,843 shot records; including Sprite Fright brings the total to 39 documents and 77,342 four-track entries (22,061 shots). A shot counts as hit if a sample falls within its interval (start inclusive, end exclusive). This measures frame coverage on logged shots only—not model comprehension or unlogged cuts.')}</p>
+${local?'<a class="gold" href="'+esc(local.comparison)+'">'+t("查看固定 1 fps 漏帧对照实验",'Open fixed 1 fps comparison')+' ↗</a>':''}</div></section>
+${parts.map(([a,b,label,note],i)=>`<section class="chapter" id="part${i+1}"><div class="wrap"><div class="chapterhead"><div><div class="slug">${en?"GROUP "+pad(i+1)+"　/　"+["SOUND AND RAPID CUTS","FEATURE FILMS","BLOCKING, GAZE AND PROPS","SERIES AND DOCUMENTARIES"][i]:["第 01 组　/　无对白与高频快切", "第 02 组　/　高信息密度真人长片", "第 03 组　/　调度、视线与道具因果", "第 04 组　/　跨集叙事与多年代纪录片"][i]}</div><h2>${label}</h2></div><p>${note}</p></div>${works.slice(a,b).map((w,j)=>article(w,a+j)).join('')}</div></section>`).join('')}
+<section class="limits-sec" id="limits"><div class="wrap"><div class="slug">${t('LIMITATIONS　/　实测边界','LIMITATIONS')}</div><h2>${t("目前已知的系统局限",'Known limitations')}</h2>${en?'<p class="sub">These four issues came up during checks and corrections to the records shown here. They remain priorities for improving the workflow and the models.</p>':'<p class="sub">以下四类问题均来自这批作品的实际核查与勘误记录，代表现阶段流程和模型尚未彻底解决的边界，也是后续迭代的重点。</p>'}<div class="limits-grid">${!en?`<div class="lim-card"><span class="lim-tag">声音与单声道</span><h4>单声道输入与多人叠声</h4><p>送入听音模型的是单声道音频，无法判断声源左右方位。多人同时抢话的短词（《熊家餐馆》463 句中有 48 句分不清人）、防毒面具或枪战噪声下的短喊（《信条》最后一战约 7% 错漏），以及画外音恰好对上画面人物手势（《最后一舞》误归罗德曼），目前仍需声纹比对或人工复听兜底。</p></div><div class="lim-card"><span class="lim-tag">切镜检测</span><h4>暗场与高频闪光下的漏切</h4><p>《伦敦生活》正常亮度样本中程序的切镜漏检率约 0.4%，但在暗场景（《伦敦生活》暗处漏检约 11%）和高频爆炸闪光片段（《信条》切镜清单与底稿共同漏记 28 处）中，光照突变和真实切镜仍容易混淆。</p></div><div class="lim-card"><span class="lim-tag">微弱动作</span><h4>无台词时的短暂眼神容易漏记</h4><p>在《伦敦生活》全季抽查里，带台词的“对着镜头说话”抽查 43 处全对；但没有台词、只是平静朝镜头看一眼的微动作，规则修改过三次，抽查 21 处仍漏了 7 处。</p></div><div class="lim-card"><span class="lim-tag">长程记忆</span><h4>单集记录细，跨集关联仍依赖收尾复盘</h4><p>逐段看片时模型能抓住 0.5 秒楼层灯和删掉的草稿，但隔了几集回到同一地点（《马男波杰克》天文台）或跨期合并童年与成年人物（《人生七年》），单靠边看边写容易漏连，目前需要收尾阶段单独跑复盘核对来补上。</p></div></div>`:limits.map(([tag,title,note])=>`<div class="lim-card"><span class="lim-tag">${tag}</span><h4>${title}</h4><p>${note}</p></div>`).join('')}</div></div></section>
+<section class="wrap finish">${en?'<div class="slug">SELECTION</div>':'<div class="slug">SELECTION　/　选片与说明</div>'}<h2>${t("导出选中的案例片段",'Export selected examples')}</h2><p>${t("如果准备从中挑选部分案例用于文档或演示，可以点击对应片段下方的「选入片单」，再在右上角导出为 Markdown，包含作品名、看点说明、时间码和原始记录编号。",'To use examples in a document or demo, choose “Save case” under each scene. Open your list at the top right to export a Markdown file with titles, notes, timecodes and original entry IDs.')}</p><div class="actions"><button id="review" class="gold"></button><a href="${home}">${homeLabel} ↗</a><a href="#index">${t('返回片目','Titles')} ↑</a></div>
+${en?`<details class="method-details"><summary>Counting methods and rights</summary>
+<p>The 13 titles on this page account for 38 final documents. Including the open movie Sprite Fright brings the total to 39 documents and 77,342 entries across four tracks. Episodes are grouped by series. Some series are represented by selected episodes only. The runs used different versions of the workflow and the spot checks varied in scope. The figures describe individual tests and cannot be used to rank models directly.</p>
+${local?'<p>This offline page is for local viewing and selection. Stills are embedded. For most commercial titles, playback from a gold timecode requires a browser and the matching copy on the connected Elements drive. The stills belong to their respective rights holders. Please do not distribute them publicly.</p>':''}</details>`:`<details class="method-details"><summary>数据统计与版权说明</summary>
+<p>本页展示 13 部影视作品、38 份最终稿（另加公开样片《Sprite Fright》合计 39 份、77,342 条四轨记录）。剧集按系列归组，部分剧集只收录了其中若干集。各部作品运行于不同时期的规则版本，抽查范围也不完全相同，文中核查数字仅反映对应实测记录，不用于直接给不同模型排名。</p>${local?'<p>本页为本机离线查看与选片用途，所有静帧已内嵌以便本地和预览环境正常显示；点击金色时间码跳转原片回放时，多数商业影片需在浏览器中打开并挂载本机 Elements 硬盘中的同版原片。商业影片剧照权利归各自权利人，请勿直接对外公开分发。</p>':''}</details>`}</section>`;
+$('footer').textContent=t('影片及其相关内容的权利归各自权利人。案例为建档记录的节选与解读。','Rights to the films remain with their respective owners. These notes present selected records and interpretations.');
+function offset(ms){
+ all('[data-ms]').forEach(el=>el.setAttribute('aria-pressed',Number(el.dataset.ms)===ms));
+ const i=ms/250, n=[495,478,490,458][i], m=[505,486,499,469][i];
+ $('#result').textContent=t(`按固定 1 fps 从此起点取样，本页 38 份档案会漏过 ${n} 个镜头（含公开样片《Sprite Fright》共 ${m} 个）。`,`At fixed 1 fps from this offset, ${n} shots are missed across these 38 documents (${m} including Sprite Fright).`);
+ $('#examples').innerHTML=[[1,1952000,325,784],[2,4537000,371,788]].map(([idx,base,a,b])=>`<div class="sample"><p><a href="#pick-${works[idx].id}-01">${text(works[idx].name)} · ${b-a}&nbsp;ms&nbsp;↗</a><strong>${a<=ms&&ms<b?t('命中','Hit'):t('漏过','Miss')}</strong></p><div><i style="left:${a/10}%;width:${(b-a)/10}%"></i><b style="left:${ms/10}%"></b></div><small><span>${clock(base+a)} – ${clock(base+b)}</span><span>+${ms} ms</span></small></div>`).join('');
+}
+offset(0);
+all('[data-ms]').forEach(el=>el.onclick=()=>offset(+el.dataset.ms));
+function filter(topic){
+ let first='',count=0;
+ for(const s of scenes){
+  const visible=topic==='all'||s.tags.includes(topic);
+  $('#pick-'+s.id).hidden=!visible;
+  if(visible){count++;first||=s.id}
+ }
+ for(const q of ['article','.chapter'])for(const el of all(q))el.hidden=!el.querySelector('.scene:not([hidden])');
+ all('[data-filter]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.filter===topic));
+ $('#count').textContent=t('浏览 '+count+' 组案例 ↓','View '+count+' cases ↓');
+ $('#count').href='#pick-'+first;
+}
+filter('all');
+all('[data-filter]').forEach(el=>el.onclick=()=>filter(el.dataset.filter));
+function go(){
+ languageLink();
+ const dest=document.getElementById(location.hash.slice(1));
+ if(dest?.closest('[hidden]'))filter('all');
+ if(dest)dest.scrollIntoView();
+}
+addEventListener('hashchange',go);
+document.addEventListener('click',e=>{
+ const a=e.target.closest('a[href^="#"]');
+ if(a&&a.hash===location.hash)go();
+});
+if(hash)requestAnimationFrame(go);
+const choices=$('#choices'), viewer=$('#viewer'),key='film2doc.room.gemini.v1';
+let selected=new Set(),saved=true;
+try{selected=new Set(JSON.parse(localStorage.getItem(key)||'[]').filter(id=>byId.has(id)))}catch{saved=false}
+function paint(){
+ $('#my').innerHTML=t('片单','List')+' <b>'+selected.size+'</b>';
+ all('[data-pick]').forEach(btn=>{
+  const on=selected.has(btn.dataset.pick);
+  btn.setAttribute('aria-pressed',on);
+  btn.textContent=on?t('✓ 已选入','✓ Saved'):t('＋ 选入片单','＋ Save case');
+ });
+ $('#items').innerHTML=[...selected].map(id=>{
+  const s=byId.get(id);
+  return `<div><a href="#pick-${id}">${text(s.work.name)} · ${esc(text(s.title))}</a><button data-drop="${id}">${t('移除','Remove')}</button></div>`;
+ }).join('');
+ all('#items a').forEach(a=>a.onclick=()=>choices.close());
+ all('[data-drop]').forEach(b=>b.onclick=()=>toggle(b.dataset.drop));
+ $('#status').textContent=(selected.size?'':t('还没选中案例。','No cases selected. '))+(saved?'':t('本次选择仅在当前页面有效。','Selections last only while this page is open.'));
+ $('#download').disabled=$('#copy').disabled=!selected.size;
+ $('textarea').hidden=true;
+}
+function toggle(id){
+ if(selected.has(id))selected.delete(id);else selected.add(id);
+ try{localStorage.setItem(key,JSON.stringify([...selected]))}catch{saved=false}
+ paint();
+}
+function markdown(){
+ return '# Film2Doc · '+t('我的片单','My list')+'\n\n'+[...selected].map(id=>{
+  const s=byId.get(id);
+  return '## '+text(s.work.name)+' · '+text(s.title)+'\n\n'+text(s.text)+'\n\n'+s.frames.map(f=>'- '+when(f)+' · '+text(f.label)+' · '+f.refs.map(r=>r[0]).join(' / ')).join('\n');
+ }).join('\n\n')+'\n';
+}
+$('#review').textContent=t('查看我的片单　↗','My list');
+$('#choices h2').textContent=t('我的片单','My list');
+$('#my').onclick=$('#review').onclick=()=>choices.showModal();
+$('#download').textContent=t('导出 Markdown','Export Markdown');
+$('#download').onclick=()=>{
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([markdown()],{type:'text/markdown;charset=utf-8'}));
+ a.download='Film2Doc-cases.md';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+};
+$('#copy').textContent=t('复制','Copy');
+$('#copy').onclick=async()=>{
+ try{await navigator.clipboard.writeText(markdown());$('#status').textContent=t('已复制','Copied')}
+ catch{const box=$('textarea');box.value=markdown();box.hidden=false;box.select()}
+};
+all('[data-pick]').forEach(el=>el.onclick=()=>toggle(el.dataset.pick));
+all('.close').forEach(el=>{el.ariaLabel=t('关闭','Close');el.onclick=()=>el.closest('dialog').close()});
+paint();
+let cursor=0;
+function show(i){
+ const frames=all('.scene:not([hidden]) [data-photo]');
+ cursor=(i+frames.length)%frames.length;
+ const btn=frames[cursor],img=btn.querySelector('img'),a=btn.closest('figure').querySelector('a');
+ $('#viewer img').src=img.src;$('#viewer img').alt=img.alt;
+ $('#viewer p').textContent=(cursor+1)+' / '+frames.length+' · '+img.alt;
+ $('#viewer a').href=a.href;$('#viewer a').textContent=a.textContent;
+ if(!viewer.open)viewer.showModal();
+}
+all('[data-photo]').forEach(el=>el.onclick=()=>show(all('.scene:not([hidden]) [data-photo]').indexOf(el)));
+$('#prev').onclick=()=>show(cursor-1);$('#next').onclick=()=>show(cursor+1);
+viewer.onkeydown=e=>{if(e.key==='ArrowLeft')show(cursor-1);if(e.key==='ArrowRight')show(cursor+1)};
+</script>
+</body></html>
