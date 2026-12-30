@@ -19,6 +19,7 @@
       const path=a.dataset.original;
       if(/^(index|archive|workflow|play)\.html/.test(path)){
         const url=new URL(path,location.href);
+        if(path==='index.html'){a.href=l==='en'?'en.html':path;continue}
         if(l==='en')url.searchParams.set('lang','en');
         a.href=url
       }else if(a.dataset.enHref)a.href=l==='en'?a.dataset.enHref:path
