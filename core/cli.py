@@ -13,6 +13,7 @@ import tempfile
 import time
 from pathlib import Path
 
+from .output import layout
 from . import cast, config, contact_sheet, cut_anchors, cut_review, draft_meta, ear_check, faces, fill, final, final_check, gallery, gates, leftover, lips, lookup, music_anchors, picture, proof_sheet, recap, received, schema, series, speech_times, spots, stops, tidy, timeline, understanding, unsure, voices, workplan
 from .common import HarnessError, LedgerError, OfflineBlocked, add_rows, atomic_write, dump_json, ffmpeg, file_sha, load_json, read_jsonl, sealed
 
@@ -178,7 +179,7 @@ def cmd_plan(a):
     parts = config.fit(config.resolve(dict(music=True) | want if a.music else want), spec["media"] == "wav" and not a.direct, given | dict(cuts=bool(a.cuts or a.anchors)))
     p = workplan.build(src, a.channel, cuts, anchors, a.start_ms, a.end_ms, a.window_ms, a.overlap_ms, a.fps, ix, a.offline_only,
                        speech=stops.speech(a.speech) if a.speech else None, span_ms=tuple(round(x * 1000) for x in a.span) if a.span else stops.SPAN_MS,
-                       music=os.path.relpath(Path(a.music).resolve(), Path(a.run).resolve()) if a.music else None, components=parts, direct=a.direct)
+                       music=os.path.relpath(Path(a.music).resolve(), Path(a.run).resolve()) if a.music else None, components=parts, direct=a.direct, output_language=getattr(a, "output_language", None))
     workplan.freeze(p, Path(a.run) / "workplan.json")
     draft_meta.stamp(a.run, p["rules"])
     config.archive(a.run, p, draft_meta.core_build(), schema.FORMAT, " ".join(str(task[k]) for k in ("model", "effort") if task.get(k)) or None)
@@ -298,6 +299,11 @@ def cmd_card(a):
     else:
         card = workplan.check_request(plan["channel"], w["local_dur_ms"], w["fps"], video="video" in plan["need"], offline_only=off) | dict(
             win_id=w["win_id"], file=w["file"], local_ms=w["planned_reads"][0])
+    if lang := plan.get("output_language"):
+        card["output_language"] = lang
+        card["writing"] = ("Write all original descriptions, character notes, uncertainties and summaries in English. "
+                           "Keep dialogue and visible text verbatim. Preserve schema keys, codes and IDs."
+                           if lang == "en" else "描述、人物、疑点和总结用中文。对白与画面原字照录，字段、代号和编号不变。")
     hints, shown = {}, {}
     if near := gates.other_cuts(plan, w, load_json(Path(a.run) / "cards" / f"{a.win}.json").get("rejected_cuts", ())):
         hints["other_cuts"] = dict(cuts=near, note="这些切点在两窗重叠处，由 owner 那一窗负责表态。这里看得到、也确实换了镜头，就照抄时间分镜头，不要另报一个相近的切点；看着没换镜头就不分，留给那一窗驳回")
@@ -905,7 +911,7 @@ def cmd_remerge(a):
         shutil.copyfile(d / "merge_log.jsonl", out / "merge_log.jsonl")
     note = dict(rules=[was, workplan.RULES], source=run.name, changed=[i for i, e in new.items() if i in old and old[i] != e], gone=[i for i in old if i not in new], added=[i for i in new if i not in old],
                 long_shots=[i for i, e in new.items() if e["track"] == "shot" and (e.get("ext") or {}).get("parts")])
-    dump_json(out / "说明.json", note)
+    dump_json(out / ("notes.json" if layout(a.run).language == "en" else "说明.json"), note)
     _emit({k: len(v) if k in ("changed", "gone", "added") else v for k, v in note.items()} | dict(out=str(out)))
 
 
@@ -948,7 +954,7 @@ def cmd_summary(a):
     obs = a.obs or os.environ.get("OBS")
     if not obs:
         raise HarnessError("材料放哪里？写 --obs，或设环境变量 OBS", "BAD_ARGUMENT")
-    out = Path(obs) / "写卷" / "总述材料.md"
+    out = Path(obs) / layout(a.run).materials
     atomic_write(out, r["text"])
     print(("" if r["asked"] else "单独一部片，或一季的最后一集：还没单独过旧疑问，先过疑问、对前情，再写总述，没解开的疑问重写时补不回来。季中的集不用过，直接往下写。\n\n") + recap.HOW + f"\n\n材料：{out}（{len(r['text'])} 字）")
 
@@ -957,7 +963,8 @@ def cmd_seal(a):
     """封存：收工检查没通过就不封。分两次：第一次只核对、列出最近改过的文件；内容没再动，第二次才封。
     这样和改字的脚本写在同一条命令里时，前一步报了错也封不进去。程序自己收尾的用 --once。"""
     run, out = Path(a.run), Path(a.out)
-    ready, obs = out / "待封存.json", a.obs or os.environ.get("OBS")
+    paths = layout(run)
+    ready, obs = out / paths.pending, a.obs or os.environ.get("OBS")
     _window("times", "--again")  # 最后一次压缩常在写完评估之后，封之前重出一遍；出不来就留着原来那份
     with gates.Ledger(run) as g:
         if g.legacy:
@@ -976,16 +983,16 @@ def cmd_seal(a):
                   + "\n先看前面的命令有没有报错，想改的是不是都写进去了。都对，就单独再运行一次 seal；又改了文件，会重新核对一次")
             return 3
         rows = [f"{file_sha(f)}  ./{f.relative_to(run)}" for f in sorted(run.rglob("*")) if f.is_file() and not any(x.startswith(".") for x in f.relative_to(run).parts)]
-        atomic_write(out / "校验清单.sha256", "\n".join(rows) + "\n")
+        atomic_write(out / paths.manifest, "\n".join(rows) + "\n")
         ready.unlink(missing_ok=True)
-    print(f"已封存，{len(rows)} 个文件")
+    print(f"Sealed {len(rows)} files." if paths.language == "en" else f"已封存，{len(rows)} 个文件")
 
 
 def cmd_revise(a):
     """封存以后发现的错，写进底稿旁边的修订记录；首稿不动。"""
     tips = []
     rows = final.revise(a.run, load_json(a.file), a.who, tips)
-    _emit(dict(saved=final.LOG, ids=[r["id"] for r in rows], **(dict(check_again=tips) if tips else {}), then="recall 马上查得到改后的说法；要文件就运行 final"))
+    _emit(dict(saved=layout(a.run).corrections, ids=[r["id"] for r in rows], **(dict(check_again=tips) if tips else {}), then="Run final to rebuild the document." if layout(a.run).language == "en" else "recall 马上查得到改后的说法；要文件就运行 final"))
 
 
 def cmd_related(a):
@@ -1166,6 +1173,7 @@ def main(argv=None) -> int:
     q.add_argument("--start-ms", type=int, default=0); q.add_argument("--end-ms", type=int); q.add_argument("--device", choices=("mps", "cpu"), default="mps")
     q.add_argument("--python", default=str(music_anchors.DEMUCS_PY)); q.add_argument("--keep-stem", action="store_true", help="保留伴奏轨 FLAC 供人听辨")
     q = add("plan", cmd_plan, "生成并冻结 workplan.json", True)
+    q.add_argument("--output-language", choices=("zh", "en"), help="Language of archive notes and filenames")
     q.add_argument("--timeline", required=True); q.add_argument("--channel", required=True); q.add_argument("--run", required=True)
     q.add_argument("--direct", action="store_true", help="看片的对话自己收图、收声音：每张图、每截声音都要回报收到了，才能交卷")
     q.add_argument("--cuts"); q.add_argument("--anchors", action="append", help="可重复给多份"); q.add_argument("--start-ms", type=int, default=0); q.add_argument("--end-ms", type=int)

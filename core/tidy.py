@@ -5,6 +5,7 @@
 import datetime
 from pathlib import Path
 
+from .output import layout
 from .common import HarnessError, add_rows, file_sha, load_json, read_jsonl
 
 INDEX, LOG = "index.jsonl", "拼图清理.jsonl"
@@ -17,7 +18,7 @@ def _records(run) -> dict:
 
 
 def sealed(run, seal) -> None:
-    f = Path(seal) / "校验清单.sha256"
+    f = Path(seal) / layout(run).manifest
     if not f.exists():
         raise HarnessError("这份底稿还没封存，拼图可能还要用，先不清", "NOT_SEALED")
     for line in f.read_text(encoding="utf-8").splitlines():
@@ -59,7 +60,7 @@ def run(source, timeline, run_dir, media, seal, obs, dry=False) -> dict:
     sealed(run_dir, seal)
     go, stay = plan(run_dir, media, tl)
     if go and not dry:  # 先记下来再删，中途断了也查得到
-        f, at = Path(obs) / LOG, datetime.datetime.now().astimezone().isoformat(timespec="seconds")
+        f, at = Path(obs) / layout(run_dir).cleanup, datetime.datetime.now().astimezone().isoformat(timespec="seconds")
         add_rows(f, [dict(r, at=at) for r in go])
         for r in go:
             (Path(media) / r["file"]).unlink()
@@ -92,7 +93,7 @@ def early(source, timeline, run_dir, media, obs, keep=3, dry=False) -> dict:
     if go and not dry:
         if not Path(source).is_file() or file_sha(source) != tl["sha256"]:
             raise HarnessError("片源不在，或和登记时不一样，删了就画不回来，不清", "SOURCE_MISMATCH")
-        f, at = Path(obs) / EARLY, datetime.datetime.now().astimezone().isoformat(timespec="seconds")
+        f, at = Path(obs) / layout(run_dir).early_cleanup, datetime.datetime.now().astimezone().isoformat(timespec="seconds")
         add_rows(f, [dict(r, at=at) for r in go])  # 取图记录一起抄下，图删了也照样能重画
         for r in go:
             (Path(media) / r["file"]).unlink()

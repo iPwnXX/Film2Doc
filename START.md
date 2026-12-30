@@ -30,14 +30,14 @@ python3 -m core.doctor --ai codex
 源码包附有[完整档案](film2doc/sprite-fright.md)和[本机搜索页](guide/index.html)，下载后就能读。打开页面，选“全片搜索”，搜“蜗牛”找画面，搜 “Snail” 找英文对白。记录含后续情节。以下命令把档案和回看页放进新的 `work/demo/`，无需模型。
 
 ```bash
-python3 -m film2doc demo
+python3 -m film2doc demo --lang zh
 python3 -m film2doc find work/demo/最终稿.md Snail --track speech
 python3 -m film2doc find work/demo/最终稿.md 录音机
 ```
 
 打开 `work/demo/index.html`。示例已生成过就直接打开，换目录可以用 `--out`。录音机有 14 条记录。点 06:46 的片段，再看片尾 09:27，比较两处的样子。
 
-**取一帧。** 只有完整演示包附带影片。把 `Demo/Film2Doc.zip` 就地解压，进入 `Demo/Film2Doc`，在这里安装和运行命令。影片位于上一级的 `demo` 文件夹，执行以下命令会生成 `work/demo/snail.png` 和记录实际帧时间的 `work/demo/snail.json`。
+**取一帧。** 只有完整演示包附带影片。把当前版本的源码目录放在 `Demo` 下，在源码目录里安装并运行命令。影片位于上一级的 `demo` 文件夹，执行以下命令会生成 `work/demo/snail.png` 和记录实际帧时间的 `work/demo/snail.json`。
 
 ```bash
 python3 -m film2doc frame --source ../demo/sprite-fright.mp4 --doc work/demo/最终稿.md --id w0001-sp-0023 --at 18.5 --out work/demo/snail.png
@@ -47,12 +47,16 @@ python3 -m film2doc frame --source ../demo/sprite-fright.mp4 --doc work/demo/最
 
 ## 换成自己的片子
 
+运行 `python3 -m film2doc config` 查看语言及文件位置。设置保存在 `~/.config/film2doc/config.json`（也支持 `XDG_CONFIG_HOME`）。初次运行时程序读取终端语言。自动模式下，项目技能会保存对话语言。要固定中文，运行 `python3 -m film2doc config --lang zh`。`zh` 和 `en` 分别代表中文和英文，换成 `auto` 恢复自动识别。只改一次，在命令后加 `--lang zh`。以下示例明确指定中文。
+
+新任务将语言记入计划。更改偏好不动旧目录和旧稿。载入环境后用 `$DOC` 取最终稿路径。旧版任务继续用原路径。模型按计划语言写描述，台词、画面原字和既有样例照原样保留。部分底层诊断和参考资料仍是中文。
+
 选一段有权交给所选 AI 服务处理的短片。放进工作区，例如 `work/clip.mp4`。避免在文件名里透露片名。先说清只建哪一段。下面的命令以整份短片为例。
 
 > 用 Film2Doc 给 work/clip.mp4 建档。请先说清画面和声音交给哪个服务、可能耗费多少时间和额度、有没有缺少的工具。确认范围之后自己看图听原声，做到封存和最终稿。不要向其他模型转交。
 
 ```bash
-python3 -m film2doc prepare --source work/clip.mp4 --work work/film1
+python3 -m film2doc prepare --source work/clip.mp4 --work work/film1 --lang zh
 source work/film1/env.sh
 python3 -m core.cli status --run "$RUN"
 ```
@@ -93,7 +97,6 @@ python3 -m core.cli status --run "$RUN"
 
 ```bash
 source work/film1/env.sh
-DOC="$WORK/04_最终稿/最终稿.md"
 python3 -m film2doc player "$DOC" --video "$SRC" --out "$WORK/review.html"
 python3 -m film2doc find "$DOC" 灯塔 雨衣 --track visual
 ```

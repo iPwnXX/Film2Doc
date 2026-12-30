@@ -191,7 +191,7 @@ class _Cutter:
 
 
 def build(source: dict, channel: str, cuts=(), anchors=(), start_ms=0, end_ms=None, window_ms=None, overlap_ms=None,
-          fps=None, index=None, offline_only=False, snap_ms=8_000, ext=None, music=None, speech=None, span_ms=stops.SPAN_MS, components=None, direct=False) -> dict:
+          fps=None, index=None, offline_only=False, snap_ms=8_000, ext=None, music=None, speech=None, span_ms=stops.SPAN_MS, components=None, direct=False, output_language=None) -> dict:
     """生成冻结前的计划。
 
     assign 区间首尾相接、无缝铺满全片，决定谁负责交哪段；media 区间在两侧多带一点重叠。
@@ -248,6 +248,8 @@ def build(source: dict, channel: str, cuts=(), anchors=(), start_ms=0, end_ms=No
     plan = dict(schema="oaa-workplan/0.1", rules=RULES, source_id=source["source_id"], source_sha256=source["sha256"], channel=channel,
                 offline_only=bool(offline_only), range_ms=[start_ms, end], need=need, receipt=spec["receipt"],
                 pcm=spec.get("pcm"), overlap_ms=ov, windows=wins, **(dict(silent=True) if silent else {}), **(dict(direct=True) if direct else {}), **(dict(music=music) if music and not silent else {}), **(dict(stops=ends, span_ms=list(span_ms)) if ends else {}), **(dict(components=components) if components else {}))
+    if output_language is not None:
+        plan["output_language"] = output_language
     plan["plan_sha256"] = sha(canonical(plan))
     return validate(plan)
 

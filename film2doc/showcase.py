@@ -23,7 +23,7 @@ def verified(path, *, original=False):
 def render(doc, page, video=None, lang="zh", *, layout="local"):
     # All links are fixed package paths. No file names from user input enter the template.
     links = {
-        "local": ("", "最终稿.md", ""),
+        "local": ("", Path(doc).name, ""),
         "source": ("", "../film2doc/sprite-fright.md", "../assets/scene.jpg"),
         "home": ("", "demo/最终稿.md", "demo/cover.jpg"),
         "player": ("../", "最终稿.md", "cover.jpg"),
@@ -45,7 +45,7 @@ def render(doc, page, video=None, lang="zh", *, layout="local"):
 def demo(out, lang="zh", video=None):
     out = Path(out).expanduser().resolve()
     if out.exists() and any(out.iterdir()):
-        raise ValueError(f"请打开已有 index.html，或用 --out 选空目录。Choose an empty directory: {out}")
+        raise ValueError(f"Choose an empty directory: {out}" if lang == "en" else f"请打开已有 index.html，或用 --out 选空目录。{out}")
     if video is None:
         # A ZIP can be extracted alongside the demo, or inside its Demo folder.
         for path in (Path("demo") / VIDEO, Path("../demo") / VIDEO, Path("../Demo/demo") / VIDEO):
@@ -55,11 +55,14 @@ def demo(out, lang="zh", video=None):
     if video is not None:
         video = Path(video).expanduser().resolve(strict=True)
         if not video.is_file():
-            raise ValueError("请选择本机影片文件。Please select a local video.")
+            raise ValueError("Please select a local video." if lang == "en" else "请选择本机影片文件。")
     out.mkdir(parents=True, exist_ok=True)
-    doc = out / "最终稿.md"
+    from core.output import LAYOUTS
+    doc = out / LAYOUTS[lang].document
     shutil.copyfile(DOC, doc)
     render(doc, out / "index.html", video, lang)
-    if not video:
+    if lang == "en":
+        print("This existing archive has Chinese notes and original dialogue. Choose a matching movie for playback.")
+    elif not video:
         print("可直接查阅档案。播放需要同版影片，解压 Film2Doc-Demo.zip 或在回看页选片。"
               " Search is ready. For playback, extract the demo ZIP or choose your local copy.")
