@@ -4,6 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>画面和原声怎样交给模型 · Film2Doc</title>
+<meta name="description" content="了解 Film2Doc 如何把视频画面和原声交给 AI 模型，以及抽帧、音频时长和分页怎样影响模型收到的内容。" data-en="See how Film2Doc sends frames and audio to AI models, and how sampling, audio duration and pagination affect what a model receives.">
+<link rel="alternate" hreflang="zh" href="https://ipwnxx.github.io/Film2Doc/codex-harness.html">
+<link rel="alternate" hreflang="en" href="https://ipwnxx.github.io/Film2Doc/codex-harness.html?lang=en">
+<script>
+{
+  const language = new URLSearchParams(location.search).get('lang') === 'en' ? 'en' : 'zh';
+  const description = document.querySelector('meta[name="description"]');
+  if (language === 'en') description.content = description.dataset.en;
+  const canonical = document.createElement('link');
+  canonical.rel = 'canonical';
+  canonical.href = document.querySelector('link[hreflang="' + language + '"]').href;
+  document.head.append(canonical);
+}
+</script>
 <script>
 if (new URLSearchParams(location.search).get('lang') === 'en') {
   document.documentElement.lang = 'en'

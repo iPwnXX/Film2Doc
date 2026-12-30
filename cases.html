@@ -4,6 +4,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <title>Film2Doc · 多类型影视作品的建档实测</title>
+<meta name="description" content="通过电影、剧集和纪录片的实际片段，查看 Film2Doc 怎样记录镜头和声音，哪些细节仍需回看原片。" data-en="Explore Film2Doc field tests across films, series and documentaries. See which details the records capture and what still needs a second look.">
+<link rel="alternate" hreflang="zh" href="https://ipwnxx.github.io/Film2Doc/cases.html">
+<link rel="alternate" hreflang="en" href="https://ipwnxx.github.io/Film2Doc/cases.html?lang=en">
+<script>
+{
+  const language = new URLSearchParams(location.search).get('lang') === 'en' ? 'en' : 'zh';
+  const description = document.querySelector('meta[name="description"]');
+  if (language === 'en') description.content = description.dataset.en;
+  const canonical = document.createElement('link');
+  canonical.rel = 'canonical';
+  canonical.href = document.querySelector('link[hreflang="' + language + '"]').href;
+  document.head.append(canonical);
+}
+</script>
 <style>
 *{box-sizing:border-box}
 :root{
