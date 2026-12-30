@@ -125,3 +125,5 @@ python3 -m film2doc find work/demo/最终稿.md Snail --track speech
 ```bash
 python3 -m unittest discover -s tests -t .
 ```
+
+<sub>联系作者 · X <a href="https://x.com/IpwnTw84781">@IpwnTw84781</a></sub>
