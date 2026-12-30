@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <title>Film2Doc · 多类型影视作品的建档实测</title>
 <meta name="description" content="通过电影、剧集和纪录片的实际片段，查看 Film2Doc 怎样记录镜头和声音，哪些细节仍需回看原片。" data-en="Explore Film2Doc field tests across films, series and documentaries. See which details the records capture and what still needs a second look.">
 <link rel="alternate" hreflang="zh" href="https://ipwnxx.github.io/Film2Doc/cases.html">
@@ -84,9 +84,9 @@ h1{font-size:clamp(42px,4.8vw,68px);margin:14px 0 20px;line-height:1.18;letter-s
 .shelves{display:grid;gap:14px}
 .shelf{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
 .poster{isolation:isolate;overflow:hidden;position:relative;display:flex;flex-direction:column;justify-content:flex-end;line-height:1.35;aspect-ratio:1.68;background:#1c211f;padding:13px 15px;border-radius:5px;outline:1px solid #ffffff1c;outline-offset:-1px}
-.poster:after,.poster img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 22%;z-index:-2;transition:transform .35s ease}
+.poster:after,.poster :is(img,canvas.still-image){position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 22%;z-index:-2;transition:transform .35s ease}
 .poster:after{content:"";z-index:-1;background:linear-gradient(0deg,#050909f2 0%,#05090999 48%,transparent 92%)}
-.poster:hover img{transform:scale(1.04)}
+.poster:hover :is(img,canvas.still-image){transform:scale(1.04)}
 .poster span{font-size:11px;color:var(--accent);font-weight:500;letter-spacing:.03em}
 .poster b{margin-top:3px;font-size:clamp(16px,1.4vw,20px);text-shadow:0 1px 4px #000a}
 .poster .hook{margin-top:4px;font-size:12px;color:#d6dcd7;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -160,7 +160,7 @@ h4{font-size:clamp(19px,1.65vw,23px);margin:10px 0 12px;color:#f7f4ec;line-heigh
 .images{display:flex;gap:10px;align-self:center}
 figure{flex:1;min-width:0}
 figure button{display:block;width:100%;position:relative;aspect-ratio:16/9;background:#070a09;border-radius:4px;overflow:hidden;border:1px solid #ffffff14}
-figure img{object-fit:contain;display:block;width:100%;height:100%}
+figure :is(img,canvas.still-image){object-fit:contain;display:block;width:100%;height:100%}
 figure i{font:18px/1 sans-serif;font-style:normal;position:absolute;right:8px;top:8px;padding:4px 6px;border-radius:3px;color:#fff;background:#0009;opacity:0;transition:opacity .15s}
 figure button:hover i{opacity:1}
 .count1 figure button{aspect-ratio:2.35}
@@ -207,7 +207,7 @@ dialog::backdrop{background:#050807df}
 body:has(dialog[open]){overflow:hidden}
 .close{position:absolute;right:12px;top:12px;width:36px;height:36px;border-radius:50%;background:#000b;color:#fff;font-size:24px;line-height:1}
 #viewer{width:fit-content;padding:14px}
-#viewer img{max-width:100%;max-height:66dvh;display:block;margin:auto;border-radius:3px}
+#viewer :is(img,canvas.still-image){max-width:100%;max-height:66dvh;display:block;margin:auto;border-radius:3px}
 #viewer p{font-size:14px;margin:12px 0;text-align:center;color:#dde2dc}
 #viewer div{justify-content:center;margin-bottom:6px;gap:12px}
 #viewer a{color:var(--accent)}
@@ -293,30 +293,30 @@ textarea{width:100%;height:160px;background:#0e1211;color:var(--paper);border:1p
 .shelf:nth-child(2){grid-template-columns:repeat(3,minmax(0,1fr))}
 .shelf .poster{aspect-ratio:auto;min-height:clamp(174px,14vw,184px);padding:16px;border:1px solid #ffffff1a}
 .shelf:first-child .poster{min-height:clamp(178px,16vw,214px)}
-.poster[href="#jibaro"] img{object-position:50% 85%;filter:brightness(1)}
-.poster[href="#ee"] img{object-position:50% 70%;filter:brightness(.96)}
+.poster[href="#jibaro"] :is(img,canvas.still-image){object-position:50% 85%;filter:brightness(1)}
+.poster[href="#ee"] :is(img,canvas.still-image){object-position:50% 70%;filter:brightness(.96)}
 .shelf:first-child .poster:after{background:linear-gradient(0deg,#050909f5,#05090980 29%,transparent 65%),linear-gradient(90deg,#05090977,transparent 62%)}
 .triptych{position:absolute;inset:0 0 12%;z-index:-2;background:#e7d9b6;mask-image:linear-gradient(black 75%,transparent)}
 .triptych>div{position:absolute;top:0;bottom:0;width:43%;overflow:hidden}
 .triptych>div:first-child{left:0;clip-path:polygon(0 0,88% 0,66% 100%,0 100%)}
 .triptych>div:nth-child(2){left:28.5%;clip-path:polygon(calc(22% + 1px) 0,calc(100% - 1px) 0,calc(78% - 1px) 100%,1px 100%)}
 .triptych>div:last-child{right:0;clip-path:polygon(34% 0,100% 0,100% 100%,12% 100%)}
-.poster .triptych img{z-index:0;object-position:39% 45%;filter:brightness(.98)}
-.triptych>div:nth-child(2) img{object-position:21% 45%}
-.triptych>div:last-child img{left:5%;object-position:25% 45%}
+.poster .triptych :is(img,canvas.still-image){z-index:0;object-position:39% 45%;filter:brightness(.98)}
+.triptych>div:nth-child(2) :is(img,canvas.still-image){object-position:21% 45%}
+.triptych>div:last-child :is(img,canvas.still-image){left:5%;object-position:25% 45%}
 .poster[href="#up"]:after{background:linear-gradient(0deg,#050909 3%,#050909cf 31%,transparent 63%)}
 @media(max-width:1080px){.shelf:nth-child(n+3){grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:760px){
  .shelf:nth-child(2){grid-template-columns:repeat(2,minmax(0,1fr))}
  .shelf:nth-child(2) .poster:last-child{grid-column:1/-1}
 }
-@media(max-width:960px){.shelf:first-child .poster img{height:90%;mask-image:linear-gradient(black 79%,transparent)}}
+@media(max-width:960px){.shelf:first-child .poster :is(img,canvas.still-image){height:90%;mask-image:linear-gradient(black 79%,transparent)}}
 @media(max-width:560px){.shelves .shelf{grid-template-columns:minmax(0,1fr)}}
 .poster span{font-family:var(--mono);color:var(--accent)}
 .poster svg{width:100%;height:38px;margin-bottom:10px}
 .poster:hover{border-color:var(--accent)}
 .poster small.hook{display:block}
-.poster img{filter:brightness(.76)}
+.poster :is(img,canvas.still-image){filter:brightness(.76)}
 .scene{grid-template-columns:minmax(0,40fr) minmax(0,56fr)}
 .readout{display:grid;gap:14px}
 .stamp{display:flex;align-items:baseline;gap:14px;font-size:14px;flex-wrap:wrap}
@@ -591,6 +591,7 @@ html[lang="zh-CN"] .hero-metrics span{white-space:normal}
   ]
  }
 }</script>
+<script src="js/still-mosaic.js"></script>
 <script>
 'use strict';
 const $=q=>document.querySelector(q), all=q=>Array.from(document.querySelectorAll(q));
@@ -784,12 +785,16 @@ $('#copy').onclick=async()=>{
 all('[data-pick]').forEach(el=>el.onclick=()=>toggle(el.dataset.pick));
 all('.close').forEach(el=>{el.ariaLabel=t('关闭','Close');el.onclick=()=>el.closest('dialog').close()});
 paint();
+const maskStills=en&&typeof localizeStill==='function';
+if(maskStills)all('.poster img, [data-photo] img').forEach(localizeStill);
 let cursor=0;
 function show(i){
  const frames=all('.scene:not([hidden]) [data-photo]');
  cursor=(i+frames.length)%frames.length;
  const btn=frames[cursor],img=btn.querySelector('img'),a=btn.closest('figure').querySelector('a');
- $('#viewer img').src=img.src;$('#viewer img').alt=img.alt;
+ const target=$('#viewer img');
+ target.src=img.src;target.alt=img.alt;
+ if(maskStills)localizeStill(target);
  $('#viewer p').textContent=(cursor+1)+' / '+frames.length+' · '+img.alt;
  $('#viewer a').onclick=()=>viewer.close();
  $('#viewer a').href=a.href;$('#viewer a').textContent=a.textContent;
