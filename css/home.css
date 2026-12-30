@@ -78,21 +78,21 @@ h2,.cinema h1{font:600 clamp(27px,2.25vw,38px)/1.3 var(--display);letter-spacing
 .gallery{display:grid;grid-template-columns:repeat(5,1fr);gap:18px;margin-top:28px}
 .still{min-width:0}
 .photo{overflow:hidden;border-radius:7px;position:relative;aspect-ratio:1.42;background:#191e1d}
-.photo img,.panels{width:100%;height:100%;object-fit:cover;transition:transform .4s ease}
+.photo :is(img,canvas.still-image),.panels{width:100%;height:100%;object-fit:cover;transition:transform .4s ease}
 .jibaro img{object-position:46% center}
 .search img{object-position:right center}
 .bear img{object-position:30% center}
 .still .photo>svg,.diagram>svg{position:absolute;top:9px;right:9px;background:#101411bb;border-radius:50%;padding:6px;width:28px;height:28px}
-.still:hover img{transform:scale(1.045)}
+.still:hover :is(img,canvas.still-image){transform:scale(1.045)}
 .still h3{margin:15px 0 5px}
 .still p{margin-top:0}
 .panels{display:flex;position:relative;background:#ded0b1}
 .panels div{width:43%;position:absolute;inset:0 auto 0 0;overflow:hidden;clip-path:polygon(0 0,88% 0,66% 100%,0 100%)}
 .panels div:nth-child(2){left:28.5%;clip-path:polygon(calc(22% + 1px) 0,calc(100% - 1px) 0,calc(78% - 1px) 100%,1px 100%)}
 .panels div:last-child{left:57%;clip-path:polygon(34% 0,100% 0,100% 100%,12% 100%)}
-.panels img{object-position:39% center;height:108%}
-.panels div:nth-child(2) img{object-position:24% center}
-.panels div:last-child img{object-position:36% center}
+.panels :is(img,canvas.still-image){object-position:39% center;height:108%}
+.panels div:nth-child(2) :is(img,canvas.still-image){object-position:24% center}
+.panels div:last-child :is(img,canvas.still-image){object-position:36% center}
 .work{display:grid;grid-template-columns:1fr 1fr;gap:8%;align-items:center}
 .diagram{position:relative;display:block;border-radius:10px;overflow:hidden;border:1px solid #36423c}
 .diagram img{width:100%;height:auto}
