@@ -123,3 +123,5 @@ Project code and documentation are licensed under [Apache-2.0](LICENSE). Run the
 ```bash
 python3 -m unittest discover -s tests -t .
 ```
+
+<sub>Contact · X <a href="https://x.com/IpwnTw84781">@IpwnTw84781</a></sub>
