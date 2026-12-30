@@ -3,7 +3,14 @@
   const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
   const aside=$('.sidebar'), locale=$('#locale'), menu=$('#menu');
   const lang=()=>document.documentElement.lang==='en'?'en':'zh';
+  const description = $('meta[name="description"]');
+  const chineseDescription = description.content;
+  const canonical = document.createElement('link');
+  canonical.rel = 'canonical';
+  document.head.append(canonical);
   function translate(l){
+    description.content = l === 'en' ? description.dataset.en : chineseDescription;
+    canonical.href = $('link[hreflang="' + l + '"]').href;
     document.documentElement.lang=l==='en'?'en':'zh-CN';
     locale.textContent=l==='en'?'中文':'English';
     document.title=document.body.dataset[l]+' · Film2Doc';

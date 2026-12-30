@@ -3,7 +3,10 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; media-src 'self' file: blob:; img-src 'self' file: data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Film2Doc</title>
+<title>检索《Sprite Fright》档案 · Film2Doc</title>
+<meta name="description" content="在 Film2Doc 中检索《Sprite Fright》的 716 条记录，按时间查看镜头、画面、台词与声音。可选择本地片源同步回看。" data-en="Search 716 timestamped entries from Sprite Fright in Film2Doc. Explore shots, visuals, dialogue and sound, or sync the record with a local video.">
+<link rel="alternate" hreflang="zh" href="https://ipwnxx.github.io/Film2Doc/archive.html">
+<link rel="alternate" hreflang="en" href="https://ipwnxx.github.io/Film2Doc/archive.html?lang=en">
 <style>*{box-sizing:border-box} :root{color-scheme:dark;--bg:#111619;--panel:#191f23;--ink:#f1efe8;--muted:#adb9be;--rule:#354044;--accent:#ffd08a;--shot:#99aec8;--speech:#ffcb80;--sound:#e7a2b0;--visual:#7dd6bf}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Segoe UI",sans-serif}
 header,footer,main{width:min(96%,1740px);margin:auto}
@@ -479,10 +482,18 @@ function mode(next){
   if(view==='notes'){$('count').textContent=t.warning;summary();return}
   filter()
 }
+const description = document.querySelector('meta[name="description"]');
+const chineseDescription = description.content;
+const canonical = document.createElement('link');
+canonical.rel = 'canonical';
+document.head.append(canonical);
 function translate(){
   t=words[lang];document.documentElement.lang=lang==='en'?'en':'zh-CN';
   for(const e of document.querySelectorAll('[data-t]'))e.textContent=t[e.dataset.t];
-  $('title').textContent=document.title=D.title;
+  $('title').textContent=D.title;
+  document.title=lang==='en'?'Search the Sprite Fright archive · Film2Doc':'检索《Sprite Fright》档案 · Film2Doc';
+  description.content = lang === 'en' ? description.dataset.en : chineseDescription;
+  canonical.href = document.querySelector('link[hreflang="' + lang + '"]').href;
   $('locale').textContent=lang==='zh'?'English':'中文';
   $('search').placeholder=t.placeholder;$('search').setAttribute('aria-label',t.nav);
   $('hint').textContent=v.error?t.error:t.hint;

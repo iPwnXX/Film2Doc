@@ -3,8 +3,24 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Film2Doc · Sprite Fright</title>
-<script>if(new URLSearchParams(location.search).get('lang')==='en')document.documentElement.lang='en'</script>
+<title>Film2Doc – AI Film &amp; Video Analysis</title>
+<meta name="description" content="Film2Doc 用 AI 将电影、剧集和视频整理成带时间码的 Markdown 文档。离线搜索镜头、画面、台词和声音，回看对应片段，试用《Sprite Fright》演示。" data-en="Film2Doc uses AI to turn films, series and videos into timestamped Markdown. Search shots, visuals, dialogue and sound offline. Try the Sprite Fright demo.">
+<link rel="alternate" hreflang="zh" href="https://ipwnxx.github.io/Film2Doc/">
+<link rel="alternate" hreflang="en" href="https://ipwnxx.github.io/Film2Doc/?lang=en">
+<script>
+{
+  const language = new URLSearchParams(location.search).get('lang') === 'en' ? 'en' : 'zh';
+  const description = document.querySelector('meta[name="description"]');
+  if (language === 'en') {
+    document.documentElement.lang = 'en';
+    description.content = description.dataset.en;
+  }
+  const canonical = document.createElement('link');
+  canonical.rel = 'canonical';
+  canonical.href = document.querySelector('link[hreflang="' + language + '"]').href;
+  document.head.append(canonical);
+}
+</script>
 <style>
 *{box-sizing:border-box}
 :root{color-scheme:dark;--gold:#f0c16d;--soft:#bfc9c5}
@@ -20,25 +36,30 @@ nav a:first-child{margin-right:auto;font-size:21px;color:inherit;letter-spacing:
 i{display:inline-block;width:5px;height:19px;vertical-align:-2px;border-block:5px solid #f6e3b7;box-shadow:8px 0 var(--gold);background:#f6e3b785;margin-right:14px}
 main{padding:32px 0}
 h1{font:600 clamp(26px,3.3vw,38px)/1.25 Georgia,serif;margin:0}
-.row{justify-content:space-between;color:var(--soft);font-size:14px;margin-bottom:16px}
-.row h1{color:#f3f0e8}
+.row{justify-content:space-between;color:var(--soft);font-size:14px;margin:20px 0 8px}
+.row strong{color:#f3f0e8;font:600 20px/1.25 Georgia,serif}
 video{width:100%;aspect-ratio:16/9;background:#080a09;display:block;border-radius:8px}
 .links{margin:18px 0;font-size:15px}
 .links a:first-child{border-radius:5px;padding:9px 15px;background:var(--gold);color:#141814;font-weight:600}
 p{margin:10px 0;color:var(--soft)}
 footer{border-top:1px solid #303934;padding:18px 0 36px;color:#a6b2ad;font-size:13px}
-@media(max-width:600px){nav{gap:8px 14px;font-size:13px}.links{gap:13px 20px}.links a:first-child{width:100%;text-align:center}.row{gap:4px}main{padding:20px 0}}
+@media(max-width:600px){nav{gap:8px 12px;font-size:13px}nav a:first-child{font-size:18px}.links{gap:13px 20px}.links a:first-child{width:100%;text-align:center}.row{gap:4px}main{padding:20px 0}}
+@media(max-width:440px){nav a:first-child{flex-basis:100%}}
 </style>
 </head>
 <body>
 <header><nav>
-<a href="https://github.com/iPwnXX/Film2Doc"><i></i>Film2Doc</a>
+<a href="./" data-page><i></i>Film2Doc</a>
+<a href="https://github.com/iPwnXX/Film2Doc">GitHub ↗</a>
 <a href="cases.html" data-page><span class="zh">影视实测</span><span class="en">Field tests</span></a>
 <a href="play.html" data-page><span class="zh">使用指南</span><span class="en">Guide</span></a>
-<a class="zh" href="?lang=en">English</a><a class="en" href="?lang=zh">中文</a>
+<a class="zh" href="?lang=en">English</a><a class="en" href="./">中文</a>
 </nav></header>
 <main>
-<div class="row"><h1>Sprite Fright</h1><span class="zh">四轨节选　02:12</span><span class="en">Four-track preview · 02:12</span></div>
+<h1>Film2Doc <span class="zh">· AI 影视分析</span><span class="en">· AI Film &amp; Video Analysis</span></h1>
+<p class="zh">把电影、剧集和视频整理成带时间码的 Markdown 文档。离线搜一句台词、一个镜头或一段声音，就能找到对应片段。</p>
+<p class="en">Turn films, series and videos into timestamped Markdown. Search offline for a line of dialogue, a shot or a sound and jump to the scene.</p>
+<div class="row"><strong>Sprite Fright</strong><span class="zh">四轨节选　02:12</span><span class="en">Four-track preview · 02:12</span></div>
 <video controls playsinline preload="metadata" aria-label="Sprite Fright"></video>
 <div class="links">
 <a href="archive.html" data-page><span class="zh">检索全片 716 条记录 →</span><span class="en">Search all 716 entries →</span></a>
