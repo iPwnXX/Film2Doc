@@ -3,6 +3,8 @@ import contextlib
 import hashlib
 import io
 import json
+import os
+from unittest import mock
 from pathlib import Path
 import re
 import shutil
@@ -39,6 +41,9 @@ class Archive(unittest.TestCase):
         d = tempfile.TemporaryDirectory(prefix="film2doc space ")
         self.addCleanup(d.cleanup)
         self.root = Path(d.name)
+        env = mock.patch.dict(os.environ, {"XDG_CONFIG_HOME": str(self.root / "preferences"), "LC_ALL": "zh_CN.UTF-8"})
+        env.start()
+        self.addCleanup(env.stop)
         self.doc = self.root / "最终稿.md"
         self.doc.write_text(SAMPLE, encoding="utf-8")
 
@@ -149,6 +154,17 @@ class Archive(unittest.TestCase):
         self.call(*argv)
         plan = json.loads((work / "01_底稿" / "workplan.json").read_text(encoding="utf-8"))
         self.assertTrue(plan["direct"])
+        self.assertEqual(plan["output_language"], "zh")
+        self.call("config", "--lang", "en")
+        english = self.root / "English run"
+        self.call("prepare", "--source", film, "--work", english)
+        self.assertTrue((english / "02_observations").is_dir())
+        self.assertIn("04_final/final.md", (english / "env.sh").read_text())
+        self.call("config", "--lang", "zh")
+        from core import cli
+        with contextlib.redirect_stdout(io.StringIO()) as card:
+            self.assertFalse(cli.main(["card", "--run", str(english / "01_draft"), "--win", "w0001"]))
+        self.assertEqual(json.loads(card.getvalue())["output_language"], "en")
         self.assertFalse(config.on(plan, "asr"))
         self.assertTrue((work / "env.sh").is_file())
         self.call(*argv, expect=1)
@@ -173,3 +189,93 @@ class Archive(unittest.TestCase):
         wrong.write_bytes(b"different edition")
         self.call("frame", "--source", wrong, "--timeline", tl, "--at", 1, "--out", work / "wrong.png", expect=1)
         self.assertFalse((work / "wrong.png").exists())
+
+    def test_user_config(self):
+        def config(*args):
+            return json.loads(self.call("config", *args)[0])
+
+        self.assertEqual(config()["language"], "zh")
+        preference = config("--detected", "en")
+        self.assertEqual(preference["mode"], "auto")
+        self.assertEqual(json.loads(Path(preference["path"]).read_text())["language"], "en")
+        self.assertEqual(config()["language"], "en")
+        self.assertEqual(config("--lang", "en")["mode"], "manual")
+        self.assertEqual(config("--detected", "zh")["language"], "en")
+        self.assertEqual(config("--lang", "auto")["language"], "zh")
+        with mock.patch.dict(os.environ, {"LC_ALL": "C.UTF-8", "LC_MESSAGES": "", "LANG": "en_US.UTF-8"}):
+            self.assertEqual(config("--lang", "auto")["language"], "en")
+        p = Path(preference["path"])
+        p.write_text('{"language":"zh","extra":true}')
+        self.assertTrue(config("--detected", "en")["extra"])
+        self.assertEqual(config()["language"], "zh")
+        p.write_text("{")
+        self.call("config", expect=1)
+        self.assertEqual(p.read_text(), "{")
+
+    def test_english_demo_and_player(self):
+        self.call("config", "--detected", "en")
+        d = self.root / "demo"
+        self.call("demo", "--out", d)
+        self.assertTrue((d / "final.md").is_file())
+        self.assertIn('href="final.md"', (d / "index.html").read_text())
+        self.assertTrue(self.call("find", d / "final.md", "Snail", "--track", "speech")[0])
+        self.call("demo", "--out", self.root / "other", "--lang", "zh")
+        self.assertTrue((self.root / "other/最终稿.md").is_file())
+        page = self.root / "review.html"
+        self.call("player", self.doc, "--out", page)
+        self.assertIn('"lang":"en"', page.read_text())
+
+    def test_english_seal_revise_and_excerpt(self):
+        from core import cli, common, final, gates, tidy
+        from tests.helpers import make_plan, good, send
+        run, seal = self.root / "01_draft", self.root / "03_seal"
+        plan = make_plan(duration_ms=9000, output_language="en")
+        with gates.Ledger(run, plan) as g:
+            answer = good(plan, plan["windows"][0])
+            answer["events"][0]["observation"] = "A boat."
+            answer["events"][1].update(text="待って！", speaker_note="Off camera.")
+            answer["story"] = dict(so_far="A boat.", no_change="Nothing new.")
+            self.assertEqual(send(g, answer)["status"], "done")
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertFalse(cli.main(["seal", "--once", "--run", str(run), "--out", str(seal)]))
+        manifest = seal / "checksums.sha256"
+        digest = sha(manifest)
+        self.assertTrue(common.sealed(run))
+        tidy.sealed(run, seal)
+        self.call("player", self.doc, "--out", run / "private.html", expect=1)
+        self.call("config", "--lang", "zh")
+        self.assertEqual(Path(final.write(run)["out"]), self.root.resolve() / "04_final/final.md")
+        doc = self.root / "04_final/final.md"
+        data = records.read(doc)
+        self.assertEqual(data["stats"], {"shot": 1, "speech": 1})
+        self.assertIn("待って！", doc.read_text())
+        shot = data["rows"][0]["id"]
+        final.revise(run, [dict(target_id=shot, op="edit", before={"observation": "A boat."},
+                                after={"observation": "A blue boat."}, reason="Paint visible.", **{"from": "seen"})], "Reviewer")
+        self.assertTrue((self.root / "corrections.jsonl").is_file())
+        final.write(run)
+        self.assertEqual(sha(manifest), digest)
+        self.assertTrue(common.sealed(run))
+        self.assertIn("Previous", doc.read_text())
+        self.assertIn("Summary", records.read(doc)["sections"])
+        out = self.root / "early.md"
+        self.call("excerpt", doc, "--before", "9", "--out", out, "--lang", "en")
+        self.assertIn("A blue boat.", out.read_text())
+        for token in ("A boat.", "Paint visible.", "After viewing"):
+            self.assertNotIn(token, out.read_text())
+
+    def test_english_ids_roundtrip(self):
+        from core.output import item_id
+        for key, alias in (("w0001#事实1", "w0001#fact1"), ("w0002-改2", "w0002-fix2"),
+                           ("w0002-p1#收尾小传", "w0002-p1#final-profile"), ("x1", "x1")):
+            self.assertEqual(item_id(key), alias)
+            self.assertEqual(item_id(alias, internal=True), key)
+
+    def test_english_notes_stay_out_of_search(self):
+        self.doc.write_text("# Final record\n- 1 record, 1 revision.\n- **Verification: Partial**\n"
+                            "- w0001-sp-0001｜0:00:01.000–0:00:02.000｜Speech dialogue｜Hello!｜Uncertain: yes"
+                            "｜【Revealed later: Sam】｜【Revised x1: Alex】\n# After viewing\n## Questions\n- Who?\n")
+        data = records.read(self.doc)
+        self.assertTrue(data["rows"][0]["uncertain"])
+        self.assertTrue(data["warnings"])
+        self.assertFalse(list(records.matches(data, ["Sam", "Alex", "Who?"])))

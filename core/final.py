@@ -19,6 +19,7 @@ from collections import Counter
 from pathlib import Path
 
 from . import fill, schema, series, understanding as un
+from .output import LAYOUTS, item_id, layout
 from .common import HarnessError, alone, atomic_write, jsonl, load_json, read_jsonl, sealed
 
 LOG, CHECKED, OUT, NAME = "修订记录.jsonl", "核查程度.json", "04_最终稿", "最终稿.md"
@@ -63,7 +64,7 @@ def _people(e) -> list[str]:
 
 def revisions(run) -> list[dict]:
     d = Path(run)
-    return [r for f in (d / "revisions.jsonl", d.parent / LOG) if f.exists() for r in read_jsonl(f)]
+    return [r for f in (d / "revisions.jsonl", d.parent / layout(d).corrections) if f.exists() for r in read_jsonl(f)]
 
 
 def _live(rows) -> list[dict]:
@@ -190,22 +191,23 @@ class Final:
 
     def _afterwards(self):
         """看完整部才写的人物小传和小结。有下一部的会带进下一部的前情，没有下一部的，只有 02_观测 里这一份。取不到就写明，不略过。"""
-        d, self.absent, self.unplaced = self.run.parent / OBS, [], []
+        paths = layout(self.run)
+        d, self.absent, self.unplaced = self.run.parent / paths.observations, [], []
         ids = {n: i for i, n in (self.book.get("labels") or {}).items()}
-        for name, what in ((LIVES, "人物小传"), (RECAP, "小结")):
+        for name, what in ((paths.profiles, "人物小传"), (paths.recap, "小结")):
             if not d.is_dir():
-                self.absent.append(f"{what}取不到：底稿旁边没有 {OBS}，写没写过、写了什么都不知道")
+                self.absent.append(f"{what}取不到：底稿旁边没有 {paths.observations}，写没写过、写了什么都不知道")
                 continue
             if not (d / name).exists():
-                self.absent.append(f"{what}没有：{OBS} 里没有 {name}，当时没写，或者后来搬走了")
+                self.absent.append(f"{what}没有：{paths.observations} 里没有 {name}，当时没写，或者后来搬走了")
                 continue
             try:
-                if name == RECAP:
+                if name == paths.recap:
                     self.summary["recap"] = (d / name).read_text(encoding="utf-8").strip()
                     continue
                 rows = [(x["who"], {k: v for k, v in dict(life=x.get("text"), drop=x.get("drop")).items() if v}) for x in load_json(d / name)["people"]]
             except (OSError, ValueError, KeyError, TypeError, AttributeError, HarnessError) as e:
-                self.absent.append(f"{what}读不出来：{OBS}/{name}（{type(e).__name__}）")
+                self.absent.append(f"{what}读不出来：{paths.observations}/{name}（{type(e).__name__}）")
                 continue
             for who, x in rows:
                 if who in ids:
@@ -677,7 +679,7 @@ def own_all(x, own) -> dict:
 # ---------------------------------------------------------------- 核查到什么程度
 
 def checked(run) -> str:
-    f = Path(run).parent / CHECKED
+    f = Path(run).parent / layout(run).verification
     if not f.exists():
         return "没有登记，当作没核查过"
     x = load_json(f)
@@ -698,7 +700,7 @@ def set_checked(run, level, report, by, note="", on=None) -> dict:
     if on and not re.fullmatch(r"\d{4}-\d\d-\d\d", on):
         raise HarnessError("日期写成 2027-01-31 这样", "BAD_ARGUMENT")
     row = dict(level=level, report=str(report), by=by, at=on or now(), **(dict(note=note) if note else {}))
-    atomic_write(Path(run).parent / CHECKED, json.dumps(row, ensure_ascii=False, indent=1) + "\n")
+    atomic_write(Path(run).parent / layout(run).verification, json.dumps(row, ensure_ascii=False, indent=1) + "\n")
     return row
 
 
@@ -1057,11 +1059,14 @@ def revise(run, rows, who, hints=None) -> list[dict]:
         raise HarnessError("写成一列，每条一个 {…}，写法见《怎么写修订》", "REVISION_FORMAT")
     if not str(who or "").strip():
         raise HarnessError("写明是谁改的", "REVISION_FORMAT")
-    with alone(Path(run).parent / LOG):
+    paths = layout(run)
+    with alone(Path(run).parent / paths.corrections):
         f, bad, out = Final(run), [], []
         n = max([0, *(int(r["id"][1:]) for r in revisions(run) if re.fullmatch(r"x\d+", str(r.get("id"))))])
         for k, r in enumerate(rows, 1):
             ids = r["target_id"] if isinstance(r.get("target_id"), list) else [r.get("target_id")]
+            if paths.language == "en":
+                ids = [item_id(i, internal=True) for i in ids]
             if not ids or r.get("op") != "add" and not all(isinstance(i, str) and i for i in ids) or len({*map(str, ids)}) < len(ids):
                 bad.append(f"第 {k} 条：target_id 写一个编号，或一列不重复的编号，不能空着")
                 continue
@@ -1076,7 +1081,7 @@ def revise(run, rows, who, hints=None) -> list[dict]:
                     out.append(row | dict(producer=who, at=now()))
         if bad:
             raise HarnessError("一条都没收：\n" + "\n".join(bad), "REVISION_FORMAT")
-        g = Path(run).parent / LOG
+        g = Path(run).parent / paths.corrections
         before, after = revisions(run), [*revisions(run), *out]
         if lost := _would_lose(run, after):  # 写入时就查，不留到生成那一步才坏
             had = _would_lose(run, before)
@@ -1162,10 +1167,11 @@ def markdown(f) -> str:
 
 def write(run, out=None) -> dict:
     """生成最终稿。先核对没有丢东西，缺了就不写。底稿目录里一个字节都不动。"""
-    run, out = Path(run).resolve(), Path(out or Path(run).parent / OUT).resolve()
+    paths = layout(run)
+    run, out = Path(run).resolve(), Path(out or Path(run).parent / paths.folder).resolve()
     if out == run or run in out.parents or out in run.parents:
         raise HarnessError("最终稿要写到底稿以外的单独目录", "BAD_ARGUMENT")
-    if (out / "receipts").exists() or (out / "校验清单.sha256").exists():
+    if (out / "receipts").exists() or any((out / item.manifest).exists() for item in LAYOUTS.values()):
         raise HarnessError(f"{out.name} 里放着别的东西，换一个目录", "BAD_ARGUMENT")
     from .final_check import early, missing  # 核对自己读底稿，不用这边读出来的
 
@@ -1173,7 +1179,14 @@ def write(run, out=None) -> dict:
     text = markdown(f)
     if lost := missing(run, text):
         raise HarnessError(f"最终稿缺了 {len(lost)} 项，没有写出来：" + "；".join(lost[:10]), "FINAL_INCOMPLETE")
-    atomic_write(out / NAME, text)
+    early_count = len(early(run, text))
+    revisions_count = len({x["id"] for v in (*f.past.values(), f.gone.values()) for x in v})
+    absent = f.absent
+    if paths.language == "en":
+        from . import english
+        absent = english.absent(f.absent)
+        text = english.render(f, revisions_count)
+    atomic_write(out / paths.document, text)
     lines = text.split("\n")
-    return dict(out=str(out / NAME), records=len(f.rows), revisions=len({x["id"] for v in (*f.past.values(), f.gone.values()) for x in v}), skipped=f.skipped, missing=0, absent=f.absent, early_names=len(early(run, text)),
+    return dict(out=str(out / paths.document), records=len(f.rows), revisions=revisions_count, skipped=f.skipped, missing=0, absent=absent, early_names=early_count,
                 kb=round(len(text.encode()) / 1024), lines=len(lines), longest=max(map(len, lines)))

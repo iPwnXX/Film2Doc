@@ -57,11 +57,11 @@
 
 ## 快速开始
 
-下载[完整演示包](https://github.com/iPwnXX/Film2Doc/releases/latest/download/Film2Doc-Demo.zip) · [源码包](https://github.com/iPwnXX/Film2Doc/releases/latest/download/Film2Doc.zip)
+下载[完整演示包 v0.1.0](https://github.com/iPwnXX/Film2Doc/releases/latest/download/Film2Doc-Demo.zip) · [最新版源码包](https://github.com/iPwnXX/Film2Doc/archive/refs/heads/main.zip)
 
 <kbd>macOS / Linux</kbd> · <kbd>Python 3.12+</kbd> · <kbd>FFmpeg + ffprobe</kbd>
 
-解压 `Film2Doc.zip`，用 Codex 打开 README 所在的文件夹。仓库自带 [Film2Doc 技能](.agents/skills/film2doc/SKILL.md)，可以直接在项目里用。
+要使用全局语言设置，请解压上面的最新版源码包。演示包内附的是旧版程序。用 Codex 打开 README 所在的文件夹。仓库自带 [Film2Doc 技能](.agents/skills/film2doc/SKILL.md)，可以直接在项目里用。
 
 > 按 START.md 安装 Film2Doc 并检查依赖。打开《Sprite Fright》示例，找出女孩和蜗牛说话的时间。有配套原片的话，截一张她蹲下的画面，附上来源。先别处理我的影片。
 
@@ -75,15 +75,17 @@ python3 -m venv .venv
 source .venv/bin/activate
 python3 -m pip install .
 python3 -m core.doctor --ai codex
-python3 -m film2doc demo
+python3 -m film2doc demo --lang zh
 python3 -m film2doc find work/demo/最终稿.md Snail --track speech
 ```
 
-打开 `work/demo/index.html`。如果有完整演示包，把里面的源码包解压在 `Demo` 下，运行示例时就能自动找到影片。其他位置的片源可在回看页选择。[取图和常用命令](START.md)
+打开 `work/demo/index.html`。如果有完整演示包，把最新版源码包解压在 `Demo` 下，运行示例时就能自动找到影片。其他位置的片源可在回看页选择。[取图和常用命令](START.md)
 
 </details>
 
 ### 给自己的影片建档
+
+项目技能会根据对话语言设置新档案的语言。要固定为中文，运行 `python3 -m film2doc config --lang zh`。把 `zh` 换成 `en` 可固定为英文，换成 `auto` 恢复自动识别。已有档案沿用原设置，片中台词和画面文字保留原文。
 
 把有权交给模型处理的短片放到 `work/clip.mp4`。看片会把画面和原声发给你选的 AI 服务，消耗账号额度。下面是给 Codex 的建档请求。
 

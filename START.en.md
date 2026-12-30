@@ -31,28 +31,32 @@ The source includes the [full record](film2doc/sprite-fright.md) and a [local se
 
 ```bash
 python3 -m film2doc demo --lang en
-python3 -m film2doc find work/demo/最终稿.md Snail --track speech
-python3 -m film2doc find work/demo/最终稿.md 录音机
+python3 -m film2doc find work/demo/final.md Snail --track speech
+python3 -m film2doc find work/demo/final.md 录音机
 ```
 
 Open `work/demo/index.html`. Reuse the page or choose a fresh directory with `--out`. There are 14 matches for 录音机 (recorder). Compare the cue at 06:46 and the credits at 09:27.
 
-**Capture a frame.** Only the full demo includes the film. Extract `Demo/Film2Doc.zip` in place, then install and run from `Demo/Film2Doc`. The movie is in the sibling `demo` folder. This saves `work/demo/snail.png` and the actual frame timestamp in `work/demo/snail.json`.
+**Capture a frame.** Only the full demo includes the film. Put the current source folder inside `Demo`, then install and run from that folder. The movie is in the sibling `demo` folder. This saves `work/demo/snail.png` and the actual frame timestamp in `work/demo/snail.json`.
 
 ```bash
-python3 -m film2doc frame --source ../demo/sprite-fright.mp4 --doc work/demo/最终稿.md --id w0001-sp-0023 --at 18.5 --out work/demo/snail.png
+python3 -m film2doc frame --source ../demo/sprite-fright.mp4 --doc work/demo/final.md --id w0001-sp-0023 --at 18.5 --out work/demo/snail.png
 ```
 
 If your matching copy lives elsewhere, choose it in the player and change `--source` to its path when capturing frames. You can also link the local video with `demo --video`. For an optional local video and audio encoding check, run `python3 -m film2doc demo --test-clip --out work/check` with libx264 and AAC support in FFmpeg.
 
 ## Use your own clip
 
+Run `python3 -m film2doc config` to see the language and file location. The preference lives in `~/.config/film2doc/config.json` (or under `XDG_CONFIG_HOME`). The first command uses the terminal locale. In automatic mode the project skill saves the conversation language. To pin English across projects use `python3 -m film2doc config --lang en`. Use `en` for English, `zh` for Chinese and `auto` to reset. For one run only, add `--lang en` to the command. The examples select English explicitly.
+
+New plans remember their language. Changing the preference leaves previous folders and documents intact. After loading the environment, use `$DOC` for the final path. For runs predating this setting, use the original path. Model notes follow the plan. Quoted dialogue and visible words stay in the source language. Existing samples keep their original notes. Some low-level diagnostics and reference material remain in Chinese.
+
 Choose a short video you have permission to send to the selected AI service. Put it in the workspace, for example at `work/clip.mp4`. A neutral name avoids giving away the title. Specify the range. The commands below use the whole clip.
 
 > Use Film2Doc to archive work/clip.mp4. First explain which service will receive the images and sound, likely time and usage, and missing tools. Once we agree on scope, watch and listen directly, seal the record and make the final document. Don't delegate to another model.
 
 ```bash
-python3 -m film2doc prepare --source work/clip.mp4 --work work/film1
+python3 -m film2doc prepare --source work/clip.mp4 --work work/film1 --lang en
 source work/film1/env.sh
 python3 -m core.cli status --run "$RUN"
 ```
@@ -74,15 +78,15 @@ Why did the first window cover ten seconds when we added `--window 12` to `prepa
 | First | 0–10 s | 0–11 s | 0–11000 ms |
 | Second | 10–23 s | 9–23 s | 0–14000 ms |
 
-Each clip has its own clock starting at zero. In the second window, 1500 ms corresponds to 10.5 seconds in the film. Use film time for replay and frames. A shout sounded different across this boundary and both records survived. Search for “两段重叠处没对上” and check the original before quoting or counting. If interrupted, load the existing environment and check progress. Leave the accepted window intact.
+Each clip has its own clock starting at zero. In the second window, 1500 ms corresponds to 10.5 seconds in the film. Use film time for replay and frames. A shout sounded different across this boundary and both records survived. Search for “Unconfirmed overlap” and check the original before quoting or counting. If interrupted, load the existing environment and check progress. Leave the accepted window intact.
 
 ## What's in the folder?
 
 | Under work/film1 | Purpose |
 |---|---|
-| `04_最终稿/最终稿.md` | Open this first. Give it to a new AI. The contents lead to segments, plot, people, open questions and evidence when available. |
-| `01_底稿/`, `02_观测/`, `03_封存/` | Original records, observations such as model submissions, and the checksum manifest. Keep sealed evidence intact. |
-| `修订记录.jsonl` | Appears for post-seal corrections. Keep with the original to rebuild the latest version. |
+| `04_final/final.md` | Open this first. Give it to a new AI. The contents lead to segments, plot, people, open questions and evidence when available. |
+| `01_draft/`, `02_observations/`, `03_seal/` | Original records, observations such as model submissions, and the checksum manifest. Keep sealed evidence intact. |
+| `corrections.jsonl` | Appears for post-seal corrections. Keep with the original to rebuild the latest version. |
 | `timeline.json`, `env.sh`, `media/` | Source fingerprint and clock, local paths, working media. Keep the workspace and source to resume or audit. Paths may need updating if you move. |
 
 End sections may contain spoilers or gaps. For a cutoff, skip later notes and end sections. See [record format](rules/最终稿格式.md).
@@ -93,9 +97,8 @@ Use the latest final document for each episode when comparing a series. While wa
 
 ```bash
 source work/film1/env.sh
-DOC="$WORK/04_最终稿/最终稿.md"
 python3 -m film2doc player "$DOC" --video "$SRC" --out "$WORK/review.html" --lang en
-python3 -m film2doc find "$DOC" 灯塔 雨衣 --track visual
+python3 -m film2doc find "$DOC" lighthouse raincoat --track visual
 ```
 
 Open `review.html`. To open one record, append `#record=w0001-vi-0004` to the page address using the actual ID. This opens full search and seeks to the record. Press play to start. Omit `--video "$SRC"` to keep the file path out of the page and pick the source in the browser. Playback is local and depends on browser support. Try an H.264/AAC MP4 with the same timing if needed. HTML contains the record text and, if linked, a relative path. Review before sharing. Browser seeks are approximate. For a checked frame use the command below.
@@ -115,7 +118,7 @@ Replace `RECORD_ID` with a real ID. The midpoint is the default. Add `--at 0:01:
 To keep later evidence out of a fresh conversation, make a local reading copy before handing over the record. For example, through minute eight:
 
 ```bash
-python3 -m film2doc excerpt work/film1/04_最终稿/最终稿.md --before 8:00 --out work/so-far.md
+python3 -m film2doc excerpt work/film1/04_final/final.md --before 8:00 --out work/so-far.md
 ```
 
 Give the new chat only `work/so-far.md`. It excludes ongoing events, correction notes and end sections. It cannot detect a spoiler already written into the body.
