@@ -1,86 +1,154 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Film2Doc – AI Film &amp; Video Analysis</title>
-<meta name="description" content="Film2Doc 用 AI 将电影、剧集和视频整理成带时间码的 Markdown 文档。离线搜索镜头、画面、台词和声音，回看对应片段，试用《Sprite Fright》演示。" data-en="Film2Doc uses AI to turn films, series and videos into timestamped Markdown. Search shots, visuals, dialogue and sound offline. Try the Sprite Fright demo.">
-<link rel="alternate" hreflang="zh" href="https://ipwnxx.github.io/Film2Doc/">
-<link rel="alternate" hreflang="en" href="https://ipwnxx.github.io/Film2Doc/?lang=en">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
 <script>
-{
-  const language = new URLSearchParams(location.search).get('lang') === 'en' ? 'en' : 'zh';
-  const description = document.querySelector('meta[name="description"]');
-  if (language === 'en') {
-    document.documentElement.lang = 'en';
-    description.content = description.dataset.en;
-  }
-  const canonical = document.createElement('link');
-  canonical.rel = 'canonical';
-  canonical.href = document.querySelector('link[hreflang="' + language + '"]').href;
-  document.head.append(canonical);
-}
-</script>
-<style>
-*{box-sizing:border-box}
-:root{color-scheme:dark;--gold:#f0c16d;--soft:#bfc9c5}
-body{margin:0;background:#0e1211;color:#f3f0e8;font:16px/1.65 system-ui,sans-serif}
-html[lang=en] .zh,html:not([lang=en]) .en{display:none}
-a{color:var(--gold);text-underline-offset:4px;text-decoration:none}
-a:hover{text-decoration:underline}
-header{border-bottom:1px solid #303934}
-nav,main,footer{width:min(92%,1000px);margin:auto}
-nav,.links,.row{display:flex;gap:12px 24px;align-items:center;flex-wrap:wrap}
-nav{min-height:64px;font-size:14px;padding:12px 0}
-nav a:first-child{margin-right:auto;font-size:21px;color:inherit;letter-spacing:-.8px;font-weight:750}
-i{display:inline-block;width:5px;height:19px;vertical-align:-2px;border-block:5px solid #f6e3b7;box-shadow:8px 0 var(--gold);background:#f6e3b785;margin-right:14px}
-main{padding:32px 0}
-h1{font:600 clamp(26px,3.3vw,38px)/1.25 Georgia,serif;margin:0}
-.row{justify-content:space-between;color:var(--soft);font-size:14px;margin:20px 0 8px}
-.row strong{color:#f3f0e8;font:600 20px/1.25 Georgia,serif}
-video{width:100%;aspect-ratio:16/9;background:#080a09;display:block;border-radius:8px}
-.links{margin:18px 0;font-size:15px}
-.links a:first-child{border-radius:5px;padding:9px 15px;background:var(--gold);color:#141814;font-weight:600}
-p{margin:10px 0;color:var(--soft)}
-footer{border-top:1px solid #303934;padding:18px 0 36px;color:#a6b2ad;font-size:13px}
-@media(max-width:600px){nav{gap:8px 12px;font-size:13px}nav a:first-child{font-size:18px}.links{gap:13px 20px}.links a:first-child{width:100%;text-align:center}.row{gap:4px}main{padding:20px 0}}
-@media(max-width:440px){nav a:first-child{flex-basis:100%}}
-</style>
+    const legacy = new URL(location.href);
+    if (legacy.searchParams.get("lang") === "en") {
+      const target = new URL("en.html", legacy);
+      legacy.searchParams.delete("lang");
+      target.search = legacy.search;
+      target.hash = legacy.hash;
+      location.replace(target);
+    }
+  </script>
+  <title>Film2Doc · AI 影视分析与长视频建档工具</title>
+  <meta name="description" content="用多模态模型把电影和剧集转成带时间码的 Markdown 文档，记录镜头、画面、台词与声音，支持离线检索、定位原片与 AI 拉片分析。">
+  <link rel="canonical" href="https://ipwnxx.github.io/Film2Doc/">
+  <link rel="alternate" hreflang="zh" href="https://ipwnxx.github.io/Film2Doc/">
+  <link rel="alternate" hreflang="en" href="https://ipwnxx.github.io/Film2Doc/en.html">
+  <link rel="alternate" hreflang="x-default" href="https://ipwnxx.github.io/Film2Doc/">
+  <meta name="theme-color" content="#0d1110">
+  <meta property="og:site_name" content="Film2Doc">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Film2Doc · AI 影视分析与长视频建档工具">
+  <meta property="og:url" content="https://ipwnxx.github.io/Film2Doc/">
+  <meta property="og:description" content="用多模态模型把电影和剧集转成带时间码的 Markdown 文档，记录镜头、画面、台词与声音，支持离线检索、定位原片与 AI 拉片分析。">
+  <meta property="og:image" content="https://ipwnxx.github.io/Film2Doc/media/film2doc.webp">
+  <meta property="og:locale" content="zh_CN">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://ipwnxx.github.io/Film2Doc/media/film2doc.webp">
+  <script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "url": "https://ipwnxx.github.io/Film2Doc/",
+  "description": "用多模态模型把电影和剧集转成带时间码的 Markdown 文档，记录镜头、画面、台词与声音，支持离线检索、定位原片与 AI 拉片分析。",
+  "@type": "SoftwareSourceCode",
+  "name": "Film2Doc",
+  "codeRepository": "https://github.com/iPwnXX/Film2Doc",
+  "programmingLanguage": "Python",
+  "license": "https://www.apache.org/licenses/LICENSE-2.0"
+}</script>
+  <link rel="icon" href="media/mark.svg">
+  <link rel="stylesheet" href="css/home.css">
+  <script defer src="js/home.js"></script>
 </head>
 <body>
-<header><nav>
-<a href="./" data-page><i></i>Film2Doc</a>
-<a href="https://github.com/iPwnXX/Film2Doc">GitHub ↗</a>
-<a href="cases.html" data-page><span class="zh">影视实测</span><span class="en">Field tests</span></a>
-<a href="play.html" data-page><span class="zh">使用指南</span><span class="en">Guide</span></a>
-<a class="zh" href="?lang=en">English</a><a class="en" href="./">中文</a>
-</nav></header>
-<main>
-<h1>Film2Doc <span class="zh">· AI 影视分析</span><span class="en">· AI Film &amp; Video Analysis</span></h1>
-<p class="zh">把电影、剧集和视频整理成带时间码的 Markdown 文档。离线搜一句台词、一个镜头或一段声音，就能找到对应片段。</p>
-<p class="en">Turn films, series and videos into timestamped Markdown. Search offline for a line of dialogue, a shot or a sound and jump to the scene.</p>
-<div class="row"><strong>Sprite Fright</strong><span class="zh">四轨节选　02:12</span><span class="en">Four-track preview · 02:12</span></div>
-<video controls playsinline preload="metadata" aria-label="Sprite Fright"></video>
-<div class="links">
-<a href="archive.html" data-page><span class="zh">检索全片 716 条记录 →</span><span class="en">Search all 716 entries →</span></a>
-<a href="https://github.com/iPwnXX/Film2Doc/blob/main/film2doc/sprite-fright.md"><span class="zh">阅读完整档案 ↗</span><span class="en">Read the full record ↗</span></a>
-<a href="https://github.com/iPwnXX/Film2Doc/releases/latest/download/Film2Doc-Demo.zip"><span class="zh">下载完整演示包 · 全片 10:30 ↓</span><span class="en">Download full demo · 10:30 ↓</span></a>
+<a class="skip" href="#main">跳到正文</a>
+<header><div class="container top">
+  <a class="logo" href="index.html"><img width="30" height="30" src="media/mark.svg" alt="">Film2Doc</a>
+  <nav id="nav" aria-label="主导航"><a href="#features">功能</a><a href="#films">影视实测</a><a href="#workflow">工作流</a><a href="play.html">使用指南</a></nav>
+  <div class="utilities">
+    <a href="en.html" class="language" lang="en"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.3" ry="9.5"/><path d="M2.5 12h19"/></svg>English</a>
+    <a class="repo" href="https://github.com/iPwnXX/Film2Doc" aria-label="GitHub"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke="none" d="M12 .7a11.6 11.6 0 0 0-3.67 22.61c.58.11.79-.25.79-.56v-2.16c-3.24.69-3.91-1.37-3.91-1.37-.53-1.35-1.3-1.7-1.3-1.7-1.06-.72.08-.71.08-.71 1.17.08 1.78 1.2 1.78 1.2 1.04 1.79 2.74 1.27 3.41.97.11-.76.41-1.27.75-1.56-2.58-.29-5.29-1.29-5.29-5.74 0-1.27.45-2.3 1.2-3.11-.12-.3-.52-1.48.12-3.08 0 0 .98-.31 3.2 1.2a11.3 11.3 0 0 1 5.82 0c2.22-1.51 3.19-1.2 3.19-1.2.64 1.6.24 2.78.12 3.08a4.5 4.5 0 0 1 1.2 3.11c0 4.46-2.72 5.44-5.3 5.73.42.36.79 1.07.79 2.16v3.2c0 .31.21.67.8.56A11.6 11.6 0 0 0 12 .7Z"/></svg><span>GitHub</span><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+    <button id="toggle" aria-label="导航菜单" aria-expanded="false" aria-controls="nav"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+  </div>
+</div></header>
+<main id="main">
+  <section class="hero container">
+    <div class="copy">
+      <p class="eyebrow">开源 AI 影视分析工具</p>
+      <h1>Film<span>2</span>Doc</h1>
+      <p class="intro">用多模态模型把电影和剧集转成带时间码的 Markdown 文档，记录镜头、画面、台词与声音，支持离线检索、定位原片与 AI 拉片分析。</p>
+      <div class="actions"><a class="btn primary" href="#start">快速开始<svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
+        <a class="btn outline" href="https://github.com/iPwnXX/Film2Doc"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke="none" d="M12 .7a11.6 11.6 0 0 0-3.67 22.61c.58.11.79-.25.79-.56v-2.16c-3.24.69-3.91-1.37-3.91-1.37-.53-1.35-1.3-1.7-1.3-1.7-1.06-.72.08-.71.08-.71 1.17.08 1.78 1.2 1.78 1.2 1.04 1.79 2.74 1.27 3.41.97.11-.76.41-1.27.75-1.56-2.58-.29-5.29-1.29-5.29-5.74 0-1.27.45-2.3 1.2-3.11-.12-.3-.52-1.48.12-3.08 0 0 .98-.31 3.2 1.2a11.3 11.3 0 0 1 5.82 0c2.22-1.51 3.19-1.2 3.19-1.2.64 1.6.24 2.78.12 3.08a4.5 4.5 0 0 1 1.2 3.11c0 4.46-2.72 5.44-5.3 5.73.42.36.79 1.07.79 2.16v3.2c0 .31.21.67.8.56A11.6 11.6 0 0 0 12 .7Z"/></svg>GitHub</a>
+      </div>
+    </div>
+    <figure id="demo">
+      <div class="player">
+    <video controls playsinline preload="none" aria-label="四轨同步演示 · Sprite Fright" poster="player-zh.jpg" src="four-tracks-zh.mp4"></video>
+    <button class="start-film" hidden aria-label="播放演示"><span><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke="none" d="M6 4.5q0-2 1.8-1L21 11q1.6 1 0 2L7.8 20.5q-1.8 1-1.8-1Z"/></svg></span></button>
+  </div>
+      <figcaption><span><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M6 4v16M18 4v16M2 9h4M2 15h4M18 9h4M18 15h4"/></svg>Sprite Fright <i>·</i> 四轨演示 <i>·</i> 02:12</span>
+        <a class="textlink" href="watch.html">放大播放<svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg></a></figcaption>
+    </figure>
+  </section>
+  <section class="features container" id="features">
+    <h2 class="sr">能做什么</h2><a href="https://github.com/iPwnXX/Film2Doc/blob/main/film2doc/sprite-fright.md"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h7m4 0h9M2 9h3m4 0h10M6 14h8m4 0h4M2 19h2m4 0h3m4 0h7" stroke-width="2.5"/></svg><h3>四轨视听建档</h3><p>把镜头、画面、台词和声音写进同一份 Markdown，按时间码对照阅读。</p></a>
+<a href="archive.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 6 6m-14-10v-2m3 4V7m3 5v-2"/></svg><h3>离线检索与回看</h3><p>搜台词、动作或环境声，载入同版原片，跳回对应片段。</p></a>
+<a href="cases.html#sample"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8V3h5m8 0h5v5m0 8v5h-5M8 21H3v-5"/><rect x="7" y="8" width="10" height="8" rx="1"/></svg><h3>动态取帧</h3><p>先检测切镜，再按需补帧，捕捉整秒之间一闪而过的画面。</p></a>
+<a href="cases.html#b"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="7" height="6" rx="1"/><rect x="15" y="15" width="7" height="6" rx="1"/><path d="M9 6h7a3 3 0 0 1 0 6H8a3 3 0 0 0 0 6h7"/></svg><h3>跨集拉片分析</h3><p>把档案交给 AI，追踪道具、人物关系和前后呼应，按集数和时间码回查。</p></a>
+
+  </section>
+  <section class="section container" id="films">
+    <div class="heading"><h2>多类型影视作品的建档实测</h2>
+      <a class="textlink" href="cases.html#index">查看全部实测<svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></div>
+    <div class="gallery"><a class="still jibaro" href="cases.html#jibaro">
+      <div class="photo"><img loading="lazy" src="stills/445b6ac025b25e5a0b3c.jpg" alt=""><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></div>
+      <h3>吉巴罗</h3><p>镜头切到骑士时，声音为什么变闷？</p>
+    </a>
+<a class="still tenet" href="cases.html#tenet">
+      <div class="photo"><img loading="lazy" src="stills/59b1d3c4fe65d98e90e2.jpg" alt=""><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></div>
+      <h3>信条</h3><p>417 毫秒的俯拍，补上撞车的一瞬。</p>
+    </a>
+<a class="still search" href="cases.html#search">
+      <div class="photo"><img loading="lazy" src="stills/0d3d09ac4575e7cf9362.jpg" alt=""><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></div>
+      <h3>网络谜踪</h3><p>一条打完又删掉的消息，能查到吗？</p>
+    </a>
+<a class="still bear" href="cases.html#bear">
+      <div class="photo"><img loading="lazy" src="stills/91222eed31b30000268c.jpg" alt=""><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></div>
+      <h3>熊家餐馆</h3><p>先听到出单机响，五秒后才看见纸条。</p>
+    </a>
+<a class="still up" href="cases.html#up">
+      <div class="photo"><div class="panels"><div><img loading="lazy" src="stills/up-14.jpg" alt=""></div><div><img loading="lazy" src="stills/up-21.jpg" alt=""></div><div><img loading="lazy" src="stills/up-28.jpg" alt=""></div></div><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></div>
+      <h3>人生七年</h3><p>隔了 21 年，同一句格言再次响起。</p>
+    </a>
 </div>
-<p class="zh">Blender Studio 开放授权动画短片《Sprite Fright》节选。Film2Doc 建档后，离线回放时四轨记录随画面同步滚动。10 分半的原片留下了 218 条镜头、276 条画面、110 条台词和 112 条声音记录。</p>
-<p class="en">In this excerpt from Blender Studio’s open movie <em>Sprite Fright</em>, the four tracks scroll in sync with the film. The full 10½-minute record contains 218 shots, 276 visual descriptions, 110 lines of dialogue and 112 sound entries.</p>
-<a href="cases.html" data-page><span class="zh">多类型影视作品的建档实测 →</span><span class="en">Field tests across films and series →</span></a>
+  </section>
+  <section class="section container work" id="workflow">
+    <div><h2>一部影片如何建档</h2>
+    <ol><li><h3>准备原片</h3><p>本地工具检查音画是否同步，检测切镜，把每一段的时间码对齐到原片。</p></li><li><h3>分段理解，接续前情</h3><p>模型一次能处理的内容有限。每段检查通过后，程序把人物、前情和未解的问题带入下一段。</p></li><li><h3>回看全片，修订档案</h3><p>后面的剧情可能揭示开场的说话人。对照原片复核早期记录，保留原始判断，再把修订合入最终稿。</p></li></ol>
+    <a class="textlink" href="workflow.html#work">了解完整工作流<svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></div>
+    <a class="diagram" href="media/workflow.svg" target="_blank" rel="noopener">
+      <picture><source media="(max-width:600px)" srcset="media/workflow-mobile.svg">
+      <img src="media/workflow.svg" width="1000" height="1054" loading="lazy" alt="放大查看 Film2Doc 工作流图"></picture>
+      <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg>
+    </a>
+  </section>
+  <section class="section container" id="start">
+    <h2>快速开始</h2>
+    <div class="choices">
+      <article><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 6 6m-14-10v-2m3 4V7m3 5v-2"/></svg><h3>在线体验</h3>
+        <p>在浏览器里检索《Sprite Fright》的 716 条记录，无需安装。</p>
+        <a class="textlink" href="archive.html">检索完整档案<svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
+        <a class="textlink" href="https://github.com/iPwnXX/Film2Doc/blob/main/film2doc/sprite-fright.md">阅读 Markdown<svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></a></article>
+      <article><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M6 4v16M18 4v16M2 9h4M2 15h4M18 9h4M18 15h4"/></svg><h3>下载完整演示</h3>
+        <p>用本机播放器同步查看 10 分半的原片和四轨记录。下载后请完整解压。</p>
+        <a class="textlink" href="https://github.com/iPwnXX/Film2Doc/releases/latest/download/Film2Doc-Demo.zip">下载演示包<svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg></a>
+        <a class="textlink" href="watch.html">先看 02:12 节选<svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke="none" d="M6 4.5q0-2 1.8-1L21 11q1.6 1 0 2L7.8 20.5q-1.8 1-1.8-1Z"/></svg></a></article>
+      <article><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6C9 4 6 3 2 4v15q5-1 10 2 5-3 10-2V4q-5-1-10 2v15"/></svg><h3>给自己的影片建档</h3>
+        <p>在 macOS 或 Linux 上准备 Python 3.12+ 和 FFmpeg，按指南完成首次建档。</p>
+        <a class="textlink" href="play.html#setup">打开使用指南<svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
+        <a class="textlink" href="https://github.com/iPwnXX/Film2Doc/archive/refs/heads/main.zip">下载源码包<svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg></a></article>
+    </div>
+  </section>
+  <section class="section container faq" id="faq"><h2>常见问题</h2>
+    <div><details><summary>和普通视频转文字有什么区别？<svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-8-8v16"/></svg></summary><p>除了对白，Film2Doc 还记录切镜、人物动作、屏幕文字和环境声。即使一段戏没有对白，也可以按画面和声音查找。</p></details>
+<details><summary>可以处理长电影和整季剧集吗？<svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-8-8v16"/></svg></summary><p>可以。长片按时间顺序分段，剧集按集建档。已有长片和整季剧集的实测，使用的工作流版本和抽查范围各不相同。</p></details>
+<details><summary>可以用哪些模型？<svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-8-8v16"/></svg></summary><p>已试过 Antigravity 中的 Gemini、通过 Codex 或 API 使用 GPT，以及由 Claude Code 主导、搭配 Codex 或 Gemini 听音。记录对白和环境声时，至少需要一个能听原声的模型。</p></details>
+<details><summary>建档后可以完全离线使用吗？<svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-8-8v16"/></svg></summary><p>下载档案后，阅读、检索、回看和取帧都能离线进行。回看和取帧需要同版原片。使用在线模型建档或继续提问时仍需联网。</p></details>
+<details><summary>生成的 Markdown 能用来做什么？<svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-8-8v16"/></svg></summary><p>可以直接阅读四轨记录、分段理解和全片总结，也可以把档案交给新的 AI 对话，按时间码回查剧情、镜头和人物关系。</p></details>
+<details><summary>可以把 AI 记录当作原片逐字稿吗？<svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-8-8v16"/></svg></summary><p>模型可能概括歌词或部分台词，也可能漏听、错听或认错说话人。引用前请对照原片核实。请只处理有权访问的影片，提交素材前核对服务的数据设置和条款。</p></details>
+
+    <a class="textlink" href="codex-harness.html">查看模型接入实测<svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></div>
+  </section>
 </main>
-<footer>
-<a href="https://studio.blender.org/projects/sprite-fright/pages/about/">Sprite Fright (2021)</a> © Blender Foundation | <a href="https://studio.blender.org/">studio.blender.org</a>, licensed under <a href="https://creativecommons.org/licenses/by/1.0/">CC BY 1.0</a>.
-<p class="zh">预览节选原片 00:13.625–02:25.625，缩放后叠加记录和波形。Film2Doc 和 Blender 无隶属关系，也未获其背书。</p>
-<p class="en">The preview scales an excerpt (00:13.625–02:25.625) and adds timed notes and a waveform. Film2Doc is not affiliated with or endorsed by Blender.</p>
-</footer>
-<script>
-const lang=document.documentElement.lang==='en'?'en':'zh';
-if(lang==='en')for(const a of document.querySelectorAll('[data-page]'))a.search='?lang=en';
-const player=document.querySelector('video');
-player.poster='player-'+lang+'.jpg';
-player.src='four-tracks-'+lang+'.mp4';
-</script>
-</body>
-</html>
+<footer><div class="container">
+  <div class="endline"><strong>Film2Doc</strong>
+  <a href="https://github.com/iPwnXX/Film2Doc">GitHub</a><a href="https://github.com/iPwnXX/Film2Doc/blob/main/LICENSE">Apache 2.0</a>
+  <a href="cases.html#limits">已知局限</a>
+  <a href="https://github.com/iPwnXX/Film2Doc/issues">问题反馈</a></div>
+  <p><a href="https://studio.blender.org/projects/sprite-fright/pages/about/">Sprite Fright (2021)</a> © Blender Foundation · <a href="https://studio.blender.org/">studio.blender.org</a> · <a href="https://creativecommons.org/licenses/by/1.0/">CC BY 1.0</a>. 预览截取原片 00:13.625–02:25.625，缩放后叠加记录和波形。Film2Doc 与 Blender 无隶属关系，也未获其背书。</p>
+  <p>项目代码采用 Apache 2.0 许可。影视画面的权利归各自权利人所有。</p>
+</div></footer>
+</body></html>
