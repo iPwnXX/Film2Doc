@@ -249,12 +249,13 @@ def demo(out, lang="zh"):
     from .viewer import build
     out=Path(out).expanduser().resolve()
     if out.exists() and any(out.iterdir()):
-        raise ValueError(f"已有演示或其他文件。请打开已有 index.html，或用 --out 选空目录。{out}")
+        raise ValueError(f"Choose an empty directory: {out}" if lang == "en" else f"已有演示或其他文件。请打开已有 index.html，或用 --out 选空目录。{out}")
     out.mkdir(parents=True,exist_ok=True)
     video=out/"night.mp4"
-    print("正在本机绘制并合成 20 秒短片《夜航》… / Rendering Night Crossing locally…",flush=True)
+    print("Rendering Night Crossing locally…" if lang=="en" else "正在本机绘制并合成 20 秒短片《夜航》…",flush=True)
     movie(video)
-    doc=out/"最终稿.md"
+    from core.output import LAYOUTS
+    doc=out/LAYOUTS[lang].document
     doc.write_bytes(Path(__file__).with_name("story."+lang+".md").read_bytes())
     title="夜航 · 分镜示例" if lang=="zh" else "Night Crossing · storyboard"
     build(doc,out/"index.html",video,title,lang)

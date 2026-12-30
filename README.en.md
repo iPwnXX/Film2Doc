@@ -55,11 +55,11 @@ At least one model needs the original audio to pick up tone, off-screen voices a
 
 ## Quick start
 
-Download the [full demo](https://github.com/iPwnXX/Film2Doc/releases/latest/download/Film2Doc-Demo.zip) · [Source ZIP](https://github.com/iPwnXX/Film2Doc/releases/latest/download/Film2Doc.zip)
+Download the [full demo v0.1.0](https://github.com/iPwnXX/Film2Doc/releases/latest/download/Film2Doc-Demo.zip) · [Current source ZIP](https://github.com/iPwnXX/Film2Doc/archive/refs/heads/main.zip)
 
 <kbd>macOS / Linux</kbd> · <kbd>Python 3.12+</kbd> · <kbd>FFmpeg + ffprobe</kbd>
 
-Extract `Film2Doc.zip` and open the folder containing this README in Codex. The [Film2Doc skill](.agents/skills/film2doc/SKILL.md) is included.
+For language settings, extract the current source ZIP linked above. The demo contains an older copy. Open the folder containing this README in Codex. The [Film2Doc skill](.agents/skills/film2doc/SKILL.md) is included.
 
 > Follow START.en.md to install Film2Doc in this project and check its dependencies. Open the Sprite Fright example and find the girl greeting the snail. If the film is available, capture a frame of her crouching down with its source details. Leave my videos untouched.
 
@@ -74,20 +74,22 @@ source .venv/bin/activate
 python3 -m pip install .
 python3 -m core.doctor --ai codex
 python3 -m film2doc demo --lang en
-python3 -m film2doc find work/demo/最终稿.md Snail --track speech
+python3 -m film2doc find work/demo/final.md Snail --track speech
 ```
 
-Open `work/demo/index.html`. If you have the full demo, extract the enclosed source ZIP inside `Demo` so the command finds the film automatically. You can also choose a matching local video in the player. [Frame capture and other commands](START.en.md)
+Open `work/demo/index.html`. If you have the full demo, extract the current source ZIP inside `Demo` so the command finds the film automatically. You can also choose a matching local video in the player. [Frame capture and other commands](START.en.md)
 
 </details>
 
 ### Archive your own video
 
+The project skill detects your conversation language. Save English across projects with `python3 -m film2doc config --lang en`. Replace `en` with `zh` for Chinese or `auto` to resume detection. This affects new archives. Dialogue and on-screen text keep their original wording.
+
 Choose a short clip you have permission to share with your AI provider. Save it as `work/clip.mp4`. Processing sends images and audio to the selected service and counts against your usage allowance. Here’s a sample request for Codex.
 
 > Use Film2Doc to archive work/clip.mp4. Tell me where the images and audio will go and estimate the time and usage if possible. Wait for me to confirm the scope. Then watch the clip, check and seal the source notes, and generate the final document. Tell me where it is and flag anything uncertain.
 
-The [guide](START.en.md) saves your first record at `work/film1/04_最终稿/最终稿.md` (final document). Sealing checks file completeness and preserves the original notes. You can apply corrections separately and rebuild the document. Keep the video and workspace for replay and frame capture.
+The [guide](START.en.md) saves your first record at `work/film1/04_final/final.md` (final document). Sealing checks file completeness and preserves the original notes. You can apply corrections separately and rebuild the document. Keep the video and workspace for replay and frame capture.
 
 ## Working with a record
 

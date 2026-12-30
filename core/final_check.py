@@ -10,6 +10,7 @@ from collections import Counter
 from pathlib import Path
 
 from .common import HarnessError
+from .output import layout
 from .final import CODED, KIND, LABEL, LATE, LOG, OWN, SAY, TEXTS, TIMES, WHO, clock, flat, sentences
 
 TRACK_FILES = tuple(f"tracks/{t}.jsonl" for t in KIND)
@@ -47,7 +48,7 @@ class Check:
                 self.lines.setdefault(x[2:].split("｜", 1)[0], []).append(x[2:])
         self.cast = _load(self.run / "cast.json")
         self.alias, self.label = self.cast.get("alias") or {}, dict(self.cast.get("labels") or {})
-        rows = [*_load(self.run / "revisions.jsonl"), *_load(self.run.parent / LOG)] if rows is None else rows
+        rows = [*_load(self.run / "revisions.jsonl"), *_load(self.run.parent / layout(self.run).corrections)] if rows is None else rows
         off = {x["id"] for x in rows if x.get("adopt") is False}
         for x in reversed(rows):  # 撤回也能再被撤回，从后往前看
             if x["id"] not in off and x.get("op") == "retract" and OWN.fullmatch(str(x.get("target_id"))):
@@ -416,10 +417,11 @@ class Check:
 
     def afterwards(self):
         """看完整部才写的人物小传和小结，存在底稿旁边的 02_观测 里：文件在，就要一字不少，还要放在会提前透露的那部分；不在，就要写明。"""
-        d, head = self.run.parent / "02_观测", self.text.split("\n## ", 1)[0]
+        paths = layout(self.run)
+        d, head = self.run.parent / paths.observations, self.text.split("\n## ", 1)[0]
         early = self.text.partition(f"\n# {LATE}\n")[0]
         led = lambda i, *v: f"\n- {i}｜" in early or any(len(x) > 20 and x in early for x in map(flat, v))  # 各段里多抄了一份的
-        for name, what in (("人物小传.json", "人物小传"), ("本集小结.md", "小结")):
+        for name, what in ((paths.profiles, "人物小传"), (paths.recap, "小结")):
             f = d / name
             if not f.exists():
                 if f"看完整部后写的{what}" not in head:
