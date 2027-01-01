@@ -251,7 +251,7 @@
         <rect width="197" height="133" rx="14" fill="#e1f2e8" stroke="#85b99a"/>
         <use xlink:href="#doc" x="18" y="17" color="#116944"/>
         <path class="flow" style="stroke:#116944" d="M150 29l6 6 13-14"/>
-        <text x="19" y="74" class="step done">最终稿.md</text><text x="19" y="104" class="note">可检索，能回查原片</text>
+        <text x="19" y="74" class="step done">final.md</text><text x="19" y="104" class="note">可检索，能回查原片</text>
       </g>
     </g>
   </g>

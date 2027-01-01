@@ -10,7 +10,7 @@ from pathlib import Path
 
 from .common import HarnessError, atomic_write, dump_json, jsonl, load_json, read_jsonl
 
-FORMAT = 9  # 底稿格式版本，写进每份底稿的 meta.json。增删改字段都要加 1，并在 格式版本.md 和 draft_meta.HISTORY 各记一笔
+FORMAT = 9  # 底稿格式版本，写进每份底稿的 meta.json。增删改字段都要加 1，并在 format-version.md 和 draft_meta.HISTORY 各记一笔
 WRITABLE = 4  # 这一版格式起的底稿可以接着写：5 只多一种依据，6 只去掉验证码、多几个可选值，旧内容照样合规。以后改动会让旧内容不合规时，把它提到新版本
 VERSION = f"oaa-event/{FORMAT}"
 TRACKS = ("shot", "speech", "visual", "sound")

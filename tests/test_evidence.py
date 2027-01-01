@@ -284,7 +284,7 @@ class NoAnswersInExamples(unittest.TestCase):
     def test_pointers_to_the_shared_rules_still_hold(self):
         """同一条只写一处，调用卡用“见通用规则某处”指过去；那边改了标题，这里要跟着改。"""
         from core import cut_review, schema
-        rules = next(f for p in Path(__file__).resolve().parents for f in [p / "rules/看片通用规则.md"] if f.exists()).read_text(encoding="utf-8")
+        rules = next(f for p in Path(__file__).resolve().parents for f in [p / "rules/viewing-rules.md"] if f.exists()).read_text(encoding="utf-8")
         said = "\n".join([*un.HOW["people"], *un.SERIES, *un.LESS, *schema.brief(schema.TRACKS)["notes"], *cut_review.BRIEF["rules"]])
         part = {m[0][3]: m[0] for m in re.finditer(r"(?ms)^## .*?(?=^## |\Z)", rules)}
         for title in re.findall("通用规则“([^”]+)”", said):

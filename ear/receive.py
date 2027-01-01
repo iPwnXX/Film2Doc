@@ -27,7 +27,7 @@ def lines(f):
 
 def sealed(run):
     """和 core/common.py 的同名函数一个判断：旁边目录里的校验清单列着这份底稿的计划或回执，而且全部对得上。"""
-    for f in run.parent.glob("*/校验清单.sha256"):
+    for f in (p for name in ("checksums.sha256", "校验清单.sha256") for p in run.parent.glob("*/" + name)):
         rows = [x.split(maxsplit=1) for x in f.read_text(encoding="utf-8", errors="replace").splitlines()]
         want = {x[1].strip().removeprefix("*").removeprefix("./").removeprefix(run.name + "/"): x[0] for x in rows if len(x) == 2}
         mine = [n for n in want if n == "workplan.json" or n.startswith("receipts/")]

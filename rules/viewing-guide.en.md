@@ -1,6 +1,6 @@
 # Watching guide
 
-[中文](看片做法.md) | English
+[中文](viewing-guide.md) | English
 
 For the AI that watches and the person who sets it up. The steps are the same for every setup. Only the section "How to watch and listen" differs.
 
@@ -64,9 +64,9 @@ To watch only a part, add `--start-ms` and `--end-ms` to `plan`, both in millise
 
 Open the AI you use in the root of this repository, with its default permissions. Do not loosen them for this. Give it this text:
 
-> Read `rules/看片做法.en.md` and `rules/看片通用规则.md` in full. Using the setup "X watches, Y listens", start from the next window reported by `status`, watch window by window to the end, and seal the record. Run `source ./env.sh` before every command. Whether a tool is installed is decided by `python3 -m core.doctor`. Do not look up anything about the film.
+> Read `rules/viewing-guide.en.md` and `rules/viewing-rules.md` in full. Using the setup "X watches, Y listens", start from the next window reported by `status`, watch window by window to the end, and seal the record. Run `source ./env.sh` before every command. Whether a tool is installed is decided by `python3 -m core.doctor`. Do not look up anything about the film.
 
-The shared rules are written in Chinese. Follow the output language in the task card. Write original notes, uncertainties, character descriptions and summaries in that language. Preserve original dialogue and visible text. For English plans, use character_profiles.json and recap.md inside the observations folder when requested.
+The shared rules are written in Chinese. Follow the output language in the task card. Write original notes, uncertainties, character descriptions and summaries in that language. Preserve original dialogue and visible text. For new plans in either language, use character_profiles.json and recap.md inside the observations folder when requested.
 
 ## 3. Watch window by window, done by the AI
 
@@ -88,7 +88,7 @@ This is the only part that differs between setups.
 
 **Codex watches and listens itself**
 - Get the contact sheets first: `python3 -m core.cli cutsheet --source "$SRC" --timeline "$TL" --run "$RUN" --win w0001 --out "$MEDIA/sheets"`
-- Then follow [receiving the original sound directly](../ear/直接收原声.md) (in Chinese) to bring sheets and sound into the conversation, including lip sheets and close-ups. A sheet can get lost on the way, so after every send use `received` to report what you really saw and heard, and send the missing ones again. The answer is accepted only when nothing is missing.
+- Then follow [receiving the original sound directly](../ear/direct-audio.md) (in Chinese) to bring sheets and sound into the conversation, including lip sheets and close-ups. A sheet can get lost on the way, so after every send use `received` to report what you really saw and heard, and send the missing ones again. The answer is accepted only when nothing is missing.
 
 **Gemini watches and listens itself**
 - The card gives `file` and `VideoOptions`. Open that file under `$MEDIA/` with the file reading tool `read_file` and copy `VideoOptions` as it is. Picture and sound arrive together.
@@ -98,7 +98,7 @@ This is the only part that differs between setups.
 - If the film has a high bitrate, `plan` stops with the message “超出渠道约束” (over the channel's limits). Make a smaller copy in the terminal, point `SRC` in `env.sh` to it, choose a new `WORK`, and start the preparation again:
 
   ```bash
-  ffmpeg -i INPUT.mp4 -map 0:v:0 -map 0:a:0 -vf "scale=-2:'min(1080,ih)'" -c:v libx264 -crf 23 -maxrate 1500k -bufsize 3000k -pix_fmt yuv420p -c:a aac -b:a 128k work/clip.mp4
+  ffmpeg -i source.mp4 -map 0:v:0 -map 0:a:0 -vf "scale=-2:'min(1080,ih)'" -c:v libx264 -crf 23 -maxrate 1500k -bufsize 3000k -pix_fmt yuv420p -c:a aac -b:a 128k work/clip.mp4
   ```
 
 **Claude watches, Codex listens**
@@ -119,7 +119,7 @@ A sealed record is not changed any more. Next, build the final version, the one 
 python3 -m core.cli final --run "$RUN"
 ```
 
-Mistakes found later are written as separate revisions, as described in [how to write a revision](怎么写修订.md) (in Chinese). Then run the command above again. Do not edit the final version directly: rebuilding overwrites it. For what each field means, see the [format of the final version](最终稿格式.md) (in Chinese).
+Mistakes found later are written as separate revisions, as described in [how to write a revision](revisions.md) (in Chinese). Then run the command above again. Do not edit the final version directly: rebuilding overwrites it. For what each field means, see the [format of the final version](final-format.md) (in Chinese).
 
 ## Parts of the general rules you can ignore
 

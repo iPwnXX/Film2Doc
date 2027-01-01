@@ -655,7 +655,7 @@ class Search(Base):
 
     def test_the_guide_example_really_works(self):
         """给别的 AI 看的那页里的例子，照抄就能收。"""
-        page = next((x for p in Path(__file__).resolve().parents for x in (p / "docs" / "怎么写修订.md", p / "rules" / "怎么写修订.md") if x.exists()), None)
+        page = next((x for p in Path(__file__).resolve().parents for x in (p / "docs" / "revisions.md", p / "rules" / "revisions.md") if x.exists()), None)
         if page is None:
             self.skipTest("这份仓库没带《怎么写修订》")
         page = page.read_text(encoding="utf-8")
