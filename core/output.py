@@ -1,5 +1,5 @@
 """Output paths belong to the frozen plan. Old plans always use the original layout."""
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 from .common import load_json
@@ -22,22 +22,28 @@ class Layout:
     materials: str
     cleanup: str
     early_cleanup: str
+    notes: str
 
 
-ZH = Layout("zh", "01_底稿", "02_观测", "03_封存", "04_最终稿", "最终稿.md",
+LEGACY_ZH = Layout("zh", "01_底稿", "02_观测", "03_封存", "04_最终稿", "最终稿.md",
             "修订记录.jsonl", "核查程度.json", "校验清单.sha256", "待封存.json",
-            "人物小传.json", "本集小结.md", "写卷/总述材料.md", "拼图清理.jsonl", "拼图提前清理.jsonl")
+            "人物小传.json", "本集小结.md", "写卷/总述材料.md", "拼图清理.jsonl", "拼图提前清理.jsonl", "说明.json")
 EN = Layout("en", "01_draft", "02_observations", "03_seal", "04_final", "final.md",
             "corrections.jsonl", "verification.json", "checksums.sha256", "pending.json",
-            "character_profiles.json", "recap.md", "notes/summary.md", "cleanup.jsonl", "early_cleanup.jsonl")
+            "character_profiles.json", "recap.md", "notes/summary.md", "cleanup.jsonl", "early_cleanup.jsonl", "notes.json")
+ZH = replace(EN, language="zh")
+MANIFESTS = (EN.manifest, LEGACY_ZH.manifest)
 LAYOUTS = {layout.language: layout for layout in (EN, ZH)}
 
 
 def layout(run):
     path = Path(run) / "workplan.json"
-    if not path.is_file():
-        return ZH
-    return LAYOUTS[load_json(path).get("output_language", "zh")]
+    plan = load_json(path) if path.is_file() else {}
+    language = plan.get("output_language", "zh")
+    # Both pre-language and localized Chinese plans predate the shared paths.
+    if language == "zh" and "output_layout" not in plan:
+        return LEGACY_ZH
+    return LAYOUTS[language]
 
 
 # Display aliases only. Corrections keep the original keys used by the ledger.

@@ -166,6 +166,10 @@ def _by_frame(rows, tl, path):
 
 
 def cmd_plan(a):
+    if not a.output_language:
+        from film2doc.config import resolve
+        a.output_language = resolve()["language"]
+
     src = load_json(a.timeline)
     cuts = _by_frame(_anchors(a.cuts, src["sha256"]) if a.cuts else [], src, _source(a))
     anchors = _by_frame([x for f in a.anchors or () for x in _anchors(f, src["sha256"])], src, _source(a))
@@ -911,7 +915,7 @@ def cmd_remerge(a):
         shutil.copyfile(d / "merge_log.jsonl", out / "merge_log.jsonl")
     note = dict(rules=[was, workplan.RULES], source=run.name, changed=[i for i, e in new.items() if i in old and old[i] != e], gone=[i for i in old if i not in new], added=[i for i in new if i not in old],
                 long_shots=[i for i, e in new.items() if e["track"] == "shot" and (e.get("ext") or {}).get("parts")])
-    dump_json(out / ("notes.json" if layout(a.run).language == "en" else "说明.json"), note)
+    dump_json(out / layout(a.run).notes, note)
     _emit({k: len(v) if k in ("changed", "gone", "added") else v for k, v in note.items()} | dict(out=str(out)))
 
 
@@ -1173,7 +1177,7 @@ def main(argv=None) -> int:
     q.add_argument("--start-ms", type=int, default=0); q.add_argument("--end-ms", type=int); q.add_argument("--device", choices=("mps", "cpu"), default="mps")
     q.add_argument("--python", default=str(music_anchors.DEMUCS_PY)); q.add_argument("--keep-stem", action="store_true", help="保留伴奏轨 FLAC 供人听辨")
     q = add("plan", cmd_plan, "生成并冻结 workplan.json", True)
-    q.add_argument("--output-language", choices=("zh", "en"), help="Language of archive notes and filenames")
+    q.add_argument("--output-language", choices=("zh", "en"), help="Language of draft notes and the final document")
     q.add_argument("--timeline", required=True); q.add_argument("--channel", required=True); q.add_argument("--run", required=True)
     q.add_argument("--direct", action="store_true", help="看片的对话自己收图、收声音：每张图、每截声音都要回报收到了，才能交卷")
     q.add_argument("--cuts"); q.add_argument("--anchors", action="append", help="可重复给多份"); q.add_argument("--start-ms", type=int, default=0); q.add_argument("--end-ms", type=int)
@@ -1232,25 +1236,25 @@ def main(argv=None) -> int:
     q.add_argument("--out", required=True); q.add_argument("--at", nargs="+", required=True, metavar="起-止@X,Y,S", help="本窗局部毫秒；X,Y,S 是脸的中心和取景宽度，占画面的比例"); q.add_argument("--width", type=int, default=220)
     q.add_argument("--step", type=float, help="每格隔多少毫秒；不写就按长短自动定")
     q.add_argument("--tools", help="已不起作用，只为旧命令还能运行")
-    q = add("seal", cmd_seal, "收工检查通过后封存；没通过就拒绝。要运行两次：先核对，再封"); q.add_argument("--run", required=True); q.add_argument("--out", required=True, help="03_封存 目录")
-    q.add_argument("--obs", help="02_观测 目录，不写就用环境变量 OBS"); q.add_argument("--once", action="store_true", help="程序自己收尾时用：一次封好")
+    q = add("seal", cmd_seal, "收工检查通过后封存；没通过就拒绝。要运行两次：先核对，再封"); q.add_argument("--run", required=True); q.add_argument("--out", required=True, help="封存目录 $SEAL")
+    q.add_argument("--obs", help="观测目录 $OBS，不写就用环境变量 OBS"); q.add_argument("--once", action="store_true", help="程序自己收尾时用：一次封好")
     q = add("remerge", cmd_remerge, "封存过的底稿，按现在的合并规则另出一份四条轨道，原件不动"); q.add_argument("--run", required=True); q.add_argument("--out", required=True, help="新目录，不能在原底稿里面")
     q = add("asks", cmd_asks, "全部看完、封存之前，单独过一遍还挂着的疑问：列出来，或交结论"); q.add_argument("--run", required=True); q.add_argument("--file", help="有了结论的几条，{\"close\": [...]}"); q.add_argument("--echoes", help="最后几场和前情对过的结果，{\"echoes\": [...]}，单独存，不改底稿")
     q = add("split", cmd_split, "收尾时把漏拆了一刀的镜头拆成几条，写进修订记录；封存前才能用"); q.add_argument("--run", required=True)
     q.add_argument("--file", required=True, help='{"id": "镜头编号", "at": 那一窗的局部毫秒, "shots": [{"observation": "前一段"}, {"observation": "后一段", "on_screen": ["称呼"]}], "why": "怎么看出来的"}；几刀就把 at 写成一列')
     q = add("summary", cmd_summary, "收尾最后一步：重写全片总述。先不带 --file 运行，理出材料、印怎么写；写好再交"); q.add_argument("--run", required=True); q.add_argument("--file", help="写好的总述")
-    q.add_argument("--obs", help="02_观测 目录，材料放在它的 写卷 里；不写就用环境变量 OBS")
-    q = add("revise", cmd_revise, "封存以后添修订：写进底稿旁边的 修订记录.jsonl，首稿不动；看片的 AI 不用"); q.add_argument("--run", required=True); q.add_argument("--who", required=True, help="谁改的")
+    q.add_argument("--obs", help="观测目录 $OBS，材料路径由计划决定；不写就用环境变量 OBS")
+    q = add("revise", cmd_revise, "封存以后添修订：写进底稿旁边的修订记录，首稿不动；看片的 AI 不用"); q.add_argument("--run", required=True); q.add_argument("--who", required=True, help="谁改的")
     q.add_argument("--file", required=True, help="一列修订，写法见《怎么写修订》")
     q = add("related", cmd_related, "写修订前，列出一个人或几个字牵连的全部条目；看片的 AI 不用"); q.add_argument("--run", required=True); q.add_argument("word", help="称呼、人物编号，或正文里的几个字")
     q = add("checked", cmd_checked, "登记这份底稿核查到什么程度；看片的 AI 不用"); q.add_argument("--run", required=True); q.add_argument("--level", required=True, choices=final.LEVELS)
     q.add_argument("--report", required=True, help="核查报告，从工程根目录写起，或者从底稿旁边写起"); q.add_argument("--who", required=True, help="谁核查的"); q.add_argument("--note", help="补一句，比如抽了多少条"); q.add_argument("--on", help="哪天核查的，如 2027-01-31；不写就是今天")
-    q = add("final", cmd_final, "首稿加修订记录，生成最终稿，随时可以重做；看片的 AI 不用"); q.add_argument("--run", required=True); q.add_argument("--out", help="不写就放在底稿旁边的 04_最终稿")
+    q = add("final", cmd_final, "首稿加修订记录，生成最终稿，随时可以重做；看片的 AI 不用"); q.add_argument("--run", required=True); q.add_argument("--out", help="不写就放在底稿旁边的最终稿目录")
     q = add("early", cmd_early, "列出最终稿正文里比登记那一刻更早出现的称呼，供核查；看片的 AI 不用"); q.add_argument("--run", required=True)
     q = add("tidy", cmd_tidy, "封存后清掉能重新取图的拼图，其他文件不碰", True); q.add_argument("--timeline", required=True); q.add_argument("--run", required=True)
-    q.add_argument("--media", required=True, help="切片和拼图所在的目录"); q.add_argument("--seal", required=True, help="03_封存 目录"); q.add_argument("--obs", required=True, help="02_观测 目录，清理清单写在这里"); q.add_argument("--dry", action="store_true", help="只列出会删什么，不真删")
+    q.add_argument("--media", required=True, help="切片和拼图所在的目录"); q.add_argument("--seal", required=True, help="封存目录 $SEAL"); q.add_argument("--obs", required=True, help="观测目录 $OBS，清理清单写在这里"); q.add_argument("--dry", action="store_true", help="只列出会删什么，不真删")
     q = add("tidyearly", cmd_tidyearly, "长片没看完、硬盘又紧时，由管空间的人清掉早就交卷的窗的普通拼图；看片的 AI 不要运行", True); q.add_argument("--timeline", required=True)
-    q.add_argument("--run", required=True); q.add_argument("--media", required=True); q.add_argument("--obs", required=True, help="02_观测 目录，清单写在这里")
+    q.add_argument("--run", required=True); q.add_argument("--media", required=True); q.add_argument("--obs", required=True, help="观测目录 $OBS，清单写在这里")
     q.add_argument("--keep", type=int, default=3, help="最近交卷的几窗不动"); q.add_argument("--dry", action="store_true", help="只算能腾多少，不真的删")
     q = add("facecard", cmd_facecard, "各窗看完后，印出看脸比对的名单和规则"); q.add_argument("--run", required=True); q.add_argument("--out")
     q = add("facesheet", cmd_facesheet, "看脸比对用的拼图：整幅一张 6 格，放大脸一张 12 格", True); q.add_argument("--timeline", required=True)

@@ -61,8 +61,8 @@ def sealed(run) -> bool:
     """底稿封存了没有：旁边的目录里有它的校验清单。封存过的，任何命令都不许顺手往里写。
     清单里真列着这份底稿的计划或回执，而且列着的全部对得上才算；空的、乱码的、列着别的文件的、别的底稿的，都不算。"""
     run = Path(run).resolve()
-    from .output import LAYOUTS
-    for f in (p for item in LAYOUTS.values() for p in run.parent.glob("*/" + item.manifest)):
+    from .output import MANIFESTS
+    for f in (p for name in MANIFESTS for p in run.parent.glob("*/" + name)):
         rows = [x.split(maxsplit=1) for x in f.read_text(encoding="utf-8", errors="replace").splitlines()]
         want = {x[1].strip().removeprefix("*").removeprefix("./").removeprefix(run.name + "/"): x[0] for x in rows if len(x) == 2}
         mine = [n for n in want if n == "workplan.json" or n.startswith("receipts/")]

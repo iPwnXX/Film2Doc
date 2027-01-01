@@ -250,6 +250,7 @@ def build(source: dict, channel: str, cuts=(), anchors=(), start_ms=0, end_ms=No
                 pcm=spec.get("pcm"), overlap_ms=ov, windows=wins, **(dict(silent=True) if silent else {}), **(dict(direct=True) if direct else {}), **(dict(music=music) if music and not silent else {}), **(dict(stops=ends, span_ms=list(span_ms)) if ends else {}), **(dict(components=components) if components else {}))
     if output_language is not None:
         plan["output_language"] = output_language
+        plan["output_layout"] = "english"
     plan["plan_sha256"] = sha(canonical(plan))
     return validate(plan)
 

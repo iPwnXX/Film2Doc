@@ -76,7 +76,7 @@ source .venv/bin/activate
 python3 -m pip install .
 python3 -m core.doctor --ai codex
 python3 -m film2doc demo --lang zh
-python3 -m film2doc find work/demo/最终稿.md Snail --track speech
+python3 -m film2doc find work/demo/final.md Snail --track speech
 ```
 
 打开 `work/demo/index.html`。如果有完整演示包，把最新版源码包解压在 `Demo` 下，运行示例时就能自动找到影片。其他位置的片源可在回看页选择。[取图和常用命令](START.md)
@@ -85,13 +85,13 @@ python3 -m film2doc find work/demo/最终稿.md Snail --track speech
 
 ### 给自己的影片建档
 
-项目技能会根据对话语言设置新档案的语言。要固定为中文，运行 `python3 -m film2doc config --lang zh`。把 `zh` 换成 `en` 可固定为英文，换成 `auto` 恢复自动识别。已有档案沿用原设置，片中台词和画面文字保留原文。
+新档案的目录和文件名统一用英文。底稿描述和最终稿正文使用同一种语言。项目技能会根据对话语言设置新档案的语言。要固定为中文，运行 `python3 -m film2doc config --lang zh`。把 `zh` 换成 `en` 可固定为英文，换成 `auto` 恢复自动识别。已有档案沿用原设置，片中台词和画面文字保留原文。
 
 把有权交给模型处理的短片放到 `work/clip.mp4`。看片会把画面和原声发给你选的 AI 服务，消耗账号额度。下面是给 Codex 的建档请求。
 
 > 用 Film2Doc 给 work/clip.mp4 建档。先告诉我画面和声音会发到哪里，大概需要多少时间和额度。等我确认范围再开始。看完后检查并封存底稿，生成最终稿。告诉我文件放在哪里，哪些地方还拿不准。
 
-按[使用指南](START.md)操作，第一份档案在 `work/film1/04_最终稿/最终稿.md`。封存会检查文件是否齐全，保留当时的底稿。后来发现的错另记修订，再生成最终稿。回放和取图还需要原片，请保留原片和工作目录。
+按[使用指南](START.md)操作，第一份档案在 `work/film1/04_final/final.md`。封存会检查文件是否齐全，保留当时的底稿。后来发现的错另记修订，再生成最终稿。回放和取图还需要原片，请保留原片和工作目录。
 
 ## 从档案查回原片
 
@@ -116,7 +116,7 @@ python3 -m film2doc find work/demo/最终稿.md Snail --track speech
 
 ## 文档与许可
 
-[建档过程与案例](https://ipwnxx.github.io/Film2Doc/workflow.html) · [看片流程](rules/看片做法.md) · [影视实测与已知局限](TESTED.md) · [首用反馈](FEEDBACK.md) · [第三方许可](THIRD_PARTY_NOTICES.md)
+[建档过程与案例](https://ipwnxx.github.io/Film2Doc/workflow.html) · [看片流程](rules/viewing-guide.md) · [影视实测与已知局限](TESTED.md) · [首用反馈](FEEDBACK.md) · [第三方许可](THIRD_PARTY_NOTICES.md)
 
 [Sprite Fright (2021)](https://studio.blender.org/projects/sprite-fright/pages/about/) © Blender Foundation | [studio.blender.org](https://studio.blender.org/), licensed under [CC BY 1.0](https://creativecommons.org/licenses/by/1.0/). 完整演示包保留原片，首页节选 00:13.625–02:25.625 并叠加四轨记录。静帧、原声、对白转写和截图中的影片内容沿用上述许可。Film2Doc 增加了时间码、记录与修订，和 Blender 无隶属关系，也未获其背书。
 

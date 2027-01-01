@@ -44,7 +44,7 @@ class Archive(unittest.TestCase):
         env = mock.patch.dict(os.environ, {"XDG_CONFIG_HOME": str(self.root / "preferences"), "LC_ALL": "zh_CN.UTF-8"})
         env.start()
         self.addCleanup(env.stop)
-        self.doc = self.root / "最终稿.md"
+        self.doc = self.root / "final.md"
         self.doc.write_text(SAMPLE, encoding="utf-8")
 
     def call(self, *argv, expect=0):
@@ -151,13 +151,15 @@ class Archive(unittest.TestCase):
                         "-f", "lavfi", "-i", "anoisesrc=color=pink:seed=334:duration=6", "-c:v", "ffv1", "-c:a", "pcm_s16le", str(film)], check=True)
         work = self.root / "first film"
         argv = ["prepare", "--source", film, "--work", work]
-        self.call(*argv)
-        plan = json.loads((work / "01_底稿" / "workplan.json").read_text(encoding="utf-8"))
+        self.call("config", "--detected", "en")
+        self.call(*argv, "--detected", "zh")
+        plan = json.loads((work / "01_draft" / "workplan.json").read_text(encoding="utf-8"))
         self.assertTrue(plan["direct"])
         self.assertEqual(plan["output_language"], "zh")
-        self.call("config", "--lang", "en")
+        self.assertIn("04_final/final.md", (work / "env.sh").read_text())
+        self.assertTrue(all(str(f.relative_to(work)).isascii() for f in work.rglob("*")))
         english = self.root / "English run"
-        self.call("prepare", "--source", film, "--work", english)
+        self.call("prepare", "--source", film, "--work", english, "--detected", "en")
         self.assertTrue((english / "02_observations").is_dir())
         self.assertIn("04_final/final.md", (english / "env.sh").read_text())
         self.call("config", "--lang", "zh")
@@ -165,6 +167,11 @@ class Archive(unittest.TestCase):
         with contextlib.redirect_stdout(io.StringIO()) as card:
             self.assertFalse(cli.main(["card", "--run", str(english / "01_draft"), "--win", "w0001"]))
         self.assertEqual(json.loads(card.getvalue())["output_language"], "en")
+        self.call("config", "--lang", "en")
+        with contextlib.redirect_stdout(io.StringIO()) as card:
+            self.assertFalse(cli.main(["card", "--run", str(work / "01_draft"), "--win", "w0001"]))
+        self.assertEqual(json.loads(card.getvalue())["output_language"], "zh")
+        self.assertIn("中文", json.loads(card.getvalue())["writing"])
         self.assertFalse(config.on(plan, "asr"))
         self.assertTrue((work / "env.sh").is_file())
         self.call(*argv, expect=1)
@@ -220,10 +227,61 @@ class Archive(unittest.TestCase):
         self.assertIn('href="final.md"', (d / "index.html").read_text())
         self.assertTrue(self.call("find", d / "final.md", "Snail", "--track", "speech")[0])
         self.call("demo", "--out", self.root / "other", "--lang", "zh")
-        self.assertTrue((self.root / "other/最终稿.md").is_file())
+        self.assertTrue((self.root / "other/final.md").is_file())
         page = self.root / "review.html"
         self.call("player", self.doc, "--out", page)
         self.assertIn('"lang":"en"', page.read_text())
+
+    def test_preference_and_one_off_override(self):
+        self.call("config", "--lang", "zh")
+        for n, (args, lang) in enumerate(((["--detected", "en"], "zh"), (["--lang", "en"], "en"))):
+            out = self.root / str(n)
+            with mock.patch("film2doc.harbour.demo") as demo:
+                self.call("demo", "--test-clip", "--out", out, *args)
+                demo.assert_called_once_with(out, lang)
+        self.assertEqual(json.loads(self.call("config")[0])["language"], "zh")
+
+    def test_existing_layouts(self):
+        from core.output import layout
+        for lang, name in [(None, "最终稿.md"), ("zh", "最终稿.md"), ("en", "final.md")]:
+            plan = {"output_language": lang} if lang else {}
+            (self.root / "workplan.json").write_text(json.dumps(plan))
+            self.assertEqual(layout(self.root).document, name)
+
+    def test_chinese_seal_revise_and_rebuild(self):
+        from core import cli, common, final, gates
+        from tests.helpers import make_plan, good, send
+        run, seal = self.root / "01_draft", self.root / "03_seal"
+        plan = make_plan(duration_ms=9000, output_language="zh")
+        with gates.Ledger(run, plan) as g:
+            answer = good(plan, plan["windows"][0])
+            answer["events"][0]["observation"] = "一艘船。"
+            answer["events"][1].update(text="Wait!", speaker_note="画外音。")
+            answer["story"] = dict(so_far="一艘船。", no_change="没有变化。")
+            self.assertEqual(send(g, answer)["status"], "done")
+        obs = self.root / "02_observations"
+        obs.mkdir()
+        (obs / "recap.md").write_text("船离开码头。")
+        args = ["seal", "--run", str(run), "--out", str(seal), "--obs", str(obs)]
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(cli.main(args), 3)
+            self.assertTrue((seal / "pending.json").is_file())
+            self.assertFalse(cli.main(args))
+        self.assertTrue(common.sealed(run))
+        self.call("config", "--lang", "en")
+        doc = self.root / "04_final/final.md"
+        self.assertEqual(Path(final.write(run)["out"]), doc.resolve())
+        self.assertTrue(doc.read_text().startswith("# 最终稿"))
+        self.assertIn("船离开码头。", doc.read_text())
+        self.assertIn("Wait!", doc.read_text())
+        shot = records.read(doc)["rows"][0]["id"]
+        final.revise(run, [dict(target_id=shot, op="edit", before={"observation": "一艘船。"},
+                                after={"observation": "一艘蓝船。"}, reason="看清了颜色。", **{"from": "seen"})], "Reviewer")
+        final.write(run)
+        self.assertIn("一艘蓝船。", doc.read_text())
+        self.assertTrue((self.root / "corrections.jsonl").is_file())
+        self.assertTrue(common.sealed(run))
+        self.assertTrue(all(str(f.relative_to(self.root)).isascii() for f in self.root.rglob("*")))
 
     def test_english_seal_revise_and_excerpt(self):
         from core import cli, common, final, gates, tidy

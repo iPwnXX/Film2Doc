@@ -3,9 +3,9 @@
 每行【…】以前的内容，都是片子放到那一刻就能知道的；后来才揭晓的写在【后来揭晓 …】里，带着知道的时刻。
 总述、人物全貌、疑问的答案放在各段之后。
 
-- 底稿：01_底稿。看片时边写边改，封存以后不动。
-- 修订记录：收尾时的在 01_底稿/revisions.jsonl，封存后的在底稿旁边的 修订记录.jsonl，写法相同，按这个先后套；只增不改。
-- 最终稿：04_最终稿/最终稿.md，随时可以重做。只套用修订里写好的文字，不改写，也不判断该不该改。
+- 底稿路径由计划决定。看片时边写边改，封存以后不动。
+- 修订记录：收尾时的在底稿目录的 revisions.jsonl，封存后的在底稿旁边单独保存，写法相同，按这个先后套；只增不改。
+- 最终稿随时可以重做。只套用修订里写好的文字，不改写，也不判断该不该改。
 
 一条记录一行，行首是编号，字段写成“名称：内容”。写出来以前逐项核对过，底稿和修订里有的都要在（final_check，自己另读一遍底稿）。
 查找（lookup.recall）用同一套行，每次现算，不读生成的文件，所以修订一写进去就搜得到。
@@ -19,14 +19,15 @@ from collections import Counter
 from pathlib import Path
 
 from . import fill, schema, series, understanding as un
-from .output import LAYOUTS, item_id, layout
+from .output import LEGACY_ZH, MANIFESTS, item_id, layout
 from .common import HarnessError, alone, atomic_write, jsonl, load_json, read_jsonl, sealed
 
-LOG, CHECKED, OUT, NAME = "修订记录.jsonl", "核查程度.json", "04_最终稿", "最终稿.md"
+# Compatibility aliases for old callers. Resolve actual run paths with layout(run).
+LOG, CHECKED, OUT, NAME = LEGACY_ZH.corrections, LEGACY_ZH.verification, LEGACY_ZH.folder, LEGACY_ZH.document
+OBS, LIVES, RECAP = LEGACY_ZH.observations, LEGACY_ZH.profiles, LEGACY_ZH.recap
 LEVELS = ("抽查过", "逐处核过")
 MANY = dict(appearance="外貌", voice="声音", notes="备注", relations="关系", maybe="猜测")  # 一个人的这几栏各有好几条，逐条编号
 TEXTS = ("so_far", "summary", "sound_picture", "recap")  # 总述这几段和本集小结没有编号，直接用名字当 target_id
-OBS, LIVES, RECAP = "02_观测", "人物小传.json", "本集小结.md"  # 看完整部才写的两份，存在底稿旁边的 02_观测 里
 TAIL, TAIL_RECAP = "看完整部后写的小传（会透露后面的情节）", "看完整部后写的小结（会透露后面的情节）"
 ASK = ("what", "why", "who", "closed")          # 疑问（t1、t2…）能改的几栏；写了 closed 就算有了答案
 CHANGE = re.compile(r"w\d{4}-改\d+|[rx]\d+")          # 看片途中的更正、收尾修订、封存后的修订：把其中一次改成“后来揭晓”时用
@@ -190,7 +191,7 @@ class Final:
                 self.items[f"{w}#要紧事{n[w]}"] = x
 
     def _afterwards(self):
-        """看完整部才写的人物小传和小结。有下一部的会带进下一部的前情，没有下一部的，只有 02_观测 里这一份。取不到就写明，不略过。"""
+        """看完整部才写的人物小传和小结。有下一部的会带进下一部的前情，没有下一部的，只有观测目录里这一份。取不到就写明，不略过。"""
         paths = layout(self.run)
         d, self.absent, self.unplaced = self.run.parent / paths.observations, [], []
         ids = {n: i for i, n in (self.book.get("labels") or {}).items()}
@@ -694,7 +695,7 @@ def set_checked(run, level, report, by, note="", on=None) -> dict:
     if level not in LEVELS or not str(by or "").strip():
         raise HarnessError(f"level 写 {'、'.join(LEVELS)} 之一，by 写谁核查的", "BAD_ARGUMENT")
     if not any((d / report).is_file() for d in (root, Path(run).parent)):
-        raise HarnessError(f"找不到核查报告 {report}；从当前目录写起，或者从底稿旁边写起（和 01_底稿 同一层的文件，只写文件名）", "BAD_ARGUMENT")
+        raise HarnessError(f"找不到核查报告 {report}；从当前目录写起，或者从底稿旁边写起（和底稿目录同一层的文件，只写文件名）", "BAD_ARGUMENT")
     if Path(report).is_absolute():
         report = str(Path(report).relative_to(root)) if Path(report).is_relative_to(root) else report
     if on and not re.fullmatch(r"\d{4}-\d\d-\d\d", on):
@@ -1054,7 +1055,7 @@ def _would_lose(run, rows) -> list[str]:
 def revise(run, rows, who, hints=None) -> list[dict]:
     """往修订记录末尾添几条。编号、时间由程序填；有一条不合规就一条都不收。写法见《怎么写修订》。hints 传一个空列表，收提醒。"""
     if not sealed(run):
-        raise HarnessError("这份底稿还没封存。看片途中的改动写在答卷的 fixes 里，收尾时写 01_底稿/revisions.jsonl", "NOT_SEALED")
+        raise HarnessError("这份底稿还没封存。看片途中的改动写在答卷的 fixes 里，收尾时写 $RUN/revisions.jsonl", "NOT_SEALED")
     if not isinstance(rows, list) or not rows or not all(isinstance(r, dict) for r in rows):
         raise HarnessError("写成一列，每条一个 {…}，写法见《怎么写修订》", "REVISION_FORMAT")
     if not str(who or "").strip():
@@ -1171,7 +1172,7 @@ def write(run, out=None) -> dict:
     run, out = Path(run).resolve(), Path(out or Path(run).parent / paths.folder).resolve()
     if out == run or run in out.parents or out in run.parents:
         raise HarnessError("最终稿要写到底稿以外的单独目录", "BAD_ARGUMENT")
-    if (out / "receipts").exists() or any((out / item.manifest).exists() for item in LAYOUTS.values()):
+    if (out / "receipts").exists() or any((out / name).exists() for name in MANIFESTS):
         raise HarnessError(f"{out.name} 里放着别的东西，换一个目录", "BAD_ARGUMENT")
     from .final_check import early, missing  # 核对自己读底稿，不用这边读出来的
 

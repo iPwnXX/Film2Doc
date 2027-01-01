@@ -123,7 +123,7 @@ class Run(unittest.TestCase):
         return run, out
 
     def test_everything_off_reaches_the_end(self):
-        run, _ = self.plan("off", ALL_OFF)
+        run, _ = self.plan("off", ALL_OFF, "--output-language", "zh")
         card = json.loads(self.call("card", "--run", run, "--win", "w0001", "--hints", self.d / "没有这个文件"))
         self.assertEqual(set(card["not_run"]), set(ALL_OFF) - {"edge_join"})
         self.assertNotIn("music_on", card)
@@ -147,7 +147,7 @@ class Run(unittest.TestCase):
         with mock.patch.object(gates.Ledger, "face_state", lambda _: "off"):
             self.assertIn("不用做", self.call("facecard", "--run", run))
         self.call("seal", "--once", "--run", run, "--out", self.d / "seal")
-        self.assertIn("config.yaml", (self.d / "seal/校验清单.sha256").read_text())
+        self.assertIn("config.yaml", (self.d / "seal/checksums.sha256").read_text())
 
     def test_direct_records_self_listening(self):
         run, _ = self.plan("self", {}, "--direct")

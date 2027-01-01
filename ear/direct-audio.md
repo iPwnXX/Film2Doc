@@ -13,7 +13,7 @@
 
    ```js
    store('recv', (await tools.exec_command({cmd: 'cat ear/receive.js', max_output_tokens: 20000})).output)
-   await eval(load('recv'))({ear: 'ear', run: 'RUN目录', media: 'MEDIA目录', win: 'w0001', sheets: ['拼图目录/w0001_cut.png', '拼图目录/w0001_mid.png']})
+   await eval(load('recv'))({ear: 'ear', run: 'work/film1/01_draft', media: 'work/film1/media', win: 'w0001', sheets: ['sheets/w0001_cut.png', 'sheets/w0001_mid.png']})
    ```
 
    `ear` 写这几个文件所在的目录。返回里 `send` 是第几次送，`sheets` 是这次送的图名，`left` 是还没送的。
@@ -27,7 +27,7 @@
 4. 缺的单独补送，再回报，直到 `complete` 是 `true`：
 
    ```js
-   await eval(load('recv'))({ear: 'ear', run: 'RUN目录', media: 'MEDIA目录', win: 'w0001', mode: 'pictures', sheets: ['拼图目录/w0001_mid.png']})
+   await eval(load('recv'))({ear: 'ear', run: 'work/film1/01_draft', media: 'work/film1/media', win: 'w0001', mode: 'pictures', sheets: ['sheets/w0001_mid.png']})
    ```
 
    一张一张送也还是看不到，就停下来写明，不要当作看过。
@@ -50,14 +50,14 @@
 ## 别的用法
 
 - 嘴形图、比脸图、放大图、回看图：取图命令一画出来就登记成要看的，不看到、不回报就交不了卷，收尾时画的就封存不了。画好直接写进 `sheets` 送看，不用改名，`win` 照命令返回的 `send` 写。不要用 `view_image` 自己打开，丢了程序不知道。它们的格数程序会记，不用写进 `reads`。
-- 别的图，文件名要以窗号开头，比如 `w0001_门口.png`。凡是写进 `sheets` 的图都要看到、回报。
+- 别的图，文件名要以窗号开头，比如 `w0001_door.png`。凡是写进 `sheets` 的图都要看到、回报。
 - 图丢了、坏了：放大图、回看图、收尾的看脸图，照原来的命令再运行一次；嘴形图、比脸图按原编号画回原处，另画一张新的顶不了旧的。再单独补送、回报。
 
   ```bash
   python3 -m core.cli redraw --source "$SRC" --timeline "$TL" --run "$RUN" --win w0001 --sheet M4
   ```
 - 只补听一小段：加 `mode: 'sound'`、`start: 12000, end: 20000`，都是本窗的局部毫秒。
-- 一段独立的声音：把 `run`、`media`、`win` 换成 `wav: '文件.wav'`，要留记录就加 `obs: '目录'`。
+- 一段独立的声音：把 `run`、`media`、`win` 换成 `wav: 'audio.wav'`，要留记录就加 `obs: 'work/film1/02_observations'`。
 - 重新取过拼图：内容变了的要重新送、重新看，以前看过的那张不算数。
 - 这一窗用 `extend` 延长过：重新取拼图、送看，多出来的那截声音也要补听，再回报。
 - 一次最多约 90 秒（24 kHz 的声音约 60 秒），更长会拒绝，请分段。

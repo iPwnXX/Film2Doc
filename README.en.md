@@ -83,7 +83,7 @@ Open `work/demo/index.html`. If you have the full demo, extract the current sour
 
 ### Archive your own video
 
-The project skill detects your conversation language. Save English across projects with `python3 -m film2doc config --lang en`. Replace `en` with `zh` for Chinese or `auto` to resume detection. This affects new archives. Dialogue and on-screen text keep their original wording.
+New archives always use English file and folder names. Draft notes and the final document follow the same language setting. The project skill detects your conversation language. Save English across projects with `python3 -m film2doc config --lang en`. Replace `en` with `zh` for Chinese or `auto` to resume detection. This affects new archives. Dialogue and on-screen text keep their original wording.
 
 Choose a short clip you have permission to share with your AI provider. Save it as `work/clip.mp4`. Processing sends images and audio to the selected service and counts against your usage allowance. Here’s a sample request for Codex.
 
@@ -114,7 +114,7 @@ Search matches text and record IDs. An AI can suggest clues and synonyms from a 
 
 ## Documentation and license
 
-[Workflow and examples](https://ipwnxx.github.io/Film2Doc/workflow.html?lang=en) · [Recording workflow](rules/看片做法.en.md) · [Field tests and limitations](TESTED.en.md) · [First-run feedback](FEEDBACK.md) · [Third-party notices](THIRD_PARTY_NOTICES.md)
+[Workflow and examples](https://ipwnxx.github.io/Film2Doc/workflow.html?lang=en) · [Recording workflow](rules/viewing-guide.en.md) · [Field tests and limitations](TESTED.en.md) · [First-run feedback](FEEDBACK.md) · [Third-party notices](THIRD_PARTY_NOTICES.md)
 
 [Sprite Fright (2021)](https://studio.blender.org/projects/sprite-fright/pages/about/) © Blender Foundation | [studio.blender.org](https://studio.blender.org/), licensed under [CC BY 1.0](https://creativecommons.org/licenses/by/1.0/). The demo ZIP retains the full film. The README excerpt (00:13.625–02:25.625) adds a four-track timeline. The film, stills, soundtrack, transcribed dialogue and film imagery in screenshots retain this license. Film2Doc added timestamps, notes and revisions. Film2Doc is not affiliated with or endorsed by Blender.
 

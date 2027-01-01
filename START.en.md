@@ -47,27 +47,27 @@ If your matching copy lives elsewhere, choose it in the player and change `--sou
 
 ## Use your own clip
 
-Run `python3 -m film2doc config` to see the language and file location. The preference lives in `~/.config/film2doc/config.json` (or under `XDG_CONFIG_HOME`). The first command uses the terminal locale. In automatic mode the project skill saves the conversation language. To pin English across projects use `python3 -m film2doc config --lang en`. Use `en` for English, `zh` for Chinese and `auto` to reset. For one run only, add `--lang en` to the command. The examples select English explicitly.
+Run `python3 -m film2doc config` to see the language and file location. The preference lives in `~/.config/film2doc/config.json` (or under `XDG_CONFIG_HOME`). The first command uses the terminal locale. In automatic mode the project skill saves the conversation language. To pin English across projects use `python3 -m film2doc config --lang en`. Use `en` for English, `zh` for Chinese and `auto` to reset. For one run only, add `--lang en` to the command. The preparation command below uses your current preference.
 
-New plans remember their language. Changing the preference leaves previous folders and documents intact. After loading the environment, use `$DOC` for the final path. For runs predating this setting, use the original path. Model notes follow the plan. Quoted dialogue and visible words stay in the source language. Existing samples keep their original notes. Some low-level diagnostics and reference material remain in Chinese.
+New archives always use English file and folder names. Draft notes and the final document follow the same language setting. New plans remember their language. Changing the preference leaves previous folders and documents intact. After loading the environment, use `$DOC` for the final path. For runs predating this setting, use the original path. Model notes follow the plan. Quoted dialogue and visible words stay in the source language. Existing samples keep their original notes. Some low-level diagnostics and reference material remain in Chinese.
 
 Choose a short video you have permission to send to the selected AI service. Put it in the workspace, for example at `work/clip.mp4`. A neutral name avoids giving away the title. Specify the range. The commands below use the whole clip.
 
 > Use Film2Doc to archive work/clip.mp4. First explain which service will receive the images and sound, likely time and usage, and missing tools. Once we agree on scope, watch and listen directly, seal the record and make the final document. Don't delegate to another model.
 
 ```bash
-python3 -m film2doc prepare --source work/clip.mp4 --work work/film1 --lang en
+python3 -m film2doc prepare --source work/clip.mp4 --work work/film1
 source work/film1/env.sh
 python3 -m core.cli status --run "$RUN"
 ```
 
-**No AI has watched the film yet.** These commands prepare files locally and check progress. Continue from the project root in a Codex conversation that can receive images and audio. Ask it to use the [project skill](.agents/skills/film2doc/SKILL.md), read the [watching guide](rules/看片做法.en.md) and the [general rules in Chinese](rules/看片通用规则.md), then start at the next pending window. Replace `source ./env.sh` in the manual recipe with `source work/film1/env.sh`. Don't repeat preparation.
+**No AI has watched the film yet.** These commands prepare files locally and check progress. Continue from the project root in a Codex conversation that can receive images and audio. Ask it to use the [project skill](.agents/skills/film2doc/SKILL.md), read the [watching guide](rules/viewing-guide.en.md) and the [general rules in Chinese](rules/viewing-rules.md), then start at the next pending window. Replace `source ./env.sh` in the manual recipe with `source work/film1/env.sh`. Don't repeat preparation.
 
 - For an excerpt add `--start 0:01:15 --end 0:02:00` to `prepare`. Times refer to the original. Indexing still reads the whole file.
 - Quick setup uses regular intervals. The model identifies cuts and listens without a transcript. Boundaries may split speech. If available, add `--cuts` for scene detection and `--asr` for local Whisper transcription. Both read the entire file again even for a short requested range. Check transcript clues against the audio. Set a target window length in seconds with `--window 30` when not using transcription.
 - Codex handles both modalities by default. For other setups see the watching guide and choose `--ai gemini` or `--ai claude`. Keep progress and disclose any permission or input gaps. A text chat alone cannot hear audio.
 - Pick a distinct `--work` per film or episode. This route creates separate archives. For comparisons, give a fresh conversation several documents and ask for episode-specific evidence. There is no automatic season index here.
-- To resume, locate the task's original `env.sh` and use only the last two commands above. After closing checks and sealing, run `python3 -m core.cli final --run "$RUN"`. This regenerates the document. [Record corrections separately](rules/怎么写修订.md).
+- To resume, locate the task's original `env.sh` and use only the last two commands above. After closing checks and sealing, run `python3 -m core.cli final --run "$RUN"`. This regenerates the document. [Record corrections separately](rules/revisions.md).
 
 ### A 23-second trial
 
@@ -89,7 +89,7 @@ Each clip has its own clock starting at zero. In the second window, 1500 ms corr
 | `corrections.jsonl` | Appears for post-seal corrections. Keep with the original to rebuild the latest version. |
 | `timeline.json`, `env.sh`, `media/` | Source fingerprint and clock, local paths, working media. Keep the workspace and source to resume or audit. Paths may need updating if you move. |
 
-End sections may contain spoilers or gaps. For a cutoff, skip later notes and end sections. See [record format](rules/最终稿格式.md).
+End sections may contain spoilers or gaps. For a cutoff, skip later notes and end sections. See [record format](rules/final-format.md).
 
 Use the latest final document for each episode when comparing a series. While watching the next episode, previous context may omit corrections made after the earlier seal. The workflow command `recall` shows the first 15 and last 25 matches above 40 and up to 20 story results. The `find` command below lists every match in the four current tracks of one final document.
 
