@@ -1,5 +1,5 @@
 async (o) => {
-  // 在 Codex 对话的 functions.exec 里用，把一窗的拼图和原声直接交给对话。用法见 直接收原声.md
+  // 在 Codex 对话的 functions.exec 里用，把一窗的拼图和原声直接交给对话。用法见 direct-audio.md
   // o: {ear, run, media, win, start, end, sheets, mode, most}，或 {ear, wav, start, end, obs}
   const mode = o.mode || 'both'
   if (!['both', 'sound', 'pictures'].includes(mode)) throw Error('mode 只能写 both、sound 或 pictures')

@@ -1,7 +1,7 @@
 """底稿的版本标识：每个运行目录一份 meta.json，由程序写，不靠模型填。
 
 读底稿前先认版本：没有 meta.json 的按第 1 版；比现在旧的只读，要用就转换后另存；不认识的直接报错。
-格式每次增删改字段都要升版本，办法见 格式版本.md；忘了升，tests/test_draft_meta.py 会拦下。
+格式每次增删改字段都要升版本，办法见 format-version.md；忘了升，tests/test_draft_meta.py 会拦下。
 """
 import datetime
 import json

@@ -25,8 +25,8 @@ def render(doc, page, video=None, lang="zh", *, layout="local"):
     links = {
         "local": ("", Path(doc).name, ""),
         "source": ("", "../film2doc/sprite-fright.md", "../assets/scene.jpg"),
-        "home": ("", "demo/最终稿.md", "demo/cover.jpg"),
-        "player": ("../", "最终稿.md", "cover.jpg"),
+        "home": ("", "demo/final.md", "demo/cover.jpg"),
+        "player": ("../", "final.md", "cover.jpg"),
     }
     root, text, poster = links[layout]
     extras = (HERE / "showcase.html").read_text(encoding="utf-8")

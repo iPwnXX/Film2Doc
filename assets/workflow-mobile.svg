@@ -184,7 +184,7 @@
       <g transform="translate(0 1126)"><use xlink:href="#fix" transform="translate(29 -11) scale(0.917)" color="#e9c78d"/><text x="68" y="6" class="step">追加修订</text><text x="193" y="6" class="note">不改封存底稿</text></g>
       <path class="flow" d="M40 1018v10m-4-4 4 4 4-4M40 1059v10m-4-4 4 4 4-4M40 1100v10m-4-4 4 4 4-4"/>
       <rect x="20" y="1151" width="360" height="52" rx="11" fill="#1c3027" stroke="#46775b"/>
-      <use xlink:href="#doc" x="30" y="1165" color="#84ddb0"/><text x="68" y="1183" class="step done">最终稿.md</text><text x="193" y="1183" class="note">可检索，能回查原片</text>
+      <use xlink:href="#doc" x="30" y="1165" color="#84ddb0"/><text x="68" y="1183" class="step done">final.md</text><text x="193" y="1183" class="note">可检索，能回查原片</text>
       <path class="flow" style="stroke:#84ddb0" d="M346 1177l5 5 10-11"/>
     </g>
   </g>

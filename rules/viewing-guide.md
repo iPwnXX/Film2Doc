@@ -1,6 +1,6 @@
 # 看片做法
 
-中文 | [English](看片做法.en.md)
+中文 | [English](viewing-guide.en.md)
 
 给看片的 AI 和装它的人。步骤对几种搭配都一样，不同的地方只在“怎么看、怎么听”那一节。
 
@@ -35,7 +35,7 @@ source .venv/bin/activate
 export WORK="$PWD/work/film1"
 export SRC="$PWD/work/clip.mp4"
 export TL="$WORK/timeline.json" CUTS="$WORK/cut_anchors.json" TOOLS="$WORK/tools"
-export RUN="$WORK/01_底稿" OBS="$WORK/02_观测" SEAL="$WORK/03_封存" MEDIA="$WORK/media"
+export RUN="$WORK/01_draft" OBS="$WORK/02_observations" SEAL="$WORK/03_seal" MEDIA="$WORK/media"
 mkdir -p "$TOOLS" "$RUN" "$OBS" "$MEDIA"
 ```
 
@@ -64,7 +64,7 @@ python3 -m core.cli cut --source "$SRC" --timeline "$TL" --run "$RUN" --media "$
 
 在本仓库根目录打开你用的 AI，用它的默认权限，不要为了看片放开权限。把这段话给它：
 
-> 完整读 `rules/看片做法.md` 和 `rules/看片通用规则.md`，按“某某看、某某听”这种搭配，从 `status` 说的下一窗开始，一窗一窗看完并封存。每条命令前先 `source ./env.sh`。工具装没装，以 `python3 -m core.doctor` 为准。不查片子的任何外部资料。
+> 完整读 `rules/viewing-guide.md` 和 `rules/viewing-rules.md`，按“某某看、某某听”这种搭配，从 `status` 说的下一窗开始，一窗一窗看完并封存。每条命令前先 `source ./env.sh`。工具装没装，以 `python3 -m core.doctor` 为准。不查片子的任何外部资料。
 
 ## 三、逐窗看，AI 做
 
@@ -86,7 +86,7 @@ python3 -m core.cli cut --source "$SRC" --timeline "$TL" --run "$RUN" --media "$
 
 **Codex 自己看、自己听**
 - 先取拼图：`python3 -m core.cli cutsheet --source "$SRC" --timeline "$TL" --run "$RUN" --win w0001 --out "$MEDIA/sheets"`
-- 再照 [直接收原声](../ear/直接收原声.md) 把拼图和原声收进对话，嘴形图、放大图也一样。送一次图可能会丢几张，所以每次都用 `received` 回报真的看到、听到的，缺的补送，齐了才能交卷。
+- 再照 [直接收原声](../ear/direct-audio.md) 把拼图和原声收进对话，嘴形图、放大图也一样。送一次图可能会丢几张，所以每次都用 `received` 回报真的看到、听到的，缺的补送，齐了才能交卷。
 
 **Gemini 自己看、自己听**
 - 卡上写着 `file` 和 `VideoOptions`。用读文件工具 `read_file` 打开 `$MEDIA/` 下的这个文件，`VideoOptions` 照抄，画面和声音会一起收到。
@@ -96,7 +96,7 @@ python3 -m core.cli cut --source "$SRC" --timeline "$TL" --run "$RUN" --media "$
 - 片子码率高，`plan` 会停下，写着“超出渠道约束”。先在终端压一份小的，把 `env.sh` 里的 `SRC` 改成它，换一个 `WORK`，再从头备料：
 
   ```bash
-  ffmpeg -i 原片.mp4 -map 0:v:0 -map 0:a:0 -vf "scale=-2:'min(1080,ih)'" -c:v libx264 -crf 23 -maxrate 1500k -bufsize 3000k -pix_fmt yuv420p -c:a aac -b:a 128k work/clip.mp4
+  ffmpeg -i source.mp4 -map 0:v:0 -map 0:a:0 -vf "scale=-2:'min(1080,ih)'" -c:v libx264 -crf 23 -maxrate 1500k -bufsize 3000k -pix_fmt yuv420p -c:a aac -b:a 128k work/clip.mp4
   ```
 
 **Claude 看，Codex 听**
@@ -111,13 +111,13 @@ python3 -m core.cli cut --source "$SRC" --timeline "$TL" --run "$RUN" --media "$
 
 比嗓音的工具装没装，看自检，默认的 Python 里找不到不算没装。自检说缺，才写明没做：`python3 -m core.cli cast --run "$RUN" --skip "没装 pyannote，没有比过嗓音"`。
 
-封存后的底稿不再改。接着生成最终稿，这是以后查找和核对用的一份文本，放在 `$WORK/04_最终稿/最终稿.md`：
+封存后的底稿不再改。接着生成最终稿，这是以后查找和核对用的一份文本，放在 `$WORK/04_final/final.md`：
 
 ```bash
 python3 -m core.cli final --run "$RUN"
 ```
 
-后来发现的错另写修订，写法见 [怎么写修订](怎么写修订.md)，写完再运行一次上面这条。不要直接改最终稿，重新生成时会盖掉。里面各栏是什么意思，见 [最终稿格式](最终稿格式.md)。
+后来发现的错另写修订，写法见 [怎么写修订](revisions.md)，写完再运行一次上面这条。不要直接改最终稿，重新生成时会盖掉。里面各栏是什么意思，见 [最终稿格式](final-format.md)。
 
 ## 通用规则里这几处不用管
 

@@ -9,9 +9,13 @@ Use the checkout containing this skill. Its root contains `README.md`, `core/`, 
 
 ## Output language
 
-Use the language of the user's own request, ignoring quotes, pasted documents, subtitles and the film. Once the local tools are available, run `python3 -m film2doc config --detected en` for English or `python3 -m film2doc config --detected zh` for Chinese before a new archive or demo. For ambiguous requests, read `python3 -m film2doc config` without guessing. Respect the returned language. If the user sets a lasting preference, use `config --lang en` or `config --lang zh`. Use `config --lang auto` to return to detection. Pass the resolved language explicitly to prepare with `--lang` so another conversation cannot change this run. A one-off request only overrides this command.
+For each new archive or demo, identify the language of the user's own request. Ignore quoted material, pasted documents, subtitles and the film. Pass `--detected en` for English or `--detected zh` for Chinese directly to `prepare` or `demo`. Omit the flag when unclear. This respects a saved manual preference. Replace any example language flag in START with the appropriate option.
 
-For an existing run, use its env.sh and workplan.json. Do not change the plan or rename files. Use the plan's output_language throughout, including closing notes, verification, corrections and handoff. A plan without that field uses the legacy Chinese layout. Use the paths printed by the tools. Keep quotes and on-screen writing verbatim.
+If the user explicitly requests a different output language just this once, use `--lang en` or `--lang zh` instead. For a lasting preference use `python3 -m film2doc config --lang en` or `--lang zh`. Use `config --lang auto` to return to detection.
+
+Write all original draft observations and final prose in the plan's output language. Keep dialogue and visible text verbatim. Use English file and directory names for new outputs in both languages, including any files you name yourself.
+
+For an existing run, use its env.sh and workplan.json. Do not change the plan or rename files. Use the plan's output_language throughout, including closing notes, verification, corrections and handoff. Older Chinese plans without output_layout keep their original names, including plans without output_language. Use the paths printed by the tools. Keep quotes and on-screen writing verbatim.
 
 ## Picking a route
 
@@ -25,6 +29,6 @@ For an existing run, use its env.sh and workplan.json. Do not change the plan or
 
 Confirm the actual source, scope, selected model, data destination and any budget using the user's instructions. If authorization is unclear, describe the planned use before sending media. Never use another provider, paid endpoint or expanded sandbox permissions to work around a missing capability. Keep source files read-only.
 
-Read `rules/看片做法.en.md` for English or `rules/看片做法.md` for Chinese, and `rules/看片通用规则.md`. Those files define the recording method. A new task can use `prepare` in START instead of manual preparation. An existing task uses its own `env.sh`, then `python3 -m core.cli status --run "$RUN"`. In every shell, use the environment path printed by prepare in place of `./env.sh`. Resume from the next outstanding window. Never replace an existing plan.
+Read `rules/viewing-guide.en.md` for English or `rules/viewing-guide.md` for Chinese, and `rules/viewing-rules.md`. Those files define the recording method. A new task can use `prepare` in START instead of manual preparation. An existing task uses its own `env.sh`, then `python3 -m core.cli status --run "$RUN"`. In every shell, use the environment path printed by prepare in place of `./env.sh`. Resume from the next outstanding window. Never replace an existing plan.
 
-For direct Codex input, follow `ear/直接收原声.md` in the viewing conversation. Only report actually perceived media. If this client cannot receive an image or sound, disclose the gap. Keep completed work and the recovery path. After the closing checks and seal, run `python3 -m core.cli final --run "$RUN"`. Return the final document path, status of verification, omissions, and a concrete example of a follow-up question. A plan or a directory of clips alone is not an archive.
+For direct Codex input, follow `ear/direct-audio.md` in the viewing conversation. Only report actually perceived media. If this client cannot receive an image or sound, disclose the gap. Keep completed work and the recovery path. After the closing checks and seal, run `python3 -m core.cli final --run "$RUN"`. Return the final document path, status of verification, omissions, and a concrete example of a follow-up question. A plan or a directory of clips alone is not an archive.

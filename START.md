@@ -31,8 +31,8 @@ python3 -m core.doctor --ai codex
 
 ```bash
 python3 -m film2doc demo --lang zh
-python3 -m film2doc find work/demo/最终稿.md Snail --track speech
-python3 -m film2doc find work/demo/最终稿.md 录音机
+python3 -m film2doc find work/demo/final.md Snail --track speech
+python3 -m film2doc find work/demo/final.md 录音机
 ```
 
 打开 `work/demo/index.html`。示例已生成过就直接打开，换目录可以用 `--out`。录音机有 14 条记录。点 06:46 的片段，再看片尾 09:27，比较两处的样子。
@@ -40,34 +40,34 @@ python3 -m film2doc find work/demo/最终稿.md 录音机
 **取一帧。** 只有完整演示包附带影片。把当前版本的源码目录放在 `Demo` 下，在源码目录里安装并运行命令。影片位于上一级的 `demo` 文件夹，执行以下命令会生成 `work/demo/snail.png` 和记录实际帧时间的 `work/demo/snail.json`。
 
 ```bash
-python3 -m film2doc frame --source ../demo/sprite-fright.mp4 --doc work/demo/最终稿.md --id w0001-sp-0023 --at 18.5 --out work/demo/snail.png
+python3 -m film2doc frame --source ../demo/sprite-fright.mp4 --doc work/demo/final.md --id w0001-sp-0023 --at 18.5 --out work/demo/snail.png
 ```
 
 有同版影片放在别处，可以在回看页选片，取图时把 `--source` 换成它的实际路径。也可以用 `demo --video` 指定本机影片。若只想测试本机能否合成视频和声音，可运行 `python3 -m film2doc demo --test-clip --out work/check`，需要 FFmpeg 支持 libx264 与 AAC。
 
 ## 换成自己的片子
 
-运行 `python3 -m film2doc config` 查看语言及文件位置。设置保存在 `~/.config/film2doc/config.json`（也支持 `XDG_CONFIG_HOME`）。初次运行时程序读取终端语言。自动模式下，项目技能会保存对话语言。要固定中文，运行 `python3 -m film2doc config --lang zh`。`zh` 和 `en` 分别代表中文和英文，换成 `auto` 恢复自动识别。只改一次，在命令后加 `--lang zh`。以下示例明确指定中文。
+运行 `python3 -m film2doc config` 查看语言及文件位置。设置保存在 `~/.config/film2doc/config.json`（也支持 `XDG_CONFIG_HOME`）。初次运行时程序读取终端语言。自动模式下，项目技能会保存对话语言。要固定中文，运行 `python3 -m film2doc config --lang zh`。`zh` 和 `en` 分别代表中文和英文，换成 `auto` 恢复自动识别。只改一次，在命令后加 `--lang zh`。下面的备料命令沿用当前语言设置。
 
-新任务将语言记入计划。更改偏好不动旧目录和旧稿。载入环境后用 `$DOC` 取最终稿路径。旧版任务继续用原路径。模型按计划语言写描述，台词、画面原字和既有样例照原样保留。部分底层诊断和参考资料仍是中文。
+新档案的目录和文件名统一用英文。底稿描述和最终稿正文使用同一种语言。新任务将语言记入计划。更改偏好不动旧目录和旧稿。载入环境后用 `$DOC` 取最终稿路径。旧版任务继续用原路径。模型按计划语言写描述，台词、画面原字和既有样例照原样保留。部分底层诊断和参考资料仍是中文。
 
 选一段有权交给所选 AI 服务处理的短片。放进工作区，例如 `work/clip.mp4`。避免在文件名里透露片名。先说清只建哪一段。下面的命令以整份短片为例。
 
 > 用 Film2Doc 给 work/clip.mp4 建档。请先说清画面和声音交给哪个服务、可能耗费多少时间和额度、有没有缺少的工具。确认范围之后自己看图听原声，做到封存和最终稿。不要向其他模型转交。
 
 ```bash
-python3 -m film2doc prepare --source work/clip.mp4 --work work/film1 --lang zh
+python3 -m film2doc prepare --source work/clip.mp4 --work work/film1
 source work/film1/env.sh
 python3 -m core.cli status --run "$RUN"
 ```
 
-这三条命令只在本机备料、查进度。**还没有开始看片。** 接下来在仓库根目录让支持收图和原声的 Codex 对话按[项目技能](.agents/skills/film2doc/SKILL.md)继续。它需要阅读[看片做法](rules/看片做法.md)和[通用规则](rules/看片通用规则.md)，从下一段看起。把其中的 `source ./env.sh` 换为上面那条 `source work/film1/env.sh`。已经备好的任务无需再跑备料命令。
+这三条命令只在本机备料、查进度。**还没有开始看片。** 接下来在仓库根目录让支持收图和原声的 Codex 对话按[项目技能](.agents/skills/film2doc/SKILL.md)继续。它需要阅读[看片做法](rules/viewing-guide.md)和[通用规则](rules/viewing-rules.md)，从下一段看起。把其中的 `source ./env.sh` 换为上面那条 `source work/film1/env.sh`。已经备好的任务无需再跑备料命令。
 
 - 只看一段，给 `prepare` 加 `--start 0:01:15 --end 0:02:00`。时间从原片开头算。建立时间表仍会读取整份片源。
 - 简易方式先用固定时段，模型自己看切镜、听原声，可能切断台词。已装好可选工具时加 `--cuts` 启用切镜检测、加 `--asr` 启用本机 Whisper 转写。即使只安排看一段，这两种处理也会额外读取整份文件。转写只是线索，不能替代原声。用 `--window 30` 可指定目标窗长（秒），不能同时加转写。
 - 默认是 Codex 自己听和看。其他搭配按看片做法选 `--ai gemini` 或 `--ai claude`。遇到权限或收声问题，保留现场，告诉用户实际缺口。支持文字对话不等于能接收原声。
 - 每部片或每集选不同的 `--work`。按此流程各集独立建档。比较多集时给新对话多份最终稿，要求注明集数和依据。此入口没有自动生成整季索引。
-- 若中断，找到原来的 `env.sh`，只运行上面后两条。看完、核查收尾并封存后，再运行 `python3 -m core.cli final --run "$RUN"`。程序会写出或重新生成最终稿，自己发现的错要[另记修订](rules/怎么写修订.md)。
+- 若中断，找到原来的 `env.sh`，只运行上面后两条。看完、核查收尾并封存后，再运行 `python3 -m core.cli final --run "$RUN"`。程序会写出或重新生成最终稿，自己发现的错要[另记修订](rules/revisions.md)。
 
 ### 一段 23 秒的真实试用
 
@@ -84,12 +84,12 @@ python3 -m core.cli status --run "$RUN"
 
 | 在 work/film1 里找 | 可以用来做什么 |
 |---|---|
-| `04_最终稿/最终稿.md` | 首先打开它。目录能定位到各段和片后章节。把它交给另一个 AI 读，查看总述、人物、疑问、证据和缺项。 |
-| `01_底稿/`、`02_观测/`、`03_封存/` | 分别保留原始记录、答卷等观测、校验清单。封存后不改原件。 |
-| `修订记录.jsonl` | 有封存后的修订才会出现，和底稿一起保留才能重建新版。 |
+| `04_final/final.md` | 首先打开它。目录能定位到各段和片后章节。把它交给另一个 AI 读，查看总述、人物、疑问、证据和缺项。 |
+| `01_draft/`、`02_observations/`、`03_seal/` | 分别保留原始记录、答卷等观测、校验清单。封存后不改原件。 |
+| `corrections.jsonl` | 有封存后的修订才会出现，和底稿一起保留才能重建新版。 |
 | `timeline.json`、`env.sh`、`media/` | 片源指纹及时间表、本机路径、工作素材。要复查或续看，保存工作目录和原片。换电脑后路径可能要调整。 |
 
-片尾总述和人物资料可能剧透，也可能有缺项。只读到某个时刻时，说明截止时间并略过片后章节和修订说明。格式详见[最终稿格式](rules/最终稿格式.md)。
+片尾总述和人物资料可能剧透，也可能有缺项。只读到某个时刻时，说明截止时间并略过片后章节和修订说明。格式详见[最终稿格式](rules/final-format.md)。
 
 跨集查证建议直接读每集最新的最终稿。接着看下一集时，程序带入的旧信息可能没有上一集封存后的修订。旧流程的 `recall` 超过 40 条时只列前 15、后 25 条，剧情摘要最多展示 20 处。下文的 `find` 对一份最终稿列出全部命中的现行四轨记录。
 
@@ -118,7 +118,7 @@ python3 -m film2doc frame --source "$SRC" --timeline "$TL" --doc "$DOC" --id REC
 不想让 AI 提前知道结局时，在新对话打开原稿之前，先在本机导出四轨节选。例如只看到第八分钟：
 
 ```bash
-python3 -m film2doc excerpt work/film1/04_最终稿/最终稿.md --before 8:00 --out work/so-far.md
+python3 -m film2doc excerpt work/film1/04_final/final.md --before 8:00 --out work/so-far.md
 ```
 
 只把 `work/so-far.md` 交给新对话。跨过截止点的记录、修订说明和片后章节都不在里面。若正文自身提前写出结局，程序不能识别。

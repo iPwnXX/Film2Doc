@@ -97,7 +97,10 @@ def main(argv=None):
         q = subs.add_parser(name, help=label, description=label)
         q.set_defaults(fn=fn)
         if name != "config":
-            q.add_argument("--lang", choices=("zh", "en"), help="仅本次 / Override for this command")
+            language = q.add_mutually_exclusive_group()
+            if name in ("prepare", "demo"):
+                language.add_argument("--detected", choices=("zh", "en"), help="Request language in automatic mode")
+            language.add_argument("--lang", choices=("zh", "en"), help="仅本次 / Override for this command")
         return q
 
     q = command("config", "显示或保存全局语言 | Show or set the global language", config.show)
@@ -148,7 +151,7 @@ def main(argv=None):
             a.fn(a)
             return 0
         if not a.lang:
-            a.lang = config.resolve()["language"]
+            a.lang = config.resolve(detected=getattr(a, "detected", None))["language"]
         if a.command != "find":
             output_area((a.work if a.command == "prepare" else a.out).expanduser().resolve(), a.lang)
         a.fn(a)

@@ -69,7 +69,7 @@ def read(path: Path, lang="zh") -> dict:
         if lang == "en":
             raise ValueError(f"Expected a complete document. Header count: {claim[1] if claim else 'missing'}, read {len(rows)}.")
         expected = claim[1] if claim else "没有写明"
-        raise ValueError(f"需要完整的 最终稿.md。稿头记录数 {expected}，读出 {len(rows)} 条，未生成不完整的结果。")
+        raise ValueError(f"请提供完整的最终稿。稿头记录数 {expected}，读出 {len(rows)} 条，未生成不完整的结果。")
     rows.sort(key=lambda r: (r["a"], r["b"], r["line"]))
     return dict(rows=rows, stats=dict(Counter(r["k"] for r in rows)), sections=sections,
                 warnings=warnings, pending=bool({"## 没套上的修订", "## Unapplied revisions"}.intersection(text.splitlines())))

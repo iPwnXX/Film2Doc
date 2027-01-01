@@ -5,11 +5,12 @@
 import datetime
 from pathlib import Path
 
-from .output import layout
+from .output import LEGACY_ZH, layout
 from .common import HarnessError, add_rows, file_sha, load_json, read_jsonl
 
-INDEX, LOG = "index.jsonl", "拼图清理.jsonl"
-EARLY = "拼图提前清理.jsonl"  # 不能和封存后的清单同名：收尾程序见到那份就以为已经清过了
+INDEX = "index.jsonl"
+# Compatibility aliases. New runs use layout(run).
+LOG, EARLY = LEGACY_ZH.cleanup, LEGACY_ZH.early_cleanup
 
 
 def _records(run) -> dict:

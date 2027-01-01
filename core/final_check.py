@@ -11,7 +11,7 @@ from pathlib import Path
 
 from .common import HarnessError
 from .output import layout
-from .final import CODED, KIND, LABEL, LATE, LOG, OWN, SAY, TEXTS, TIMES, WHO, clock, flat, sentences
+from .final import CODED, KIND, LABEL, LATE, OWN, SAY, TEXTS, TIMES, WHO, clock, flat, sentences
 
 TRACK_FILES = tuple(f"tracks/{t}.jsonl" for t in KIND)
 MAIN = {"text", "observation", "fact", "so_far", "life", "what_asked"}  # 正文不写栏目名
@@ -416,7 +416,7 @@ class Check:
                     self.bad(f"{self.label.get(i, i)} 的小传")
 
     def afterwards(self):
-        """看完整部才写的人物小传和小结，存在底稿旁边的 02_观测 里：文件在，就要一字不少，还要放在会提前透露的那部分；不在，就要写明。"""
+        """看完整部才写的人物小传和小结，存在底稿旁边的观测目录里：文件在，就要一字不少，还要放在会提前透露的那部分；不在，就要写明。"""
         paths = layout(self.run)
         d, head = self.run.parent / paths.observations, self.text.split("\n## ", 1)[0]
         early = self.text.partition(f"\n# {LATE}\n")[0]

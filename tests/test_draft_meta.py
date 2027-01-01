@@ -16,13 +16,13 @@ class Bump(unittest.TestCase):
     def test_field_change_needs_new_version(self):
         now = draft_meta.fingerprint()
         self.assertEqual(draft_meta.HISTORY[schema.FORMAT], now,
-                         f"底稿字段规则变了，却没升版本。请按 core/格式版本.md 升 FORMAT 并记下新指纹 {now}")
+                         f"底稿字段规则变了，却没升版本。请按 core/format-version.md 升 FORMAT 并记下新指纹 {now}")
         self.assertEqual(sorted(draft_meta.HISTORY), list(range(1, schema.FORMAT + 1)))
         prints = [x for x in draft_meta.HISTORY.values() if x]
         self.assertEqual(len(prints), len(set(prints)))
 
     def test_every_version_is_documented(self):
-        text = (Path(schema.__file__).parent / "格式版本.md").read_text(encoding="utf-8")
+        text = (Path(schema.__file__).parent / "format-version.md").read_text(encoding="utf-8")
         self.assertEqual([int(x) for x in re.findall(r"^## 第 (\d+) 版", text, re.M)], sorted(draft_meta.HISTORY, reverse=True))
 
     def test_fingerprint_sees_any_change(self):

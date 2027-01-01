@@ -47,7 +47,7 @@
 
 ## 三步
 
-在本仓库根目录运行，先 `source ./env.sh`。`$RUN` 是那份底稿的 `01_底稿` 目录。
+在本仓库根目录运行，先 `source ./env.sh`。`$RUN` 是那份底稿的 `01_draft` 目录。
 
 1. 先生成一次最终稿，看首稿加上收尾修订合起来是什么样，再对查出的错（这页叫勘误，自己记的一张单子，一条一个错）。有的错是收尾时改错的，首稿反而对；这种撤回那条修订就行。
    然后找到要改的那一行，记下行首的编号。拿不准还牵连哪些，先列出来，自己逐条看：
@@ -59,17 +59,17 @@
 2. 把修订写成一个 JSON 文件，交上去。有一条不合规，整份都不收，照提示改了再交。收下后如果有 `check_again`，逐条想想是不是该用 `later`，写错了的撤回重写：
 
    ```bash
-   python3 -m core.cli revise --run "$RUN" --who "谁改的" --file 修订.json
+   python3 -m core.cli revise --run "$RUN" --who "谁改的" --file revision.json
    ```
 
 3. 登记核查程度，生成最终稿：
 
    ```bash
-   python3 -m core.cli checked --run "$RUN" --level 抽查过 --who "谁核查的" --on 核查那天的日期 --report 核查报告.md
+   python3 -m core.cli checked --run "$RUN" --level 抽查过 --who "谁核查的" --on 核查那天的日期 --report verification-report.md
    python3 -m core.cli final --run "$RUN"
    ```
 
-   核查报告是你自己写的：看了哪几处、对不对。放在 `01_底稿` 旁边，这里只写文件名。
+   核查报告是你自己写的：看了哪几处、对不对。放在 `01_draft` 旁边，这里只写文件名。
 
    只抽了一部分写“抽查过”；从头到尾每条都对着片子看过、听过，才写“逐处核过”。
 

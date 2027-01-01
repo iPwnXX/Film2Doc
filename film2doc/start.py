@@ -108,7 +108,7 @@ def prepare(a):
         print(f"After sealing and running final, open {doc}")
         return
     print(f"本机备料已完成，尚未交给看片对话。搭配 {a.ai}。")
-    print(f"在项目根目录读 rules/看片做法.md 和 rules/看片通用规则.md，后续每条命令先执行\n"
+    print(f"在项目根目录读 rules/viewing-guide.md 和 rules/viewing-rules.md，后续每条命令先执行\n"
           f"source {shlex.quote(str(work / 'env.sh'))}\n"
           'python3 -m core.cli status --run "$RUN"')
     print(f"封存并运行 final 后，打开 {doc}")
@@ -122,7 +122,7 @@ def capture(a):
 
     source = a.source.expanduser().resolve(strict=True)
     if bool(a.doc) != bool(a.id):
-        raise ValueError("Supply both --doc and --id for record lookup." if en else "按记录取图要同时提供 --doc 最终稿.md 和 --id 记录号。")
+        raise ValueError("Supply both --doc and --id for record lookup." if en else "按记录取图时，请用 --doc 指定最终稿路径，用 --id 指定记录号。")
     row = None
     if a.doc:
         row = next((r for r in read(a.doc, a.lang)["rows"] if r["id"] == a.id), None)
